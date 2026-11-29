@@ -36,28 +36,60 @@
 % 図の読み込みを省いて速くする場合は，\documentclass の [ ] の中に draft を加える．
 \begin{document}
 
-% ---------------------------------------------------------------- 表紙（相互確認用）
+% ---------------------------------------------------------------- 表紙（相互確認用。体裁は研究室の2026年度卒業論文に合わせた）
 \begin{titlepage}
 \begin{center}
-{\Large 2026年度 修士論文　初稿（第1章・第2章）}\\[34mm]
+{\large 2026年度\quad 修士論文}\\[14mm]
 {\LARGE\bfseries OshiFit：個人の性格特性に適した\\[2mm]推し活方法を提案するシステムの構築と検証}\\[12mm]
-{\large\bfseries OshiFit: Development and Evaluation of a System\\That Proposes Fan Activities (Oshi-katsu)\\Suited to Individual Personality Traits}\\[20mm]
-{\large 指導教員}\\[2mm]
-{\large 大井 翔 講師}\\[14mm]
-{\large M02530106\quad 今井 元}\\[30mm]
-{大阪工業大学大学院 情報科学研究科\\メディアインタラクション研究室}
+{\small 指導教員}\\[1mm]
+{\large 大井 翔\quad 准教授}\\[3mm]
+{\Large M02530106\quad 今井\quad 元}\\[14mm]
+{\Large\bfseries OshiFit: Development and Evaluation of a System\\[1mm]That Proposes Fan Activities (Oshi-katsu)\\[1mm]Suited to Individual Personality Traits}\\[12mm]
+{\small Advisor}\\[1mm]
+{\large Sho Ooi\quad Associate Professor}\\[3mm]
+{\Large M02530106 Gen Imai}\\[12mm]
+{\small 提出日：}\quad 2027年1月\\[3mm]
+{\small 大阪工業大学大学院 情報科学研究科 メディアインタラクション研究室}\\
+{\small Media Interaction Laboratory, Graduate School of Information Science and Technology}\\
+{\small Osaka Institute of Technology}
 \end{center}
 \end{titlepage}
 
 \pagenumbering{roman}
+\chapter*{概要}
+\addcontentsline{toc}{chapter}{概要}
+（検証実験の後に記述する．）
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+(To be written after the field study.)
+
 \tableofcontents
 \clearpage
 \pagenumbering{arabic}
 
 \include{chap1_intro}
 \include{chap2_related}
+% 第3章以降は見出しだけ（make_review_skeleton.py で本文の見出しから作る）
+\include{review_skeleton}
+
+\chapter*{謝辞}
+\addcontentsline{toc}{chapter}{謝辞}
+（最後に記述する．）
 
 \bibliographystyle{junsrt}
-\bibliography{references}
-\addcontentsline{toc}{chapter}{参考文献}
+\bibliography{references}   % 目次の「参考文献」は jsreport が自動で入れる（手で足すと2つになる）
+
+\chapter*{研究業績}
+\addcontentsline{toc}{chapter}{研究業績}
+\section*{国際会議}
+\begin{enumerate}
+\item Gen Imai, Sho Ooi: ``OshiFit: Study on Proposal System with `Oshi-katsu' based on Individual Characteristics Predicted by One's Own Avatar,'' IEVC 2026（ポスター発表）．
+\item Gen Imai, Sho Ooi: ``OshiFit: Showing Fans Two Futures of Their Fan Activities with a Self-Resembling Avatar,'' CHIIR 2027 Short Paper（投稿中）．
+\end{enumerate}
+\section*{国内学会}
+\begin{enumerate}
+\item 今井元，大井翔：推し活時の心拍とストレスとの関連性に関する研究，ウェルビーイング学会 第3回年次大会，2025．
+\item 今井元，大井翔：2026年度 情報処理学会関西支部 支部大会，G-43，2026．
+\end{enumerate}
 \end{document}
