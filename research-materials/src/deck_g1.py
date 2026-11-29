@@ -8,6 +8,7 @@ SH = lambda n: os.path.join(HERE, "shots", n)
 OUT = os.path.join(HERE, "..", "slides", "09_合同ゼミ_20261127_OshiFitの進捗と体験のお願い.pptx")
 EDITOR = "https://oshifit-34941.web.app/editor"
 STUDY = "https://oshifit-34941.web.app"
+RESERVE = "https://forms.gle/Fjwe1kdjppnQ4E6T8"   # 研究室に来ていただく日時の予約
 d = Deck("2026/11/27", title="合同ゼミ 2026/11/27 OshiFit")
 W = R - L
 
@@ -172,11 +173,11 @@ d.text(s, 5.95, 1.9, 3.6, 2.6, [
     dict(t="5. 気づいたことを教えてください", size=12.5, bold=True, color="pink"),
 ], margin=(0, 0, 0, 0))
 d.box(s, 5.95, 4.6, 3.6, 2.2, fill="panel", radius=0.12)
-d.pic(s, SH("qr_study.png"), 6.1, 4.75, w=1.25, h=1.25)
-d.text(s, 7.45, 4.75, 2.0, 1.3, [dict(t="本実験に参加できる方", size=12, bold=True, color="navy", after=2), dict(t="研究室で説明と同意書（約25分）。参加コードをお渡しします", size=10.5, color="muted")], margin=(0, 0, 0, 0))
-d.text(s, 6.1, 6.1, 3.35, 0.6, STUDY + "\n受付 11/23〜1/20・約28日間・毎日約1分", size=10, color="muted", margin=(0, 0, 0, 0))
+d.pic(s, SH("qr_reserve.png"), 6.1, 4.75, w=1.25, h=1.25)
+d.text(s, 7.45, 4.75, 2.0, 1.3, [dict(t="本実験に参加できる方", size=12, bold=True, color="navy", after=2), dict(t="研究室（2棟6階 263）の予約はこちら。平日13〜18時・約25分。お菓子と飲み物あり", size=10, color="muted")], margin=(0, 0, 0, 0))
+d.text(s, 6.1, 6.1, 3.35, 0.6, RESERVE + "\n受付 11/23〜1/20・約28日間・毎日約1分", size=10, color="muted", margin=(0, 0, 0, 0))
 d.notes(s, "左のQRコードが体験版で、何も保存されません。推しの名前を入れて2つの未来まで進むと、AI があなたに合わせた提案を出します。"
-           "本実験に参加してもよい方は、研究室で説明を受けて同意書に署名していただき、参加コードをお渡しします。右のQRはそのときに使う本番のアドレスです。")
+           "本実験に参加してもよい方は、右のQRから研究室に来ていただく日時を予約してください。平日の13時から18時で、約25分です。研究室で説明を受けて同意書に署名していただき、参加コードをお渡しします。始めるときと最後に、お菓子と飲み物をお渡しします。")
 
 # 11 --------------------------------------------------------------- next
 s = d.slide("今後の予定と相談")
