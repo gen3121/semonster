@@ -4,3 +4,5 @@
 # 論文の確認用 PDF（Overleaf で作る。コミットしない）
 oshifit-thesis/OshiFit_修士論文_*.pdf
 oshifit-thesis/*.zip
+# プッシュできないときのコミットの控え（コミットしない）
+oshifit-thesis/*.patch
