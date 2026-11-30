@@ -61,7 +61,10 @@
 
 \include{chap1_intro}
 \include{chap2_related}
-% 現在は第2章までの記述とする(第3章以降は書き上げてから % を外す)
+% 現在は第2章までの記述とする．第3章以降と付録は目次に出すため見出しだけにする
+% (review_skeleton.tex は make_review_skeleton.py で本文の見出しから作る)
+% 書き上げたら，下の \include{review_skeleton} を消し，各章の % を外す
+\include{review_skeleton}
 %\include{chap3_survey}
 %\include{chap4_system}
 %\include{chap5_experiment}
@@ -89,7 +92,18 @@
 \item 今井元，大井翔：2026年度 情報処理学会関西支部 支部大会，G-43，2026．\todo{要確認：題目}
 \end{enumerate}
 
-%\appendix
+\appendix
+% 付録も当面は見出しだけ(書き上げたら下の見出しを消し，\input{appendix} の % を外す)
+\chapter{質問紙の全項目}
+\mbox{}
+\chapter{提案の詳細}
+\mbox{}
+\chapter{毎日のアンケートと振り返りの項目}
+\mbox{}
+\chapter{最後の調査の項目}
+\mbox{}
+\chapter{分析の手順}
+\mbox{}
 %\input{appendix}
 
 \end{document}
