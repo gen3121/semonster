@@ -1,5 +1,7 @@
 # OshiFit — Claude Code 引き継ぎメモ
 
+**2026-11-30 更新**：第2節（構成）を今の状態に書き直した。古い記述と食い違うときは第2節を正とする。
+
 このファイルは claude.ai のチャット「OshiFit：個人の性格に適した推し活を提案するシステムの構築と検証」から Claude Code に作業を引き継ぐためのものです（2026-11-12 作成）。
 作業者：今井 元（大阪工業大学大学院 情報科学研究科 M2、指導教員：大井 翔 先生、統計の助言：濱田 悦夫 先生、実験の助言：佐野 先生）。
 
@@ -11,7 +13,7 @@ OshiFit は、推し活（ファン活動）を性格と行動から分析し、
 
 - 質問紙で性格（TIPI-J）と推し活の中身・負担を測り、6つの軸で状態を見せる
 - 群A（すでに良好）は「今のままで順調」と伝える
-- 群B・Cには、本人の写真から作った似顔アバターで2つの未来を見せ、本人に選ばせる
+- 群B・Cには、本人に似せて部品から作ったアバターで2つの未来を見せ、本人に選ばせる
   - **プランA「現在のままの推し活」**
   - **プランB「最適化された推し活」**
   - 「Path A/B」という表記は使わない（2026-10-22 に統一済み。コードにも画面にも残さない）
@@ -28,11 +30,17 @@ OshiFit は、推し活（ファン活動）を性格と行動から分析し、
 ## 2. 現在の構成（研究版）
 
 - 形式：スマートフォンのブラウザで動く単一ページのウェブアプリ（HTML / CSS / JavaScript、ビルド工程なし）
-- ホスティング：Firebase Hosting　https://oshifit-study.web.app
-- データ：Cloud Firestore（プロジェクト `oshifit-study`、リージョン asia-northeast1 東京、変更不可）
-- 認証：匿名（参加者）、Google とメールリンク（開発者ページ）。匿名アカウントの30日自動削除は**オフ**のまま（研究途中で記録が消えるため）
-- 料金：無料の Spark プランの範囲で作る。有料の外部APIは使わない
-- アバター：MediaPipe Face Landmarker（Web版）。**写真と顔の特徴点は端末の外に送らない・保存しない**
+- ホスティング：Firebase Hosting（プロジェクト `oshifit-34941`、従量課金の Blaze プラン。請求先は有料の請求先アカウント「Oshifitシステム」）
+  - 本実験の URL：https://oshifit-34941.web.app　／　編集者用（保存しない体験版）：https://oshifit-34941.web.app/editor
+- データ：Cloud Firestore（asia-northeast1 東京）
+- 認証：メールアドレスとパスワード、Google、Microsoft（大学のアカウント）。匿名ログインは使っていない
+- 参加の受付：研究室で対面の説明と同意書の署名をした人にだけ「参加コード」を渡す。コードは開発者ページで `ops/join` に設定し、登録の画面で入力しないと登録できない（`firestore.rules` で確かめる）。受付は 2027-01-20 まで（`config.js` の `OSHIFIT_SIGNUP_UNTIL` とルール）
+- 提案文：提案の型はアプリの式で決め、文（題名・やり方・合う理由・相性の悪い組み合わせ）だけを AI が書く（`ai.js`・`ai_prompt.js`）
+  - 1番目：ChatGPT（gpt-4o）。Firebase Functions の `proposal`（asia-northeast1、Hosting の `/api/proposal` に転送）から呼ぶ。鍵は Secret Manager の `OPENAI_API_KEY`。1日の上限 300 回（`ops/aiUsage`）
+  - 2番目（予備）：Gemini（Firebase AI Logic、Agent Platform、gemini-3.8-flash → gemini-4-hydrogen）
+  - AI に送るのは得点・性格・推し活の中身・推しの名前など。名前・メールアドレスは送らない
+- アバター：顔の形・髪型などの部品を選んで作る。**写真は使わない**
+- LINE のお知らせ：今井の LINE 公式アカウント（`OSHIFIT_LINE_URL`）。研究の記録とはつながない
 - 質問項目と採点規則は `questionnaire.json` に置き、画面に出す算出式と計算を一致させる
 
 主なファイル（`public/` 以下）：
@@ -40,7 +48,10 @@ OshiFit は、推し活（ファン活動）を性格と行動から分析し、
 |---|---|
 | `index.html` / `app.js` | 参加者向けアプリ本体 |
 | `questionnaire.json` | 質問・選択肢・尺度・採点規則 |
-| `config.js` | `OSHIFIT_MODE`（`"study"`＝研究版、`"demo"`＝展示用で保存なし）と Firebase の設定値 |
+| `config.js` | `OSHIFIT_MODE`（`/editor` なら `"demo"`＝保存なし、それ以外は `"study"`）、Firebase・AI・受付期限・LINE の設定値 |
+| `store.js` / `ai.js` / `plans.js` / `settings.js` / `avatar.js` | 保存とログイン／提案文の AI／提案の一覧と選び方／実験の条件／アバター |
+| `../functions/index.js` | ChatGPT を呼ぶ Firebase Functions |
+| `../tests/` | 自動試験（ルール、登録から振り返りまでの通し、開発者ページ、提案文、Functions） |
 | `admin.html` | 開発者ページ（今井と大井先生の大学アカウントだけが閲覧可能） |
 | `firestore.rules` | 参加者は自分の記録だけ読み書き可、管理者だけ全件閲覧 |
 | `README_ja.md` | 運用手順（公開・PSS-J・プレ実験・分析） |
