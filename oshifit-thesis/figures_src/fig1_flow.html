@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:'BIZ UDPGothic';color:#111;width:1400px;padding:18px;box-sizing:border-box}
+.flow{display:flex;align-items:stretch;gap:0}
+.box{flex:1;border:2px solid #222;border-radius:8px;padding:12px 14px;font-size:17px;line-height:1.55;min-height:205px}
+.box.key{border-width:4px}
+.box h3{margin:0 0 6px;font-size:22px}
+.ar{width:34px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.labs{display:flex;margin-top:8px}.labs div{flex:1;text-align:center;font-size:16px;color:#444;padding:4px}.labs .sp{flex:0 0 34px}
+.labs .plan{border:2px dashed #222;border-radius:4px;color:#111}
+.cap{margin:22px 0 8px;font-size:19px}
+table{table-layout:fixed;width:100%;border:1.5px solid #111;border-collapse:collapse;font-size:17px;line-height:1.5}
+table{border-top:3px solid #111;border-bottom:3px solid #111}
+th{text-align:left;padding:8px 10px;border:1px solid #444;background:#eef1f5}
+td{padding:9px 10px;vertical-align:top;border:1px solid #444;word-break:break-all}
+.sub{font-weight:400;font-size:14px;color:#444}
+.foot{font-size:15px;color:#333;margin:8px 0 0}td:first-child{font-weight:700;white-space:nowrap}
+</style>
+<div class="flow">
+<div class="box"><h3>1 集める</h3>質問紙（短縮版69問．推しの名前を含む）：性格（TIPI-J），推し活の中身，便益と負担，WHO-5，SHS，PSS-J</div><div class="ar">→</div>
+<div class="box"><h3>2 分析して見せる</h3>6つの軸（0〜100点）をレーダーチャートで示し，算出式と使った回答も表示する（RQ1）</div><div class="ar">→</div>
+<div class="box"><h3>3 振り分ける</h3>6軸のうち5軸以上が60点以上，かつWHO-5が13点以上なら「今のままで順調」（群A）</div><div class="ar">→</div>
+<div class="box key"><h3>4 2つの未来と選択</h3>最大3つの提案（文は推しに合わせてAIが書く）．プランA（現在のまま）とプランB（最適化）の28日後の見込みを，本人に似たアバターと80%の幅で示す → 本人が選ぶ</div><div class="ar">→</div>
+<div class="box"><h3>5 評価する</h3>毎日のアンケート，4日ごとの振り返り（全6回），28日目以降の最後の調査（RQ2，RQ3）</div>
+</div>
+<div class="labs"><div>本研究：質問紙</div><div class="sp"></div><div>本研究：第3章の調査（RQ1）</div><div class="sp"></div><div>本研究：システムの設計</div><div class="sp"></div><div>本研究：システムの設計</div><div class="sp"></div><div class="plan">検証実験（RQ2，RQ3）</div></div>
+<div class="cap"><b>約28日間の検証実験</b> ― 群は開始時の状態（A）か本人の選択（B，C）で決まる．<b>無作為には分けない</b>．</div>
+<table><colgroup><col style="width:150px"><col><col><col></colgroup>
+<tr><th>時期</th><th>群A：すでに良好</th><th>群B：プランBを選択</th><th>群C：プランAを選択</th></tr>
+<tr><td>開始時<br><span class="sub">（研究室・約25分）</span></td>
+ <td>同意書 → 質問紙 → アバター作成 → 6軸の得点と算出式 →「今のままで順調」と伝える</td>
+ <td>同意書 → 質問紙 → アバター作成 → 6軸の得点と算出式 → 提案と2つの未来を見て，<b>提案を選びプランB</b></td>
+ <td>同意書 → 質問紙 → アバター作成 → 6軸の得点と算出式 → 提案と2つの未来を見て，<b>プランAで続ける</b></td></tr>
+<tr><td>1〜28日目<br><span class="sub">（自宅など）</span></td>
+ <td>毎日のアンケート（約1分）</td>
+ <td>毎日のアンケート（約1分・提案を行ったかも記録）＋4日ごとの振り返り（全6回，3回目にWHO-5）</td>
+ <td>毎日のアンケート（約1分）＋4日ごとの振り返り（全6回，3回目にWHO-5）</td></tr>
+<tr><td>28日目以降<br><span class="sub">（研究室・約20分）</span></td>
+ <td>最後の調査：WHO-5，SHS，PSS-J，推し活の充実と負担</td>
+ <td>最後の調査（左と同じ）＋気づき・使いやすさ・有用性</td>
+ <td>最後の調査（左と同じ）＋気づき・使いやすさ・有用性</td></tr>
+</table>
+<p class="foot">写真は使わない（アバターは部品を選んで作る）．振り返りが6回そろっていなくても，35日目には最後の調査を開く．</p>

@@ -1,0 +1,90 @@
+% =====================================================================
+% 2026年度 修士論文(日本語版)──相互確認用：第1章・第2章だけ(main.tex と同じ章のファイルを使う)
+% OshiFit：個人の性格特性に適した推し活方法を提案するシステムの構築と検証
+% コンパイル：upLaTeX → upBibTeX → upLaTeX ×2 → dvipdfmx
+%   (Overleaf：Menu → Compiler を「LaTeX」にし、同梱の latexmkrc を使う)
+% 体裁は2024年度卒業論文(表紙→概要→Abstract→目次→本文→参考文献→研究業績)に合わせた。
+% 【要記入】【要確認】の箇所は、実験後・提出前に必ず埋める／確認すること。
+% =====================================================================
+\documentclass[uplatex,dvipdfmx,a4paper,11pt,openany]{jsreport}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{pxjahyper}
+\usepackage{caption}
+\captionsetup{labelsep=colon,justification=centering} % 2行のキャプションも中央揃えにする
+\renewcommand{\thefigure}{\thechapter.\arabic{figure}}
+\renewcommand{\thetable}{\thechapter.\arabic{table}}
+\renewcommand{\bibname}{参考文献}
+
+% 図表のキャプションを「図 1.1: 日本語 / Fig. 1.1: English」の2行にする(2024年度卒論の体裁)
+\newcommand{\jecaption}[2]{\caption[#1]{#1\\{\small Fig.~\thefigure: #2}}}
+\newcommand{\jetcaption}[2]{\caption[#1]{#1\\{\small Table~\thetable: #2}}}
+% 実験後に埋める箇所
+\newcommand{\todo}[1]{\textbf{【#1】}}
+\newcommand{\placeholderfig}[2]{\fbox{\parbox[c][#1][c]{0.9\linewidth}{\centering\small #2}}}
+
+% ---- 無料版Overleafでコンパイル時間が足りないとき ----
+% 編集中の章だけをコンパイルする場合は，下の行の先頭の % を消して章のファイル名を指定する．
+% (ページ番号・相互参照は前回の全体コンパイルの値が使われる．提出前は % を戻して全体をコンパイルする)
+
+% 図の読み込みを省いて速くする場合は，\documentclass の [ ] の中に draft を加える．
+\begin{document}
+
+% ---------------------------------------------------------------- 表紙(相互確認用。体裁は研究室の2026年度卒業論文に合わせた)
+\begin{titlepage}
+\begin{center}
+{\large 2026年度\quad 修士論文}\\[14mm]
+{\LARGE\bfseries OshiFit：個人の性格特性に適した\\[2mm]推し活方法を提案するシステムの構築と検証}\\[12mm]
+{\small 指導教員}\\[1mm]
+{\large 大井 翔\quad 准教授}\\[3mm]
+{\Large M02530106\quad 今井\quad 元}\\[14mm]
+{\Large\bfseries OshiFit: Development and Evaluation of a System\\[1mm]That Proposes Fan Activities (Oshi-katsu)\\[1mm]Suited to Individual Personality Traits}\\[12mm]
+{\small Advisor}\\[1mm]
+{\large Sho Ooi\quad Associate Professor}\\[3mm]
+{\Large M02530106 Gen Imai}\\[12mm]
+{\small 提出日：}\quad 2027年1月\\[3mm]
+{\small 大阪工業大学大学院 情報科学研究科 メディアインタラクション研究室}\\
+{\small Media Interaction Laboratory, Graduate School of Information Science and Technology}\\
+{\small Osaka Institute of Technology}
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+\input{abstract_review_ja}
+\input{abstract_review_en}
+
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\include{chap1_intro}
+\include{chap2_related}
+% 第3章以降は見出しだけ(make_review_skeleton.py で本文の見出しから作る)
+\include{review_skeleton}
+
+\chapter*{謝辞}
+\addcontentsline{toc}{chapter}{謝辞}
+(最後に記述する．)
+
+\bibliographystyle{junsrt}
+\bibliography{references}   % 目次の「参考文献」は jsreport が自動で入れる(手で足すと2つになる)
+
+\chapter*{研究業績}
+\addcontentsline{toc}{chapter}{研究業績}
+\section*{国際会議}
+\begin{enumerate}
+\item Gen Imai, Sho Ooi: ``OshiFit: Study on Proposal System with `Oshi-katsu' based on Individual Characteristics Predicted by One's Own Avatar,'' IEVC 2026(ポスター発表)．
+\item Gen Imai, Sho Ooi: ``OshiFit: Showing Fans Two Futures of Their Fan Activities with a Self-Resembling Avatar,'' CHIIR 2027 Short Paper(投稿中)．
+\end{enumerate}
+\section*{国内学会}
+\begin{enumerate}
+\item 今井元，大井翔：推し活時の心拍とストレスとの関連性に関する研究，ウェルビーイング学会 第3回年次大会，2025．
+\item 今井元，大井翔：2026年度 情報処理学会関西支部 支部大会，G-43，2026．
+\end{enumerate}
+\end{document}
