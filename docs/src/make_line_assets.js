@@ -71,9 +71,16 @@ body{width:640px;height:640px;background:#fff}
 <div class="bg">
 <svg class="fan" viewBox="0 0 640 640">
   <!-- 持ち手 -->
-  <rect x="298" y="476" width="44" height="150" rx="22" fill="${RED}"/>
-  <!-- うちわの面（丸） -->
-  <circle cx="320" cy="282" r="248" fill="${RED}"/>
+  <rect x="298" y="470" width="44" height="150" rx="22" fill="${RED}"/>
+  <!-- うちわの面（丸・白フチ） -->
+  <circle cx="320" cy="276" r="244" fill="#fff"/>
+  <circle cx="320" cy="276" r="236" fill="${RED}"/>
+  <!-- きらきら（応援のキラキラ）と ハート（推しへの気持ち）。すべてうちわの上に置く -->
+  <g fill="${MIZU}">
+    <g transform="translate(158,210)"><path d="M0 -52C8 -16 16 -8 52 0 16 8 8 16 0 52 -8 16 -16 8 -52 0 -16 -8 -8 -16 0 -52Z"/></g>
+    <g transform="translate(476,432) scale(.8)"><path d="M0 -52C8 -16 16 -8 52 0 16 8 8 16 0 52 -8 16 -16 8 -52 0 -16 -8 -8 -16 0 -52Z"/></g>
+    <g transform="translate(470,118) scale(1.15)"><path d="M0 28C-30 6 -40 -8 -30 -20 -22 -29 -8 -26 0 -14 8 -26 22 -29 30 -20 40 -8 30 6 0 28Z"/></g>
+  </g>
 </svg>
 <div class="oshi">推</div>
 </div>`;
