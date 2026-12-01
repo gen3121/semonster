@@ -64,19 +64,11 @@ const MIZU = '#49C5EA';      // 「推」の水色
 const icon = `<!doctype html><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:${FONT}}
 body{width:640px;height:640px;background:#fff}
-.bg{width:640px;height:640px;background:#fff;position:relative}
-.fan{position:absolute;left:0;top:0;width:640px;height:640px}
-.oshi{position:absolute;left:0;width:640px;text-align:center;color:${MIZU};font-weight:700;font-size:300px;line-height:1;top:108px}
+.tile{position:absolute;left:40px;top:40px;width:560px;height:560px;background:${RED};border-radius:132px;
+      display:flex;align-items:center;justify-content:center}
+.oshi{color:${MIZU};font-weight:700;font-size:360px;line-height:1;margin-top:-6px}
 </style>
-<div class="bg">
-<svg class="fan" viewBox="0 0 640 640">
-  <!-- 持ち手 -->
-  <rect x="296" y="470" width="48" height="150" rx="24" fill="${RED}"/>
-  <!-- うちわの面（丸） -->
-  <circle cx="320" cy="280" r="250" fill="${RED}"/>
-</svg>
-<div class="oshi">推</div>
-</div>`;
+<div class="tile"><div class="oshi">推</div></div>`;
 
 (async () => {
   const b = await chromium.launch();
