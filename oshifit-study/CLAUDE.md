@@ -36,8 +36,10 @@ OshiFit は、推し活（ファン活動）を性格と行動から分析し、
 - 認証：メールアドレスとパスワード、Google、Microsoft（大学のアカウント）。匿名ログインは使っていない
 - 参加の受付（2026-12-02 変更。紙の同意書はやめ、大井先生に確認済み）：ポータル → LINE 公式アカウント「OshiFit（推し活の研究）」で友だち追加 → あいさつでアプリの URL と「参加コード」が届く → アプリで研究の説明を読み、「同意します」にチェックして、参加コードを入れて登録する。LINE を使わない人にはメールで参加コードを送る。同意の撤回は、研究用の番号を m1m02530106@oit.ac.jp に送ってもらう（2027-02-01 まで）。コードは開発者ページで `ops/join` に設定し、登録の画面で入力しないと登録できない（`firestore.rules` で確かめる）。受付は 2027-01-20 まで（`config.js` の `OSHIFIT_SIGNUP_UNTIL` とルール）
 - 提案文：提案の型はアプリの式で決め、文（題名・やり方・合う理由・相性の悪い組み合わせ）だけを AI が書く（`ai.js`・`ai_prompt.js`）
-  - 1番目：ChatGPT（gpt-4o）。Firebase Functions の `proposal`（asia-northeast1、Hosting の `/api/proposal` に転送）から呼ぶ。鍵は Secret Manager の `OPENAI_API_KEY`。1日の上限 300 回（`ops/aiUsage`）
-  - 2番目（予備）：Gemini（Firebase AI Logic、Agent Platform、gemini-3.8-flash → gemini-4-hydrogen）
+  - 1番目（2026-12-02 に入れ替え）：Gemini（Firebase AI Logic、Agent Platform、gemini-3.8-flash → gemini-4-hydrogen）。1回14秒（`config.js` の `attemptMs`）で返事がなければ次のモデルで、2回まで
+  - 2番目（予備）：ChatGPT（gpt-4o）。Firebase Functions の `proposal`（asia-northeast1、Hosting の `/api/proposal` に転送）から呼ぶ。鍵は Secret Manager の `OPENAI_API_KEY`。1日の上限 300 回（`ops/aiUsage`）。Functions を公開するまでは使えない（/api/proposal は 404）
+  - 「Gemini Spark」は Gemini アプリの中の個人向けエージェントで、アプリから呼べる API はない。提案文には Gemini の API（上のモデル）を使う
+  - 全部だめなら承認済みの固定の文。群を決める前なら、2つの未来の画面を開き直したときに3回まで頼み直す
   - AI に送るのは得点・性格・推し活の中身・推しの名前など。名前・メールアドレスは送らない
 - アバター：顔の形・髪型などの部品を選んで作る。**写真は使わない**
 - LINE のお知らせ：今井の LINE 公式アカウント（`OSHIFIT_LINE_URL`）。研究の記録とはつながない
@@ -94,7 +96,7 @@ OshiFit は、推し活（ファン活動）を性格と行動から分析し、
 - 色の意味：**利点・良い結果＝青、負担・デメリット＝赤**。パステルは使わない
 - 文字：見出し Zen Kaku Gothic New、本文 BIZ UDPゴシック（丸ゴシックは使わない）
 - AIっぽい見た目の画像・人物を避ける
-- 上部に進み具合（質問→アバター→分析→2つの未来）、下部に固定の「次へ」ボタン。ダークモード対応
+- 上部に進み具合（質問→アバター→分析→2つの未来）、下部に固定の「次へ」ボタン。**ライトモードに固定**（2026-12-02。端末がダークモードでも明るい表示。暗い背景で文字が読みにくかったため）
 - 展示（学祭）用の体験版は保存しない。「最初から」は確認画面と10秒間の「元に戻す」付き
 
 ---

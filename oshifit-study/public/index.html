@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name="color-scheme" content="light only"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* 提案の組み合わせ */
 .combo{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
 .combo.best{border:2px solid var(--primary);background:var(--good-bg)}.combo.bad{border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
@@ -1396,7 +1396,8 @@ function midVal(it){const s=it.sec;if(it.type==="number")return 21;if(it.type===
 function fillBase(){let n=0;allIt.forEach(it=>{if(S.answers[it.id]==null&&it.type!=="text"){const v=midVal(it);if(v!=null){S.answers[it.id]=v;n++}}});if(n)S.filled=true;S.avatar=S.avatar||defAv();return n}
 /* 提案文を推しに合わせる（ai.js）。型はそのまま、題名とやり方だけ AI の文にする。群が決まった後は変えない */
 let AI_RUN=null;
-function aiStart(){if(AI_RUN||!window.OFAI||!OFAI.enabled()||(STUDY&&S.group)||!S.plans||!S.plans.length||S.plans.some(x=>x.ai||x.aiTried))return;
+function aiStart(){if(AI_RUN||!window.OFAI||!OFAI.enabled()||(STUDY&&S.group)||!S.plans||!S.plans.length||S.plans.every(x=>x.ai)||(S.aiTries||0)>=3)return;S.aiTries=(S.aiTries||0)+1;   // 時間切れのときは、群を決める前なら3回まで頼み直す
+
   const sc=S.sc,A=S.answers,cap=SPEND_CAP[A.Q6];
   const b5=big5(A),lv=v=>v>=65?"高い":v<=35?"低い":"ふつう",freqSec=QN.sections.find(s=>s.id==="freq"),FL=freqSec.scale;
   const ctx={genre:A.Q4,oshi:String(A.Q4b||"").trim().slice(0,40),multi:A.Q5b,spend:A.Q6,money:r0(sc.money),
@@ -1407,7 +1408,7 @@ function aiStart(){if(AI_RUN||!window.OFAI||!OFAI.enabled()||(STUDY&&S.group)||!
   const ids=ctx.plans.map(p=>p.id).join(),at=now();
   AI_RUN=OFAI.tailor(ctx,45000).then(r=>{AI_RUN=null;
     if((STUDY&&S.group)||!S.plans||S.plans.map(x=>x.id).join()!==ids)return;   // 待っている間に群が決まった・提案が変わった（編集者用は群があっても入れる）
-    S.plans=S.plans.map(x=>{if(!(r&&r.byId[x.id]))return{...x,aiTried:true};const av=(r.avoid||[]).filter(v=>v.a===x.id||v.b===x.id).map(v=>({with:v.a===x.id?v.b:v.a,why:v.why}));return{...x,ai:{...r.byId[x.id],...(av.length?{avoid:av}:{}),model:r.model,v:r.version,at}}});
+    S.plans=S.plans.map(x=>{if(!(r&&r.byId[x.id]))return x.ai?x:{...x,aiTried:true};const{aiTried,...y}=x;x=y;const av=(r.avoid||[]).filter(v=>v.a===x.id||v.b===x.id).map(v=>({with:v.a===x.id?v.b:v.a,why:v.why}));return{...x,ai:{...r.byId[x.id],...(av.length?{avoid:av}:{}),model:r.model,v:r.version,at}}});
     if(STUDY&&OFStore.offer)OFStore.offer(S);
     if(location.hash==="#future"&&!(STUDY&&S.group))render()});}
 function ensureBase(){if(!STUDY)fillBase();S.sc=scores(S.answers);if(!S.plans)S.plans=plansFor(S.sc,S.answers);aiStart();return S.sc}

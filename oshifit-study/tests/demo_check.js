@@ -12,5 +12,14 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
   assert.ok(await page.locator("#ed-sel").count(), "編集者モードがある");
   for (const v of ["analysis", "future", "home", "checkin", "final", "result", "mypage", "admin"]) { await page.evaluate((v) => (location.hash = v), v); await page.waitForTimeout(150); }
   assert.deepEqual(errs, []); assert.deepEqual(reqs, [], "展示用は保存の Firebase（Firestore・Authentication）に通信しない");
+  // 端末がダークモードでも、明るい表示のまま（2026-12-02：暗い背景で文字が読みにくかったため、ライトモードに固定）
+  await page.emulateMedia({ colorScheme: "dark" });
+  for (const v of ["start", "q", "future", "home"]) {
+    await page.evaluate((v) => (location.hash = v), v); await page.waitForTimeout(200);
+    const lum = await page.evaluate(() => { const els = [document.body, document.querySelector("#app"), document.querySelector("main")].filter(Boolean);
+      const L = (c) => { const m = c.match(/[\d.]+/g); if (!m || (m[3] !== undefined && +m[3] === 0)) return null; return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; };
+      return els.map((e) => L(getComputedStyle(e).backgroundColor)).filter((x) => x != null); });
+    assert.ok(lum.length && lum.every((x) => x > 0.8), `ダークモードの端末でも「${v}」の背景は明るい（${lum.map((x) => x.toFixed(2))}）`);
+  }
   await b.close(); console.log("OK demo");
 })().catch((e) => { console.error(e); process.exit(1); });
