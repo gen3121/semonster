@@ -247,7 +247,7 @@ function manageHTML() {
    <div class="row">${["noCheckDays", "noDailyDays", "who5Max"].map((k) => `<label style="font-size:13px">${esc(CFG_LABEL[k])} <input class="of" data-k="${k}" value="${esc(A[k])}" style="width:60px"></label>`).join("")}<button class="btn" id="op-save">保存</button></div>
 
    <h3>③ 運用：参加コード（ops/join）　${MG.join ? "設定あり" : "<span style='color:#b42318'>未設定：URL を知っていれば誰でも登録できます</span>"}</h3>
-   <p class="muted" style="font-size:12px">研究室で同意書をいただいた人に渡すコードです。登録の画面で入力し、同じでないと登録できません（Firestore のルールで確かめます）。変えると、それ以降の登録は新しいコードが必要です。英数字4〜12文字（大文字で保存）。</p>
+   <p class="muted" style="font-size:12px">LINE 公式アカウントの友だち追加のあいさつ（LINE を使わない人にはメール）で渡すコードです。アプリの研究の説明を読んで同意した人が登録します。登録の画面で入力し、同じでないと登録できません（Firestore のルールで確かめます）。変えると、それ以降の登録は新しいコードが必要です。英数字4〜12文字（大文字で保存）。</p>
    <div class="row"><input id="jn-code" value="${esc((MG.join && MG.join.code) || "")}" style="width:140px;font-family:monospace" placeholder="例：AB12CD"><button class="btn" id="jn-save">保存</button></div>
 
    <h3>③ お知らせ（notices）　${MG.notices.length}件</h3>

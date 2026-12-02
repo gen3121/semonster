@@ -91,6 +91,14 @@ async function answerAll(page, stop) {
   await page.locator("#su-mail").fill(MAIL); await page.locator("#su-pw").fill(PW);
   await page.locator("#su-info").click();
   await page.getByRole("dialog").getByText("参加は自由です").waitFor();
+  {
+    // 紙の同意書にあった項目が画面の説明にある（2026-12-02：LINE から参加して画面で同意する流れに変更）
+    const ci = await page.getByRole("dialog").innerText();
+    for (const t of ["AI（OpenAI または Google）に送ります", "AI の学習には使われません", "同意の撤回", "研究用の番号を m1m02530106@oit.ac.jp に送ってください", "2027年2月1日まで",
+      "研究者の LINE 公式アカウントから届きます", "LINE と研究の回答は結びつけません", "同意を取り消さない限り、それまでの回答は研究に使います"])
+      assert.ok(ci.includes(t), `研究の説明に「${t}」がある`);
+    assert.ok(!/研究室|同意書|対面/.test(ci), "研究の説明に紙の同意書・対面の言い方が残っていない");
+  }
   await page.screenshot({ path: path.join(OUT, "08_consent_info.png") });
   await page.locator("#ci-close").click();
   assert.equal(await page.getByRole("dialog").count(), 0);
@@ -105,8 +113,10 @@ async function answerAll(page, stop) {
   await page.locator("#su-code").fill("wrong1");
   await page.locator("#su-go").click();
   await page.getByText("参加コードが違います").waitFor({ timeout: 10000 });
+  assert.ok((await page.locator("#su-msg").innerText()).includes("LINE で届いた参加コードを確かめてください"), "コードが違うときは LINE で届いたコードを確かめるよう出る");
+  assert.ok((await page.locator("label:has(#su-code)").innerText()).includes("友だち追加のあいさつでお送りします"), "参加コードの説明が LINE の流れになっている");
   await page.locator("#su-code").fill("oshi42");
-  step("参加コードが違うと登録できず、そのことが出る（研究室で同意書をもらった人だけが登録できる）");
+  step("参加コードが違うと登録できず、そのことが出る（LINE のあいさつかメールで参加コードを受け取った人だけが登録できる）");
   await page.screenshot({ path: path.join(OUT, "00_signup.png") });
   await page.locator("#su-go").click();
   await page.locator(".qid").waitFor();
@@ -320,7 +330,7 @@ async function answerAll(page, stop) {
   step("開発者ページの「分析用にまとめて書き出す（ZIP）」で、5つの CSV と書き出しの記録が1つのファイルになる");
   step("開発者ページの CSV（baseline / weekly）が DATA_SCHEMA の列で書き出せる");
 
-  // ---------- 「参加をやめる」の欄はない（同意書で参加の同意を得るため、2026-11-17 に削除）
+  // ---------- 「参加をやめる」の欄はない（2026-11-17 に削除。同意の撤回は、研究用の番号をメールで送ってもらう）
   await page.goto(BASE + "#mypage");
   await page.getByText("問い合わせ先").waitFor();
   assert.equal(await page.getByText("参加をやめる").count(), 0);
