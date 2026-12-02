@@ -3,7 +3,7 @@
 // 公開の前（firebase deploy）に functions/ に写す（firebase.json の predeploy）。ここだけを直す
 (function (root) {
   "use strict";
-  const PROMPT_VERSION = "ai-v4";   // v2：性格・推し活の中身・お金の余裕を使い、型のやり方に縛られない代わりの楽しみ方を出す。v3：どのジャンルの推しでも、その推しの実際の活動に合わせる。v4：寄り添う言葉づかい、一緒に選ばない方がよい組み合わせ（avoid）も返す
+  const PROMPT_VERSION = "ai-v5";   // v5（2026-12-02）：「今週」「1週間」など週の言葉を使わない（振り返りは4日ごとのため）。 v2：性格・推し活の中身・お金の余裕を使い、型のやり方に縛られない代わりの楽しみ方を出す。v3：どのジャンルの推しでも、その推しの実際の活動に合わせる。v4：寄り添う言葉づかい、一緒に選ばない方がよい組み合わせ（avoid）も返す
   function prompt(ctx) {
     const plans = ctx.plans.map((p, i) =>
       `提案${i + 1}（id: ${p.id}）\n- 改善を狙う軸：${p.axisName}（今 ${p.score}点）\n- 型の題名：${p.title}\n- 型のやり方：${p.how}` +
@@ -48,7 +48,8 @@ ${plans}
 - 書いた提案どうしで、一緒に行うと向きが逆になる・お金や時間がぶつかる・負担が増えるなど、同時に選ばない方がよい組み合わせがあれば avoid に入れる（a と b は提案の id、why はその理由を40字以内でやさしく）。なければ avoid は空にする。
 
 【守ること】
-- 推し活をやめさせない。量を減らすだけの提案より、楽しみ方を整える・置き換える提案にする。今週から始められる小さな一歩にする。
+- 推し活をやめさせない。量を減らすだけの提案より、楽しみ方を整える・置き換える提案にする。今日から始められる小さな一歩にする。
+- 「今週」「来週」「毎週」「1週間」など週の言葉は使わない（振り返りは4日ごと）。期間は「次の振り返りまで」「この数日」「今日から」と書く。
 - 転売・高額取引・借金・無理な節約、食事や睡眠を削ることをすすめない。医療・診断の言葉、効果の断定をしない。
 - やさしい日本語。title は30字以内で「〜する」「〜にする」などで終える。how は140字以内で、いつ・どこで・何を・どうするかを書く。fit は50字以内で、なぜこの人に合うのかを、性格や推し活の中身にふれて書く（例：「人と盛り上がるのが好きなあなたは、一人で見るより〜」）。
 - id は提案の型の id をそのまま使い、${ctx.plans.length}つの型すべてに1つずつ書く。3つの提案は、互いに違う場面・違う形にする。`;
@@ -72,8 +73,9 @@ ${plans}
     const out = {};
     for (const it of items || []) {
       if (!it || !ids.includes(it.id) || out[it.id]) continue;
-      const t = String(it.title || "").replace(/\s+/g, " ").trim(), h = String(it.how || "").replace(/\s+/g, " ").trim();
-      const f = String(it.fit || "").replace(/\s+/g, " ").trim();
+      // 週の言葉は画面に出さない決まり（振り返りは4日ごと）。AI が書いてしまったときは言い換える
+      const wk = (x) => String(x || "").replace(/\s+/g, " ").trim().replace(/今週/g, "この数日").replace(/この1週間|1週間/g, "この数日").replace(/来週/g, "次の振り返りのあと").replace(/毎週/g, "振り返りのたび");
+      const t = wk(it.title), h = wk(it.how), f = wk(it.fit);
       if (!t || !h || t.length > 40 || h.length > 200 || BAD.test(t + h + f)) continue;
       out[it.id] = f && f.length <= 90 ? { title: t, how: h, fit: f } : { title: t, how: h };
     }

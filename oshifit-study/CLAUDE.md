@@ -36,7 +36,7 @@ OshiFit は、推し活（ファン活動）を性格と行動から分析し、
 - 認証：メールアドレスとパスワード、Google、Microsoft（大学のアカウント）。匿名ログインは使っていない
 - 参加の受付（2026-12-02 変更。紙の同意書はやめ、大井先生に確認済み）：ポータル → LINE 公式アカウント「OshiFit（推し活の研究）」で友だち追加 → あいさつでアプリの URL と「参加コード」が届く → アプリで研究の説明を読み、「同意します」にチェックして、参加コードを入れて登録する。LINE を使わない人にはメールで参加コードを送る。同意の撤回は、研究用の番号を m1m02530106@oit.ac.jp に送ってもらう（2027-02-01 まで）。コードは開発者ページで `ops/join` に設定し、登録の画面で入力しないと登録できない（`firestore.rules` で確かめる）。受付は 2027-01-20 まで（`config.js` の `OSHIFIT_SIGNUP_UNTIL` とルール）
 - 提案文：提案の型はアプリの式で決め、文（題名・やり方・合う理由・相性の悪い組み合わせ）だけを AI が書く（`ai.js`・`ai_prompt.js`）
-  - 1番目（2026-12-02 に入れ替え）：Gemini（Firebase AI Logic、Agent Platform、gemini-3.8-flash → gemini-4-hydrogen）。1回14秒（`config.js` の `attemptMs`）で返事がなければ次のモデルで、2回まで
+  - 1番目（2026-12-02 に入れ替え）：Gemini（Firebase AI Logic、Agent Platform、gemini-4-hydrogen → gemini-3.8-flash。12/2 に測ると hydrogen は約11秒で安定、3.8-flash は6〜29秒）。1回17秒（`config.js` の `attemptMs`）で返事がなければ次のモデルで、2回まで
   - 2番目（予備）：ChatGPT（gpt-4o）。Firebase Functions の `proposal`（asia-northeast1、Hosting の `/api/proposal` に転送）から呼ぶ。鍵は Secret Manager の `OPENAI_API_KEY`。1日の上限 300 回（`ops/aiUsage`）。Functions を公開するまでは使えない（/api/proposal は 404）
   - 「Gemini Spark」は Gemini アプリの中の個人向けエージェントで、アプリから呼べる API はない。提案文には Gemini の API（上のモデル）を使う
   - 全部だめなら承認済みの固定の文。群を決める前なら、2つの未来の画面を開き直したときに3回まで頼み直す

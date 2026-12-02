@@ -36,7 +36,7 @@ const mock = http.createServer((req, res) => { let b = ""; req.on("data", (c) =>
     // Gemini（先に頼む）は返事がないまま止まる、とする（本物の Gemini は呼ばない）。1回の待ち時間を短くして、ChatGPT に回ることを確かめる
     let geminiCalls = 0;
     await pg.route("https://firebasevertexai.googleapis.com/**", () => { geminiCalls++; });
-    await pg.route("**/config.js", async (r) => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace("attemptMs: 14000", "attemptMs: 1500") }); });
+    await pg.route("**/config.js", async (r) => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace(/attemptMs: \d+/, "attemptMs: 1500") }); });
     await pg.goto("http://127.0.0.1:5000/editor#q"); await pg.waitForTimeout(800);
     await pg.getByRole("button", { name: "回答を埋める" }).first().click(); await pg.waitForTimeout(300);
     await pg.evaluate(() => (location.hash = "future"));
