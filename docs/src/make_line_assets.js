@@ -58,15 +58,15 @@ ${tiles.map(x=>`<div class="tile"><div class="band" style="background:${x.color}
 </div>`;
 
 // ---- アカウントのアイコン（640×640） ----
-// 白背景・赤いうちわ・水色の「推」。メルカリのようにフラットで太く。
+// 白背景・赤いうちわ・白い「推」・水色のハートときらきら。
 const RED = '#E60023';       // うちわの赤
-const MIZU = '#49C5EA';      // 「推」の水色
+const MIZU = '#49C5EA';      // ハートときらきらの水色
 const icon = `<!doctype html><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:${FONT}}
 body{width:640px;height:640px;background:#fff}
 .bg{width:640px;height:640px;background:#fff;position:relative}
 .fan{position:absolute;left:0;top:0;width:640px;height:640px}
-.oshi{position:absolute;left:0;width:640px;text-align:center;color:${MIZU};font-weight:700;font-size:290px;line-height:1;top:108px}
+.oshi{position:absolute;left:0;width:640px;text-align:center;color:#fff;font-weight:700;font-size:290px;line-height:1;top:108px}
 </style>
 <div class="bg">
 <svg class="fan" viewBox="0 0 640 640">
