@@ -95,9 +95,9 @@ async function answerAll(page, stop) {
     // 紙の同意書にあった項目が画面の説明にある（2026-12-02：LINE から参加して画面で同意する流れに変更）
     const ci = await page.getByRole("dialog").innerText();
     for (const t of ["AI（OpenAI または Google）に送ります", "AI の学習には使われません", "同意の撤回", "研究用の番号を m1m02530106@oit.ac.jp に送ってください", "2027年2月1日まで",
-      "研究者の LINE 公式アカウントから届きます", "LINE と研究の回答は結びつけません"])
+      "研究者の LINE 公式アカウントから届きます", "LINE と研究の回答は結びつけません",
+      "参加は自由です", "成績などの不利益はありません", "同意を取り消さない限り、それまでの回答は研究に使います"])
       assert.ok(ci.includes(t), `研究の説明に「${t}」がある`);
-    assert.ok(!ci.includes("参加は自由です"), "研究の説明に「参加は自由です」の欄はない（2026-12-02 に削除）");
     assert.ok(!/研究室|同意書|対面/.test(ci), "研究の説明に紙の同意書・対面の言い方が残っていない");
   }
   await page.screenshot({ path: path.join(OUT, "08_consent_info.png") });
