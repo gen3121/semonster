@@ -58,7 +58,7 @@ ${tiles.map(x=>`<div class="tile"><div class="band" style="background:${x.color}
 </div>`;
 
 // ---- アカウントのアイコン（640×640） ----
-// 白背景・赤いうちわ・白い「推」・水色のハートときらきら。
+// 白背景・赤いうちわ・白い「推」（水色の影・丸い縁取り・少し傾け）・水色のハートときらきら。
 const RED = '#E60023';       // うちわの赤
 const MIZU = '#49C5EA';      // ハートときらきらの水色
 const icon = `<!doctype html><meta charset="utf-8"><style>
@@ -66,7 +66,6 @@ const icon = `<!doctype html><meta charset="utf-8"><style>
 body{width:640px;height:640px;background:#fff}
 .bg{width:640px;height:640px;background:#fff;position:relative}
 .fan{position:absolute;left:0;top:0;width:640px;height:640px}
-.oshi{position:absolute;left:0;width:640px;text-align:center;color:#fff;font-weight:700;font-size:290px;line-height:1;top:108px}
 </style>
 <div class="bg">
 <svg class="fan" viewBox="0 0 640 640">
@@ -81,8 +80,13 @@ body{width:640px;height:640px;background:#fff}
     <g transform="translate(476,432) scale(.8)"><path d="M0 -52C8 -16 16 -8 52 0 16 8 8 16 0 52 -8 16 -16 8 -52 0 -16 -8 -8 -16 0 -52Z"/></g>
     <g transform="translate(470,118) scale(1.15)"><path d="M0 28C-30 6 -40 -8 -30 -20 -22 -29 -8 -26 0 -14 8 -26 22 -29 30 -20 40 -8 30 6 0 28Z"/></g>
   </g>
+  <!-- 「推」：字体は BIZ UDPゴシックのまま。太い丸い縁取りと水色の影、少し傾けてポップに -->
+  <g transform="rotate(-7 320 286)" font-family="BIZ UDPGothic" font-weight="700" font-size="255"
+     text-anchor="middle" dominant-baseline="central" stroke-linejoin="round" stroke-linecap="round">
+    <text x="329" y="297" fill="${MIZU}" stroke="${MIZU}" stroke-width="12">推</text>
+    <text x="320" y="286" fill="#fff" stroke="#fff" stroke-width="6">推</text>
+  </g>
 </svg>
-<div class="oshi">推</div>
 </div>`;
 
 (async () => {
