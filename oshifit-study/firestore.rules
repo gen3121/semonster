@@ -64,7 +64,7 @@ service cloud.firestore {
     match /{path=**}/checkins/{week} { allow read: if isAdmin(); }
     match /{path=**}/daily/{date} { allow read: if isAdmin(); }
     match /admins/{email} { allow read: if isAdmin(); allow write: if false; }
-    match /pilots/{pid} { allow read: if isAdmin(); allow write: if false; }   // プレ実験の参加ID（コンソールから研究者が入れる）
+    match /pilots/{pid} { allow read, write: if isAdmin(); }   // プレ実験の参加ID（開発者ページの参加者の表から研究者が入れる。2026-12-03）
     // ---------- ②実験の条件（版で管理。実験が始まったら locked:true で固定）
     // 注意：Firebase のコンソールからの書き込みはルールを通らない。条件の変更は開発者ページから行う（版と履歴が残る）
     function protoLocked() { return exists(/databases/$(db)/documents/study/protocol) && get(/databases/$(db)/documents/study/protocol).data.get('locked', false) == true; }

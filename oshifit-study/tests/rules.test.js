@@ -168,6 +168,13 @@ test("群を決めたときの設定の版と値は、あとから変えられ�
   await assertFails(updateDoc(r, { cfgVersion: 3 }));
   await assertFails(updateDoc(r, { cfgUsed: { gapDays: 2 } }));
 });
+test("プレ実験の参加ID（pilots）は研究者だけが読み書きできる", async () => {
+  await assertSucceeds(setDoc(doc(admin(), "pilots", "AAAA-1111"), { at: serverTimestamp() }));
+  await assertSucceeds(getDoc(doc(admin(), "pilots", "AAAA-1111")));
+  await assertFails(setDoc(doc(me(), "pilots", "AAAA-1111"), { at: serverTimestamp() }));
+  await assertFails(getDoc(doc(me(), "pilots", "AAAA-1111")));
+  await assertSucceeds(deleteDoc(doc(admin(), "pilots", "AAAA-1111")));
+});
 test("参加コード：ops/join があると、同じコードでないと参加者の記録を作れない。コードは研究者だけが読み書きできる", async () => {
   await assertSucceeds(setDoc(doc(other(), "participants", "u2"), base));              // 設定前は誰でも
   await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), "ops", "join"), { code: "OSHI42" }); });
