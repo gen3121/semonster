@@ -41,14 +41,13 @@ const T = {
     ['4日ごと', '振り返り（全6回）', '約1分'],
     ['最後に', 'まとめの調査', '約10分'],
   ],
-  easy: 'ふだんはスマートフォンだけで参加できます',
-  gift: ['最後まで体験してくださった方に、粗品をお渡しします', '263研究室へ'],
+  easy: 'スマートフォンだけで参加できます（研究室に来る必要はありません）',
   target: '18歳以上で、推しがいる方<br>ジャンルは問いません',
   period: '2027年1月20日（水）まで',
-  periodSub: 'いつでも、スマホだけで始められます',
+  periodSub: '期間中ならいつでも始められます',
   notes: [
     '名前は集めません。回答は研究用の番号で管理し、研究の目的以外には使いません。',
-    '参加は自由です。途中でやめても、成績などの不利益はありません。',
+    '参加は自由です。途中でやめても、成績などの不利益はありません。謝礼はありません。',
     'LINE を使っていない方は、下のメールアドレスにご連絡ください。参加コードをお送りします。',
   ],
   lab: '大阪工業大学大学院 情報科学研究科 メディアインタラクション研究室',
@@ -60,37 +59,6 @@ const T = {
 const star = (s, c) => `<svg viewBox="-52 -52 104 104" width="${s}" height="${s}"><path d="M0 -52C8 -16 16 -8 52 0 16 8 8 16 0 52 -8 16 -16 8 -52 0 -16 -8 -8 -16 0 -52Z" fill="${c}"/></svg>`;
 const heart = (s, c) => `<svg viewBox="-42 -32 84 64" width="${s}" height="${s * 64 / 84}"><path d="M0 28C-30 6 -40 -8 -30 -20 -22 -29 -8 -26 0 -14 8 -26 22 -29 30 -20 40 -8 30 6 0 28Z" fill="${c}"/></svg>`;
 
-
-// お菓子とジュースのイラスト（図形で描く。外の画像サイトはこの環境から使えないため）
-const O = '#6B4A3A';
-const svg = (vb, w, body) => `<svg viewBox="${vb}" width="${w}" style="display:block">${body}</svg>`;
-const juice = w => svg('0 0 100 130', w, `
-  <path d="M58 6 L74 2 L76 8 L62 12 L54 40" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M58 6 L74 2 L76 8 L62 12 L54 40" fill="none" stroke="#FF6FA0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M18 34 H82 L74 122 H26 Z" fill="#fff" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M21 54 H79 L74 118 H26 Z" fill="#FFA62B"/>
-  <path d="M18 34 H82 L74 122 H26 Z" fill="none" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
-  <circle cx="40" cy="78" r="4" fill="#fff" opacity=".8"/><circle cx="58" cy="94" r="3" fill="#fff" opacity=".8"/><circle cx="48" cy="104" r="2.5" fill="#fff" opacity=".8"/>
-  <circle cx="80" cy="36" r="12" fill="#FFD23F" stroke="${O}" stroke-width="4"/><path d="M80 26 V46 M70 36 H90" stroke="#FFA62B" stroke-width="2.5"/>`);
-const cookie = w => svg('0 0 100 100', w, `
-  <circle cx="50" cy="50" r="42" fill="#E9B56B" stroke="${O}" stroke-width="4"/>
-  <circle cx="50" cy="50" r="34" fill="#F2C98A"/>
-  <g fill="#6B3E26"><circle cx="34" cy="36" r="6"/><circle cx="62" cy="32" r="5"/><circle cx="52" cy="56" r="6.5"/><circle cx="30" cy="62" r="5"/><circle cx="70" cy="62" r="5.5"/><circle cx="48" cy="76" r="4"/></g>`);
-const candy = w => svg('0 0 140 70', w, `
-  <path d="M38 35 L8 14 L14 35 L8 56 Z" fill="#7FD6F2" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M102 35 L132 14 L126 35 L132 56 Z" fill="#7FD6F2" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
-  <ellipse cx="70" cy="35" rx="34" ry="24" fill="#FF6FA0" stroke="${O}" stroke-width="4"/>
-  <path d="M50 22 Q60 35 50 48 M70 12 Q80 35 70 58 M90 22 Q100 35 90 48" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`);
-const donut = w => svg('0 0 100 100', w, `
-  <circle cx="50" cy="52" r="42" fill="#E9B56B" stroke="${O}" stroke-width="4"/>
-  <path d="M14 46 Q20 14 50 12 Q80 14 86 46 Q80 58 72 50 Q64 62 56 52 Q48 64 40 52 Q30 62 24 52 Q18 58 14 46 Z" fill="#FF8FB8"/>
-  <circle cx="50" cy="52" r="42" fill="none" stroke="${O}" stroke-width="4"/>
-  <circle cx="50" cy="50" r="12" fill="#fff" stroke="${O}" stroke-width="4"/>
-  <g stroke-width="4" stroke-linecap="round"><path d="M30 30l5 3" stroke="#49C5EA"/><path d="M64 24l5-2" stroke="#FFD23F"/><path d="M72 38l3 5" stroke="#fff"/><path d="M38 20l-1 5" stroke="#fff"/><path d="M24 42l4-3" stroke="#FFD23F"/></g>`);
-const lolli = w => svg('0 0 80 130', w, `
-  <rect x="36" y="64" width="8" height="62" rx="4" fill="#fff" stroke="${O}" stroke-width="3.5"/>
-  <circle cx="40" cy="38" r="32" fill="#fff" stroke="${O}" stroke-width="4"/>
-  <path d="M40 38 m0 -24 a24 24 0 1 1 -1 0 M40 38 m0 -14 a14 14 0 1 0 1 0 M40 38 m0 -5 a5 5 0 1 1 -1 0" fill="none" stroke="#FF6FA0" stroke-width="6" stroke-linecap="round"/>`);
 
 const html = `<!doctype html><meta charset="utf-8"><style>
 @page{size:A4;margin:0}
@@ -115,7 +83,7 @@ h2{font-size:5.6mm;font-weight:700;color:${C.navy};display:flex;align-items:cent
 h2::before{content:"";width:2.2mm;height:6mm;background:${C.red};border-radius:1mm}
 .merits{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm;margin-top:2.5mm}
 .merit{background:${C.bg};border:.5mm solid ${C.line};border-radius:4mm;padding:2.6mm;display:flex;gap:2.4mm;align-items:center}
-.merit .ph{width:19mm;height:35mm;flex:none;border:.9mm solid ${C.ink};border-radius:3.2mm;overflow:hidden;background:#fff}
+.merit .ph{width:23mm;height:44mm;flex:none;border:.9mm solid ${C.ink};border-radius:3.2mm;overflow:hidden;background:#fff}
 .merit .ph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .merit .k{display:inline-block;background:${C.red};color:#fff;font-weight:700;font-size:4.4mm;padding:.8mm 3mm;border-radius:10mm}
 .merit .v{font-size:3.7mm;line-height:1.45;margin-top:1.6mm;font-weight:700;color:${C.ink}}
@@ -143,10 +111,6 @@ h2::before{content:"";width:2.2mm;height:6mm;background:${C.red};border-radius:1
 .box .l{font-size:3.8mm;font-weight:700;color:${C.sub}}
 .box .v{font-size:3.9mm;font-weight:700;margin-top:1mm;line-height:1.45}
 .box .big{font-size:5.6mm;color:${C.red}}
-.gift{display:flex;align-items:center;gap:3.5mm;background:#FFF0F4;border:.8mm solid ${C.red};color:${C.red};border-radius:4mm;padding:1.5mm 4mm}
-.gift .sn{display:flex;align-items:flex-end;gap:1.2mm;flex:none}
-.gift .g{font-size:4.2mm;white-space:nowrap;font-weight:700;line-height:1.35}
-.gift .r{margin-left:auto;font-size:4.2mm!important;background:${C.red};color:#fff;font-size:4.6mm;font-weight:700;border-radius:10mm;padding:1.4mm 4mm;white-space:nowrap}
 .notes{font-size:3.2mm;color:${C.sub};line-height:1.45}
 .notes li{list-style:none;padding-left:3.4mm;position:relative}
 .notes li::before{content:"";position:absolute;left:0;top:1.9mm;width:1.5mm;height:1.5mm;border-radius:50%;background:${C.mizu}}
@@ -186,14 +150,14 @@ h2::before{content:"";width:2.2mm;height:6mm;background:${C.red};border-radius:1
   <section>
    <h2>すること</h2>
    <div class="todo">${T.todo.map(([w, x, m]) => `<div class="td"><div class="w">${w}</div><div class="x">${x}</div><span class="m">${m}</span></div>`).join('')}</div>
+   <div class="easy">${T.easy}</div>
   </section>
 
   <section class="info">
-   <div class="box"><div class="l">対象</div><div class="v">${T.target}</div><div class="sn">${cookie('11mm')}${candy('15mm')}</div></div>
+   <div class="box"><div class="l">対象</div><div class="v">${T.target}</div></div>
    <div class="box"><div class="l">受付</div><div class="v"><span class="big">${T.period}</span><br>${T.periodSub}</div></div>
   </section>
 
-  <div class="gift"><div class="sn">${juice('8.5mm')}${donut('9.5mm')}${lolli('5.5mm')}</div><div class="g">${T.gift[0]}</div><div class="r">${T.gift[1]}</div></div>
   <ul class="notes">${T.notes.map(n => `<li>${n}</li>`).join('')}</ul>
  </div>
 
