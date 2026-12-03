@@ -158,6 +158,16 @@ window.OSHIFIT_EMULATOR={auth:"http://127.0.0.1:9099",firestore:["127.0.0.1",808
   assert.equal(pr.data().locked, false); assert.equal(pr.data().lockReason, "試験：誤りの修正");
   step("「固定を外す」は理由を書いたときだけ。記録が残る");
 
+  // ---------- プレ実験：今いる参加者をまとめて入れる・1人ずつ外す（2026-12-03）
+  await act(() => page.locator("#pilot-all").click());
+  let pil = await read((db) => getDocs(collection(db, "pilots")));
+  assert.deepEqual(pil.docs.map((d) => d.id).sort(), ["AAAA-1111", "BBBB-2222"], "今いる参加者がすべてプレ実験になる");
+  assert.match(await page.locator("#pilot-all").innerText(), /（0人）/);
+  await act(() => page.locator('[data-pilot="BBBB-2222"]').click());
+  pil = await read((db) => getDocs(collection(db, "pilots")));
+  assert.deepEqual(pil.docs.map((d) => d.id), ["AAAA-1111"], "1人ずつ外せる");
+  step("参加者の表から、今いる参加者をまとめてプレ実験にでき、1人ずつ外せる");
+
   assert.deepEqual(errors, [], "ページのエラー: " + errors.join(" / "));
   await browser.close(); await env.cleanup();
   console.log("OK admin");

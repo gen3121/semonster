@@ -110,12 +110,15 @@ function render(u, P) {
    ${extractHTML(P)}
    <section class="card"><div class="row" style="justify-content:space-between"><h2>参加者（${P.length}人）</h2><div class="row">
      <button class="btn primary" id="zip-all">分析用にまとめて書き出す（ZIP）</button><button class="btn" data-csv="baseline">開始時（baseline.csv）</button><button class="btn" data-csv="weekly">振り返りごと（weekly.csv）</button><button class="btn" data-csv="trial">最後の調査まで（trial.csv）</button><button class="btn" data-csv="daily">毎日（daily.csv）</button><button class="btn" data-csv="free">自由記述（free.csv）</button></div></div>
+    <p class="row" style="margin:6px 0"><button class="btn" id="pilot-all">今いる参加者をすべてプレ実験にする（${P.filter((p) => !p.pilot).length}人）</button><span class="muted" style="font-size:12px">プレ実験の人は本実験の分析から外れます（CSV の pilot 列が 1）。表の「プレ実験」の欄で1人ずつ切り替えることもできます。</span></p>
     <div class="tablewrap"><table><thead><tr><th>参加ID</th><th>開始日</th><th>群</th><th>提案</th><th>振り返り</th><th>開始からの日数</th><th>WHO-5 開始→最後</th><th>プレ実験</th><th>設定の版</th><th>メモ</th></tr></thead><tbody>
-    ${P.map((p) => { const dec = ms(p.decidedAt); return `<tr><td class="mono">${esc(p.pid)}</td><td>${d(p.createdAt)}</td><td>${p.group ? "群" + p.group : "未決定"}${p.withdrawn ? "（やめた）" : ""}</td><td>${esc((p.planIds || []).join("・") || "–")}</td><td>${p.group === "A" ? "–" : p.cks.length + " / " + CFG.nChecks}</td><td>${dec ? Math.floor((Date.now() - dec) / DAY) + "日目" : "–"}</td><td>${p.scores?.who5raw ?? "–"} → ${p.final?.scores?.who5raw ?? "–"}</td><td>${p.pilot ? "はい" : ""}</td><td>${p.cfgVersion ?? "–"}</td><td>${p.note?.exclude ? '<b style="color:#b3261e">分析から除外</b> ' : ""}${esc(p.note?.text || "")} <button class="btn" data-note="${esc(p.pid)}" style="padding:2px 8px">メモ</button></td></tr>`; }).join("")}
+    ${P.map((p) => { const dec = ms(p.decidedAt); return `<tr><td class="mono">${esc(p.pid)}</td><td>${d(p.createdAt)}</td><td>${p.group ? "群" + p.group : "未決定"}${p.withdrawn ? "（やめた）" : ""}</td><td>${esc((p.planIds || []).join("・") || "–")}</td><td>${p.group === "A" ? "–" : p.cks.length + " / " + CFG.nChecks}</td><td>${dec ? Math.floor((Date.now() - dec) / DAY) + "日目" : "–"}</td><td>${p.scores?.who5raw ?? "–"} → ${p.final?.scores?.who5raw ?? "–"}</td><td>${p.pilot ? "<b>はい</b> " : ""}<button class="btn" data-pilot="${esc(p.pid)}" data-on="${p.pilot ? 0 : 1}" style="padding:2px 8px">${p.pilot ? "外す" : "プレ実験にする"}</button></td><td>${p.cfgVersion ?? "–"}</td><td>${p.note?.exclude ? '<b style="color:#b3261e">分析から除外</b> ' : ""}${esc(p.note?.text || "")} <button class="btn" data-note="${esc(p.pid)}" style="padding:2px 8px">メモ</button></td></tr>`; }).join("")}
     </tbody></table></div></section>
    ${manageHTML()}`;
   $("#out").onclick = () => A.signOut(auth);
   el.querySelectorAll("[data-note]").forEach((b) => (b.onclick = () => editNote(b.dataset.note, u)));
+  el.querySelectorAll("[data-pilot]").forEach((b) => (b.onclick = () => setPilots([b.dataset.pilot], b.dataset.on === "1", u)));
+  $("#pilot-all").onclick = () => setPilots(P.filter((p) => !p.pilot).map((p) => p.pid), true, u);
   el.querySelectorAll("[data-seed]").forEach((b) => (b.onclick = () => seed(b.dataset.seed, u)));
   el.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => togglePlan(b.dataset.plan, u)));
   const on = (id, f) => { const x = $("#" + id); if (x) x.onclick = f; };
@@ -247,7 +250,7 @@ function manageHTML() {
    <div class="row">${["noCheckDays", "noDailyDays", "who5Max"].map((k) => `<label style="font-size:13px">${esc(CFG_LABEL[k])} <input class="of" data-k="${k}" value="${esc(A[k])}" style="width:60px"></label>`).join("")}<button class="btn" id="op-save">保存</button></div>
 
    <h3>③ 運用：参加コード（ops/join）　${MG.join ? "設定あり" : "<span style='color:#b42318'>未設定：URL を知っていれば誰でも登録できます</span>"}</h3>
-   <p class="muted" style="font-size:12px">研究室で同意書をいただいた人に渡すコードです。登録の画面で入力し、同じでないと登録できません（Firestore のルールで確かめます）。変えると、それ以降の登録は新しいコードが必要です。英数字4〜12文字（大文字で保存）。</p>
+   <p class="muted" style="font-size:12px">LINE 公式アカウントの友だち追加のあいさつで渡すコードです（参加は LINE からだけ）。アプリの研究の説明を読んで同意した人が登録します。登録の画面で入力し、同じでないと登録できません（Firestore のルールで確かめます）。変えると、それ以降の登録は新しいコードが必要です。英数字4〜12文字（大文字で保存）。</p>
    <div class="row"><input id="jn-code" value="${esc((MG.join && MG.join.code) || "")}" style="width:140px;font-family:monospace" placeholder="例：AB12CD"><button class="btn" id="jn-save">保存</button></div>
 
    <h3>③ お知らせ（notices）　${MG.notices.length}件</h3>
@@ -328,6 +331,15 @@ async function seed(kind, u) {
     if (kind === "notice") await F.setDoc(F.doc(db, "notices", "sample"), { text: "（見本）メンテナンスのため、11月30日の夜はつながりにくくなります。", active: false, from: "", to: "", target: "all", level: "info", updatedAt: at, updatedBy: by });
     alert("書き込みました。読み込み直します。"); location.reload();
   } catch (e) { alert("書き込めませんでした：" + (e.code || e.message)); }
+}
+/* プレ実験の参加ID（pilots/{研究用の番号}）を入れる・外す。プレ実験の人は本実験の分析から外れる */
+async function setPilots(pids, on, u) {
+  if (!pids.length) return alert("対象の人がいません");
+  if (!confirm(on ? `${pids.length}人をプレ実験の参加者にします。本実験の分析から外れます。よろしいですか？\n${pids.join("、")}` : `${pids.join("、")} をプレ実験から外します。よろしいですか？`)) return;
+  try {
+    for (const pid of pids) { const r = F.doc(db, "pilots", pid); if (on) await F.setDoc(r, { at: F.serverTimestamp(), by: u.email }); else await F.deleteDoc(r); }
+    alert("保存しました"); location.reload();
+  } catch (e) { alert("保存できませんでした：" + (e.code || e.message)); }
 }
 async function editNote(pid, u) {
   const cur = MG.notes[pid] || {};
