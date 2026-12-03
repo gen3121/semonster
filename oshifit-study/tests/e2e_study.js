@@ -108,16 +108,11 @@ async function answerAll(page, stop) {
   await page.locator("[data-g='男性']").click();
   assert.equal(await page.locator("#su-go").isDisabled(), true, "同意しないと登録できない");
   await page.locator("#agree").check();
-  assert.equal(await page.locator("#su-go").isDisabled(), true, "参加コードがないと登録できない");
-  // 参加コード：研究者が ops/join に設定したコードと違うと、記録を作れない。直してもう一度押すと登録できる
+  // 参加コードは 2026-12-03 にやめた（説明を読んで同意すれば登録できる）。本番に古い ops/join が残っていても登録できる
   await read((db) => setDoc(doc(db, "ops", "join"), { code: "OSHI42" }));
-  await page.locator("#su-code").fill("wrong1");
-  await page.locator("#su-go").click();
-  await page.getByText("参加コードが違います").waitFor({ timeout: 10000 });
-  assert.ok((await page.locator("#su-msg").innerText()).includes("LINE で届いた参加コードを確かめてください"), "コードが違うときは LINE で届いたコードを確かめるよう出る");
-  assert.ok((await page.locator("label:has(#su-code)").innerText()).includes("友だち追加のあいさつでお送りします"), "参加コードの説明が LINE の流れになっている");
-  await page.locator("#su-code").fill("oshi42");
-  step("参加コードが違うと登録できず、そのことが出る（LINE のあいさつかメールで参加コードを受け取った人だけが登録できる）");
+  assert.equal(await page.locator("#su-code").count(), 0, "参加コードの欄はない");
+  assert.ok(!(await page.locator("main").innerText()).includes("参加コード"), "登録画面に参加コードの言葉が残っていない");
+  step("参加コードの欄はなく、説明を読んで同意すれば登録できる（古い ops/join が残っていても）");
   await page.screenshot({ path: path.join(OUT, "00_signup.png") });
   await page.locator("#su-go").click();
   await page.locator(".qid").waitFor();
