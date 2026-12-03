@@ -28,7 +28,7 @@ window.OSHIFIT_MS_TENANT = "636389c0-b95c-4828-b98f-f9fcb8d9383a";
 //   model：2026-12-02 に gemini-4-hydrogen を先に（測ると約11秒で安定、3.8-flash は6〜29秒とばらつく。文も推しにより具体的）
 //   attemptMs：1回の頼みで待つ長さ（ミリ秒）。返事がないまま止まることがあるので、過ぎたら次のモデルで頼み直す
 //   providers：頼む順番（2026-12-02 に Gemini を先に）。"openai"＝ChatGPT（研究室の鍵。functions/ の処理を /api/proposal から呼ぶ。鍵は Secret Manager）、"gemini"＝Gemini（下の backend）
-window.OSHIFIT_AI = { enabled: true, providers: ["gemini", "openai"], attemptMs: 17000, backend: "agent", location: "global", model: "gemini-4-hydrogen", fallbackModels: ["gemini-3.8-flash"], appCheckKey: "" };
+window.OSHIFIT_AI = { enabled: true, providers: ["gemini", "openai"], attemptMs: 22000, backend: "agent", location: "global", model: "gemini-4-hydrogen", fallbackModels: ["gemini-3.8-flash"], appCheckKey: "" };
 // 参加の受付の最終日（日本時間でこの日の終わりまで）。過ぎると新規登録の画面に「受付は終了しました」と出る（登録済みの人は続けられる）
 //   AI の提案文（App Check）が 2027-01-21 から使えなくなるため、全員が同じ条件になるようにここで区切る
 window.OSHIFIT_SIGNUP_UNTIL = "2027-01-20";

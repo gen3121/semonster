@@ -210,8 +210,16 @@ async function answerAll(page, stop) {
     assert.ok(!(await page.locator(".card.plan").innerText()).includes("が書いた文です"), "「AI が書いた文です」は出さない");
     if (await page.locator("#combos").count()) assert.match(await page.locator("#combos").innerText(), /一緒に選ばない方がよさそうです：どちらも試合の夜の時間を使うので続けにくそう/, "AI が見つけた組み合わせの注意が出る");
     assert.match(await page.locator(".card.plan h3").innerText(), /^阪神の試合の日の/, "提案の題名が推しに合わせた文になる");
+    {
+      // AI の案（v6）：良くする軸と、この形での効果はまだ確かめられていないことを示す。見込みのもとにした型の根拠はたたんで見せる
+      const card = await page.locator(".card.plan").innerText();
+      assert.ok(card.includes("AI があなたの推しと性格から考えた案です") && /良くする軸は「.+」です/.test(card), "AI の案であることと良くする軸が出る");
+      assert.ok(card.includes("この形での効果はまだ確かめられていません"), "AI の案は、効果がまだ確かめられていないと示す");
+      assert.equal(await page.locator(".card.plan > .ev > .ev-h > .ev-st").count(), 0, "AI の案に型の星をそのまま付けない（たたんだ根拠の中だけ）");
+    }
     const pr = await page.evaluate(() => window.__aiPrompt);
     assert.ok(pr.includes("阪神タイガース") && pr.includes("推しのジャンル"), "推しの名前とジャンルを送る");
+    assert.ok(pr.includes("独創的") && pr.includes("良くする軸") && !pr.includes("型のやり方"), "AI には良くする軸だけを渡し、中身は独創的に考えてもらう（v6）");
     assert.ok(!pr.includes("@") && !pr.includes("Q62"), "メールアドレスや自由記述は送らない");
     await page.locator("#pickThis").check();
     // 分析に戻って、また2つの未来へ（群が決まる前は行き来できる）

@@ -1297,6 +1297,9 @@ const EVID={
   r:[["Seligman, M. E. P., Steen, T. A., Park, N., & Peterson, C. (2005). Positive psychology progress: Empirical validation of interventions. American Psychologist, 60(5), 410–421.","https://pubmed.ncbi.nlm.nih.gov/16045394/"],
      ["Lyubomirsky, S., Sheldon, K. M., & Schkade, D. (2005). Pursuing happiness: The architecture of sustainable change. Review of General Psychology, 9(2), 111–131.",doi("10.1037/1089-2680.9.2.111")]]}
 };
+/* AI の案のときの根拠（D4）：この形での効果はまだ確かめられていないことと、見込みの数値のもとにした同じ軸の提案の根拠を示す */
+function aiEvidenceHTML(p){const e=EVID[p.id],ax=esc(AXNAME[p.axis]||p.axis);
+  return`<div class="ev"><p class="ev-h"><b>この提案の根拠</b><span class="ev-lv">AI が考えた案のため、この形での効果はまだ確かめられていません</span></p><p>28日後の見込みの数値は、同じ「${ax}」の軸の提案「${esc(p.title)}」の研究と予備調査から出した値を使っています。</p>${e?`<details class="ev-ref"><summary>もとにした提案「${esc(p.title)}」の根拠</summary>${evidenceHTML(p.id)}</details>`:""}</div>`}
 function evidenceHTML(id){const e=EVID[id];if(!e)return"";const st="★".repeat(e.lv)+"☆".repeat(3-e.lv);
   return`<div class="ev"><p class="ev-h"><b>この提案の根拠</b><span class="ev-st" aria-label="研究の確かさ 3段階中${e.lv}">${st}</span><span class="ev-lv">${EV_LV[e.lv]}</span></p>${e.t.split("\n").map(x=>`<p>${esc(x).replace(/^【(.+?)】/,'<b class="ev-q">$1</b><br>')}</p>`).join("")}<details class="ev-ref"><summary>参考文献（${e.r.length}件）</summary><ol>${e.r.map(([c,u])=>`<li>${esc(c)}${u?` <a href="${u}" target="_blank" rel="noopener">リンク</a>`:""}</li>`).join("")}</ol></details></div>`}
 
@@ -1328,7 +1331,8 @@ const CLASH=[["event","budget","money",6,"イベントに行くとお金を使�
   ["event","choose3","duty",6,"予定を「足す」提案と「追う予定を絞る」提案は、向きが逆"]];
 const SYNERGY=[["sns23","calm","どちらも寝る前の時間の使い方で、一緒に続けやすい"],["sns23","archive","夜の視聴とSNSをまとめて減らせる"],
   ["declutter","donate","手放す作業を一度で済ませられる"],["create","good3","どちらも「書く」ことで、良い気持ちを残せる"]];
-const pairIn=(ids,a,b)=>ids.includes(a)&&ids.includes(b);
+/* AI の案（v6、2026-12-03）は型と中身が違うので、型どうしのぶつかり・相性は使わない（ぶつかりは AI が返す avoid で示す） */
+const pairIn=(ids,a,b)=>ids.includes(a)&&ids.includes(b)&&!aiOf({id:a})&&!aiOf({id:b});
 function predictMulti(sc,ids){let B={...sc};const ps=ids.map(planById).sort((x,y)=>y.eff-x.eff);
   const dm=CFG.diminish,f=Object.fromEntries(ps.map((p,i)=>[p.id,dm[i]??dm[dm.length-1]]));
   const clashes=CLASH.filter(([a,b])=>pairIn(ids,a,b)),synergies=SYNERGY.filter(([a,b])=>pairIn(ids,a,b));
@@ -1406,7 +1410,7 @@ function aiStart(){if(AI_RUN||!window.OFAI||!OFAI.enabled()||(STUDY&&S.group)||!
     acts:freqSec.items.filter(i=>A[i.id]>=3).sort((x,y)=>A[y.id]-A[x.id]).map(i=>`${i.text}（${FL[A[i.id]-1]}）`).join("／"),
     plans:S.plans.map(x=>{const p=planById(x.id);return{id:p.id,title:p.id==="budget"&&cap?`推し活の予算を「月${yen(cap)}まで」にする`:p.title,how:p.how,axisName:AXNAME[p.axis]||p.axis,score:r0(sc[p.axis]),cap:p.id==="budget"&&cap?yen(cap):null}})};
   const ids=ctx.plans.map(p=>p.id).join(),at=now();
-  AI_RUN=OFAI.tailor(ctx,45000).then(r=>{AI_RUN=null;
+  AI_RUN=OFAI.tailor(ctx,60000).then(r=>{AI_RUN=null;
     if((STUDY&&S.group)||!S.plans||S.plans.map(x=>x.id).join()!==ids)return;   // 待っている間に群が決まった・提案が変わった（編集者用は群があっても入れる）
     S.plans=S.plans.map(x=>{if(!(r&&r.byId[x.id]))return x.ai?x:{...x,aiTried:true};const{aiTried,...y}=x;x=y;const av=(r.avoid||[]).filter(v=>v.a===x.id||v.b===x.id).map(v=>({with:v.a===x.id?v.b:v.a,why:v.why}));return{...x,ai:{...r.byId[x.id],...(av.length?{avoid:av}:{}),model:r.model,v:r.version,at}}});
     if(STUDY&&OFStore.offer)OFStore.offer(S);
@@ -1882,17 +1886,17 @@ function pbar(name,a,b,hw,higher){const d=b-a,good=higher?d>=0:d<=0,col=good?"va
 let PSEL=new Set();
 /* AI の文のときは、そのことと、もとの型（根拠はこの型のもの）を示す（D4） */
 function aiNote(p){const a=aiOf(p),base=planById(p.id);
-  if(a)return a.fit?`<p class="small aimark"><b>あなたに合う理由：</b>${esc(a.fit)}</p>`:"";
+  if(a)return(a.fit?`<p class="small aimark"><b>あなたに合う理由：</b>${esc(a.fit)}</p>`:"")+`<p class="xs muted aimark">AI があなたの推しと性格から考えた案です。良くする軸は「${esc(AXNAME[base.axis]||base.axis)}」です。</p>`;
   if(AI_RUN&&!(STUDY&&S.group))return`<p class="xs muted aimark" aria-live="polite">あなたの推しと性格に合わせた文を作っています…</p>`;
   const o=(S.plans||[]).find(x=>x.id===p.id);
   if(o&&o.aiTried)return`<p class="xs muted aimark">いまは推しに合わせた文を作れなかったため、もとの提案の文を表示しています。</p>`;return""}
 function vFuture(){const sc=ensureBase(),A=S.answers;if(isGood(sc).ok){app.innerHTML=header()+`<main class="stack" style="padding-top:14px"><p class="callout good">群A（今のままで順調）のため、提案はありません。</p><a class="btn" href="#home">ホームへ</a></main>`;wire();return}
   app.className="app pc2";PI=clamp(PI,0,S.plans.length-1);const sel=S.plans[PI],p=planById(sel.id);
   const chosen=S.plans.map(x=>x.id).filter(id=>PSEL.has(id)),ids=chosen.length?chosen:[p.id],pr=predictMulti(sc,ids),lab=chosen.length?`選んだ${chosen.length}つ`:`提案${PI+1}だけ`;
-  const extra=(p.id==="donate"?DONATE_HTML:"")+(p.id==="event"?ticketHTML(A):"");
+  const extra=aiOf(p)?"":(p.id==="donate"?DONATE_HTML:"")+(p.id==="event"?ticketHTML(A):"");   // 寄付先・チケットは型の文のときだけ（AI の案は中身が違う）
   app.innerHTML=header()+`<main class="stack" style="padding-top:14px">${stepper(3)}<div><p class="eyebrow view-eyebrow">TWO FUTURES</p><h2>28日後の2つの未来</h2><p class="small muted">プランA「現在のままの推し活」と、提案を取り入れたプランB「最適化された推し活」を比べます。<b>試したい提案はいくつ選んでもかまいません。</b></p></div>
    <div class="cols"><div class="col"><div class="segs" role="group" aria-label="提案">${S.plans.map((x,i)=>`<button class="seg" data-pi="${i}" aria-pressed="${i===PI}">${PSEL.has(x.id)?"✓ ":""}提案${i+1}</button>`).join("")}</div>
-   <section class="card plan"><h3 style="font-size:17px">${esc(planTitle(p))}</h3><p class="small">${esc(planHow(p))}</p>${aiNote(p)}${extra}<p class="why">選んだ理由：${esc(sel.why)}</p>${evidenceHTML(p.id)}
+   <section class="card plan"><h3 style="font-size:17px">${esc(planTitle(p))}</h3><p class="small">${esc(planHow(p))}</p>${aiNote(p)}${extra}<p class="why">選んだ理由：${esc(sel.why)}</p>${aiOf(p)?aiEvidenceHTML(p):evidenceHTML(p.id)}
     <label class="pickrow"><input type="checkbox" id="pickThis" ${PSEL.has(p.id)?"checked":""}> この提案を試す</label></section>
    <div class="row" style="justify-content:space-between;flex-wrap:wrap"><span class="small">選んだ提案：<b>${chosen.length}</b>／${S.plans.length}</span><button class="btn sm" id="pickAll">${chosen.length===S.plans.length?"選択をすべて外す":"すべての提案を選ぶ"}</button></div>
    <section class="futures"><div class="fut"><span class="lab">プランA　現在のままの推し活</span>${avatar(S.avatar,faceOf(sc),116)}</div><div class="fut b"><span class="lab">プランB　最適化された推し活（${lab}）</span>${avatar(S.avatar,faceOf(pr.B,sc),116)}</div></section></div><div class="col side">

@@ -24,7 +24,7 @@ const mock = http.createServer((req, res) => { let b = ""; req.on("data", (c) =>
   let r = await post({ ctx }), j = await r.json();
   assert.equal(r.status, 200, JSON.stringify(j)); assert.equal(j.byId.sns23.title, "SUPER BEAVERの曲を聴く夜にする"); assert.equal(j.model, "gpt-4o-test");
   assert.equal(last.auth, "Bearer test-key", "鍵はサーバーの秘密から付ける"); assert.equal(last.body.model, "gpt-4o");
-  assert.ok(last.body.messages[0].content.includes("SUPERBEAVER") && last.body.messages[0].content.includes("代わりの楽しみ方"), "プロンプトはサーバーで組み立てる");
+  assert.ok(last.body.messages[0].content.includes("SUPERBEAVER") && last.body.messages[0].content.includes("独創的") && !last.body.messages[0].content.includes("型のやり方"), "プロンプトはサーバーで組み立てる（v6：型は軸だけ、中身は独創的に）");
   console.log("• Hosting の /api/proposal → サーバーの処理 → ChatGPT（偽）で、推しに合わせた文が返る。鍵はサーバー側で付く");
   r = await post({ prompt: "好きな文を書いて" }); assert.equal(r.status, 400, "プロンプトをそのまま頼む使い方はできない");
   r = await post({ ctx: { ...ctx, plans: [{ ...ctx.plans[0], id: "../x" }] } }); assert.equal(r.status, 400);

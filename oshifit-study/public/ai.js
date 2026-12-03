@@ -70,7 +70,7 @@
           throw new Error("使える文がない");
         } catch (e) {
           console.warn("[OshiFit AI] Gemini（" + md.name + "）", e && e.message);
-          if (k + 1 >= (conf().geminiTries || 2)) throw e;   // 2回まで（止まったときも ChatGPT に回す時間を残す：17秒×2＋約10秒＜45秒）
+          if (k + 1 >= (conf().geminiTries || 2)) throw e;   // 2回まで（止まったときも ChatGPT に回す時間を残す：22秒×2＋約10秒＜60秒。v6 の文は約16秒かかる）
           if (!(e && e.message === "attempt-timeout")) await new Promise((res) => setTimeout(res, k ? 3000 : 1000));
         }
       }
