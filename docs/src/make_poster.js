@@ -24,11 +24,11 @@ const T = {
   catch1: '推し疲れ、',
   catch2: 'してない？',
   lead: '推し活を「やめる」のではなく、「長く楽しく続ける」ためのアプリ',
-  badge: '28日間の研究参加者募集',
+  badge: '研究参加者募集',
   merits: [
     ['分かる', '自分の推し活の「強み」と「疲れやすいところ」', '2611_analysis.png'],
     ['見つかる', 'あなたの推しと性格に合わせた、無理のない工夫', '2611_future.png'],
-    ['見比べる', '自分に似せたアバターで、28日後の2つの未来', '2611_avatar.png'],
+    ['見比べる', '自分に似せたアバターで、少し先の2つの未来', '2611_avatar.png'],
   ],
   steps: [
     ['LINE で友だち追加', '右の QR コードから'],
@@ -39,15 +39,16 @@ const T = {
     ['最初', '質問とアバター作り', '約15分'],
     ['毎日', 'アンケート', '約1分'],
     ['4日ごと', '振り返り（全6回）', '約1分'],
-    ['28日目から', '最後の調査', '約10分'],
+    ['最後に', 'まとめの調査', '約10分'],
   ],
-  easy: 'スマートフォンだけで参加できます（研究室に来る必要はありません）',
-  target: '18歳以上で、推しがいる方<br>ジャンルは問いません（アイドル・アニメ・VTuber など）',
+  easy: 'ふだんはスマートフォンだけで参加できます',
+  gift: ['最後まで体験してくださった方に、粗品をお渡しします', '263研究室へ'],
+  target: '18歳以上で、推しがいる方<br>ジャンルは問いません',
   period: '2027年1月20日（水）まで',
-  periodSub: '期間中ならいつでも始められます',
+  periodSub: 'いつでも、スマホだけで始められます',
   notes: [
     '名前は集めません。回答は研究用の番号で管理し、研究の目的以外には使いません。',
-    '参加は自由です。途中でやめても、成績などの不利益はありません。謝礼はありません。',
+    '参加は自由です。途中でやめても、成績などの不利益はありません。',
     'LINE を使っていない方は、下のメールアドレスにご連絡ください。参加コードをお送りします。',
   ],
   lab: '大阪工業大学大学院 情報科学研究科 メディアインタラクション研究室',
@@ -82,7 +83,7 @@ h2{font-size:5.6mm;font-weight:700;color:${C.navy};display:flex;align-items:cent
 h2::before{content:"";width:2.2mm;height:6mm;background:${C.red};border-radius:1mm}
 .merits{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm;margin-top:2.5mm}
 .merit{background:${C.bg};border:.5mm solid ${C.line};border-radius:4mm;padding:2.6mm;display:flex;gap:2.4mm;align-items:center}
-.merit .ph{width:23mm;height:44mm;flex:none;border:.9mm solid ${C.ink};border-radius:3.2mm;overflow:hidden;background:#fff}
+.merit .ph{width:20mm;height:38mm;flex:none;border:.9mm solid ${C.ink};border-radius:3.2mm;overflow:hidden;background:#fff}
 .merit .ph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .merit .k{display:inline-block;background:${C.red};color:#fff;font-weight:700;font-size:4.4mm;padding:.8mm 3mm;border-radius:10mm}
 .merit .v{font-size:3.7mm;line-height:1.45;margin-top:1.6mm;font-weight:700;color:${C.ink}}
@@ -109,6 +110,9 @@ h2::before{content:"";width:2.2mm;height:6mm;background:${C.red};border-radius:1
 .box .l{font-size:3.8mm;font-weight:700;color:${C.sub}}
 .box .v{font-size:3.9mm;font-weight:700;margin-top:1mm;line-height:1.45}
 .box .big{font-size:5.6mm;color:${C.red}}
+.gift{display:flex;align-items:center;gap:4mm;background:${C.red};color:#fff;border-radius:4mm;padding:2.6mm 5mm}
+.gift .g{font-size:4.5mm;white-space:nowrap;font-weight:700;line-height:1.35}
+.gift .r{margin-left:auto;background:#fff;color:${C.red};font-size:4.6mm;font-weight:700;border-radius:10mm;padding:1.4mm 4mm;white-space:nowrap}
 .notes{font-size:3.2mm;color:${C.sub};line-height:1.45}
 .notes li{list-style:none;padding-left:3.4mm;position:relative}
 .notes li::before{content:"";position:absolute;left:0;top:1.9mm;width:1.5mm;height:1.5mm;border-radius:50%;background:${C.mizu}}
@@ -146,9 +150,8 @@ h2::before{content:"";width:2.2mm;height:6mm;background:${C.red};border-radius:1
   </section>
 
   <section>
-   <h2>すること（約28日間）</h2>
+   <h2>すること</h2>
    <div class="todo">${T.todo.map(([w, x, m]) => `<div class="td"><div class="w">${w}</div><div class="x">${x}</div><span class="m">${m}</span></div>`).join('')}</div>
-   <div class="easy">${T.easy}</div>
   </section>
 
   <section class="info">
@@ -156,6 +159,7 @@ h2::before{content:"";width:2.2mm;height:6mm;background:${C.red};border-radius:1
    <div class="box"><div class="l">受付</div><div class="v"><span class="big">${T.period}</span><br>${T.periodSub}</div></div>
   </section>
 
+  <div class="gift">${heart('9mm', '#fff')}<div class="g">${T.gift[0]}</div><div class="r">${T.gift[1]}</div></div>
   <ul class="notes">${T.notes.map(n => `<li>${n}</li>`).join('')}</ul>
  </div>
 
