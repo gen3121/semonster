@@ -116,6 +116,7 @@ async function answerAll(page, stop) {
   await page.getByText("参加コードが違います").waitFor({ timeout: 10000 });
   assert.ok((await page.locator("#su-msg").innerText()).includes("LINE で届いた参加コードを確かめてください"), "コードが違うときは LINE で届いたコードを確かめるよう出る");
   assert.ok((await page.locator("label:has(#su-code)").innerText()).includes("友だち追加のあいさつでお送りします"), "参加コードの説明が LINE の流れになっている");
+  assert.ok(!(await page.locator("label:has(#su-code)").innerText()).includes("LINE を使わない"), "参加は LINE からだけ（メールでの案内は書かない）");
   await page.locator("#su-code").fill("oshi42");
   step("参加コードが違うと登録できず、そのことが出る（LINE のあいさつかメールで参加コードを受け取った人だけが登録できる）");
   await page.screenshot({ path: path.join(OUT, "00_signup.png") });
