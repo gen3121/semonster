@@ -76,6 +76,7 @@ def run(ctx: Ctx):
     tp = pd.DataFrame([S.tipi(r) for _, r in base.iterrows()])
     act = pd.DataFrame({tag: base[items].astype(float).mean(axis=1) for tag, items in S.freq_tags.items()})
     wide = pd.concat([base[["pid", "group", "pilot", "plans_offered", "plans_chosen"] +
+                           (["choice_order"] if "choice_order" in base.columns else []) +
                            [c for c in base.columns if c.startswith("pred_")] +
                            [c for c in S.all_items if c in base.columns]].reset_index(drop=True),
                       rc, tp, act], axis=1)

@@ -55,6 +55,32 @@ def paired(df):
     return tab
 
 
+def primary_b(df):
+    """主要（2026-12-03 変更）：群B の前後変化（WHO-5・PSS-J）。群C が少ない見込みのため、B と C の比較は副次にした。
+    差の平均の95%CI（t 分布）と dz を出し、2つで Holm 補正する。対照がないので、変化には時間の経過・平均への回帰も含まれる。"""
+    d0 = df[df["group"] == "B"]
+    rows = []
+    for v in PRIMARY:
+        d = d0[[v, v + "_post"]].astype(float).dropna()
+        n = len(d)
+        row = {"変数": v, "n": n}
+        if n < MIN_PAIRED:
+            row["注"] = f"n<{MIN_PAIRED}"
+            rows.append(row)
+            continue
+        diff = d[v + "_post"] - d[v]
+        m, sd = diff.mean(), diff.std(ddof=1)
+        se = sd / np.sqrt(n)
+        q = stats.t.ppf(0.975, n - 1)
+        t, p = stats.ttest_rel(d[v + "_post"], d[v])
+        row.update({"開始時": d[v].mean(), "最後": d[v + "_post"].mean(), "差の平均": m, "CI下": m - q * se, "CI上": m + q * se,
+                    "dz": m / sd if sd > 0 else np.nan, "t": t, "p": p, "注": ""})
+        rows.append(row)
+    tab = pd.DataFrame(rows)
+    tab["p_holm"] = holm(tab["p"].astype(float).values) if "p" in tab else np.nan
+    return tab
+
+
 def ancova(df, tipi: bool):
     d0 = df[df["group"].isin(["B", "C"])]
     rows = []
@@ -149,10 +175,26 @@ def run(ctx: Ctx):
                                      "p_t_holm（群内）", "注"] if c in pt.columns]], 2), "",
            "群内の前後差には、時間の経過・平均への回帰・調査に答えること自体の影響が混ざる。p_t_holm は群ごとに9変数で Holm 補正した値（副次）。", "")
 
+    pb = primary_b(df)
+    ctx.save_csv("s4_primary_B.csv", pb)
+    ctx.md("### 4-0 主要：群B（プランB）の前後変化（WHO-5・PSS-J）", "",
+           *md_table(pb, 2), "",
+           "2026-12-03 に主要を変更：群は本人の選択で、群C（今のまま）がほとんど集まらない見込みのため。差の平均と95%CI、dz を主に報告し、"
+           "p は2変数で Holm 補正する。対照のない前後差なので、時間の経過・平均への回帰・答えること自体の影響が混ざる。"
+           "実現可能性の研究として、効果量と信頼区間で読む。", "")
+
+    if "choice_order" in df.columns:
+        bc = df[df["group"].isin(["B", "C"]) & df["choice_order"].isin(["AB", "BA"])]
+        if len(bc):
+            ct = pd.crosstab(bc["choice_order"], bc["group"]).reset_index()
+            ctx.save_csv("s4_choice_order.csv", ct)
+            ctx.md("### 4-0b ボタンの並び順と選んだプラン（AB＝プランAが上）", "", *md_table(ct, 0), "",
+                   "2026-12-03 から、2つのボタンを同じ見た目にし、並び順をくじで決めている。並び順で選び方が変わったかを見る（参考）。", "")
+
     a1, a2 = add_holm(ancova(df, False)), ancova(df, True)
     ctx.save_csv("s4_ancova.csv", pd.concat([a1, a2], ignore_index=True))
-    ctx.md("### 4-2 ANCOVA（最後の値 ~ 群 + 開始時の値、B 対 C、基準は C）", "",
-           "主要な検定は WHO-5（wb）と PSS-J（pss）の2つで、この2つの中で Holm 補正する。ほかの7変数は副次で、7つの中で Holm 補正する。", "",
+    ctx.md("### 4-2 副次：ANCOVA（最後の値 ~ 群 + 開始時の値、B 対 C、基準は C）", "",
+           f"群C が少ないため副次（2026-12-03 変更）。どちらかの群が{MIN_PER_GROUP}人未満なら出さない。表の「族」は WHO-5・PSS-J の2つとほかの7変数で分けて Holm 補正した区分。", "",
            *md_table(a1, 2), "", "TIPI 5特性も調整したもの（感度）：", "", *md_table(a2, 2), "")
 
     wts, info = ipw(ctx, df, S)

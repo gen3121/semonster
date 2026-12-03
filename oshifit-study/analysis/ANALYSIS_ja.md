@@ -73,8 +73,8 @@ python -m pytest analysis/tests -q
 
 ## 多重比較（Holm）
 
-- **主要**：B 対 C の ANCOVA（開始時の値で調整）の WHO-5（wb）と PSS-J（pss）の2本。この2本で Holm 補正し、論文の主な結果にする。
-- **副次**：同じ ANCOVA の SHS・推し疲れ・5要素の7本（7本で Holm）。IPW 回帰も同じ分け方。
+- **主要（2026-12-03 変更）**：群B（プランB）の前後変化の WHO-5（wb）と PSS-J（pss）の2本（`s4_primary_B.csv`、差の平均の95%CI・dz・対応のある t 検定）。この2本で Holm 補正する。群は本人の選択で、群C（今のまま）がほとんど集まらない見込みのため（12月3日時点の試し：群が決まった10人のうち C は0人）。対照のない前後差なので、**実現可能性の研究**として効果量と信頼区間で報告し、「効果」とは書かない。
+- **副次**：B 対 C の ANCOVA（開始時の値で調整）。WHO-5・PSS-J の2本と、SHS・推し疲れ・5要素の7本を分けて Holm 補正。どちらかの群が5人未満なら出さない。IPW 回帰も同じ分け方。毎日の記録の混合モデル（手順8a・8b）も、途中でやめた人の記録まで使えるので重視する。
 - 群内の前後比較は群ごとに9変数で Holm（副次）。手順6 の交互作用は20本で Holm（探索）。
 - 主要・副次の分け方は、データを見る前に指導教員と確認し、論文の方法の章に書く。
 
@@ -96,7 +96,7 @@ python -m pytest analysis/tests -q
 
 ## 論文に使う出力
 
-- 方法・結果（主要）：`s0_summary.json`（人数の流れ）、`s1_alpha.csv`、`s1_cfa.json`、`s4_ancova.csv`（主要2本と Holm）、`s4_ancova_sensitivity.csv`、`s4_ipw_regression.csv`＋`s4_propensity.json`（感度）、`s5_mixed_who5.json`、`s5_improved_logit.json`。
+- 方法・結果（主要）：`s0_summary.json`（人数の流れ）、`s4_primary_B.csv`（主要：群B の前後変化）、`s1_alpha.csv`、`s1_cfa.json`、`s4_ancova.csv`（副次：B 対 C）、`s4_ancova_sensitivity.csv`、`s4_ipw_regression.csv`＋`s4_propensity.json`（感度）、`s5_mixed_who5.json`、`s5_improved_logit.json`。
 - 結果（副次・探索）：`s4_paired.csv`、`s5_dose_response.csv`、`s5_mediation.json`、`s6_*.csv`、手順2 の出力（横断の関連として）、`s3_ridge_cv.csv`。
 - 考察・次の版：`s7_axis_effects.csv`（軸ごと、主）、`plan_effects_updated.json`、`prediction_interval_updated.json`。
 - 図：`s2_kmeans_k.png`、`s5_who5_trajectory.png`（BIZ UDPゴシック。`~/.fonts` に字体がないと別の字体になるので、論文用は字体を入れてから作る）。

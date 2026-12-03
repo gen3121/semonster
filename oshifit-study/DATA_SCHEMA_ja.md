@@ -65,7 +65,7 @@ pilots/{pid}                       … プレ実験の参加ID（研究者が入
 すべて UTF-8（BOM 付き、Excel で開ける）。1行目は列名。
 
 ### baseline.csv（1行1人）
-`pid, uid, pilot(0/1), exclude(0/1：notes で除外), note（研究者のメモ）, cfg_version, qset, withdrawn(0/1), withdrawn_at, created_at, decided_at, group, plans_offered(;区切り), plans_chosen(;区切り), avatar_source,`
+`pid, uid, pilot(0/1), exclude(0/1：notes で除外), note（研究者のメモ）, cfg_version, qset, withdrawn(0/1), withdrawn_at, created_at, decided_at, group, plans_offered(;区切り), plans_chosen(;区切り), choice_order（AB＝プランAのボタンが上／BA＝プランBが上。2026-12-03 から。空＝それより前）, avatar_source,`
 開始時の全項目 `Q1 … Q61, W1 … W5, H1 … H4, P1 … P14`（Q4b 推しの名前と Q62 の自由記述は free.csv に分ける）、
 得点 `wb, joy, sleep, money, duty, compare, burnout, who5raw, shs, pss`、
 見込み `pred_B_wb, pred_B_joy, pred_B_sleep, pred_B_money, pred_B_duty, pred_B_compare, pred_B_burnout, pred_B_pss, pred_hw, pred_hwWb`
