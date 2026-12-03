@@ -14,6 +14,8 @@ const OUT = path.join(ROOT, 'poster');
 fs.mkdirSync(OUT, { recursive: true });
 const img = p => 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, p)).toString('base64');
 
+const shot = f => 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, '..', 'research-materials', 'src', 'shots', f)).toString('base64');
+
 const C = { red:'#E60023', mizu:'#49C5EA', navy:'#0B3C6E', ink:'#24303F', sub:'#5A6676', bg:'#FFF5F7', line:'#F3C6CF' };
 const FONT = "'BIZ UDPGothic','BIZ UDPゴシック',sans-serif";
 
@@ -24,9 +26,9 @@ const T = {
   lead: '推し活を「やめる」のではなく、「長く楽しく続ける」ためのアプリ',
   badge: '28日間の研究参加者募集',
   merits: [
-    ['分かる', '自分の推し活の「強み」と「疲れやすいところ」'],
-    ['見つかる', 'あなたの推しと性格に合わせた、無理のない工夫'],
-    ['見比べる', '「今のまま」と「整えた」28日後の2つの未来をアバターで'],
+    ['分かる', '自分の推し活の「強み」と「疲れやすいところ」', '2611_analysis.png'],
+    ['見つかる', 'あなたの推しと性格に合わせた、無理のない工夫', '2611_future.png'],
+    ['見比べる', '自分に似せたアバターで、28日後の2つの未来', '2611_avatar.png'],
   ],
   steps: [
     ['LINE で友だち追加', '右の QR コードから'],
@@ -63,49 +65,51 @@ const html = `<!doctype html><meta charset="utf-8"><style>
 html,body{width:210mm;height:297mm;background:#fff;color:${C.ink}}
 .page{width:210mm;height:297mm;position:relative;overflow:hidden;display:flex;flex-direction:column}
 /* 上：キャッチ */
-.top{background:${C.red};color:#fff;padding:10mm 12mm 5mm;position:relative}
+.top{background:${C.red};color:#fff;padding:9mm 12mm 4.5mm;position:relative}
 .top .row{display:flex;align-items:center;gap:7mm}
-.top .icon{width:36mm;height:36mm;flex:none;background:#fff;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.top .icon img{width:34mm;height:34mm}
-.catch{font-weight:700;font-size:16mm;line-height:1.1;letter-spacing:.5mm}
+.top .icon{width:31mm;height:31mm;flex:none;background:#fff;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.top .icon img{width:29mm;height:29mm}
+.catch{font-weight:700;font-size:14mm;line-height:1.1;letter-spacing:.5mm}
 .catch span{display:block}
 .catch .b{color:#fff;text-shadow:1.2mm 1.2mm 0 ${C.mizu}}
-.lead{font-size:4.8mm;font-weight:700;margin-top:3.5mm;line-height:1.45}
-.lead b{font-size:7mm;letter-spacing:.3mm}
+.lead{font-size:4.5mm;font-weight:700;margin-top:2.5mm;line-height:1.45}
+.lead b{font-size:6.2mm;letter-spacing:.3mm}
 .badge{position:absolute;right:10mm;top:3.5mm;background:#fff;color:${C.red};font-weight:700;font-size:5mm;padding:2mm 4.5mm;border-radius:20mm;transform:rotate(4deg)}
 .deco{position:absolute}
 /* 中 */
-.mid{flex:1;padding:5mm 12mm 4mm;display:flex;flex-direction:column;gap:3.2mm}
+.mid{flex:1;padding:4mm 12mm 3mm;display:flex;flex-direction:column;gap:2.8mm}
 h2{font-size:5.6mm;font-weight:700;color:${C.navy};display:flex;align-items:center;gap:2.5mm}
 h2::before{content:"";width:2.2mm;height:6mm;background:${C.red};border-radius:1mm}
 .merits{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm;margin-top:2.5mm}
-.merit{background:${C.bg};border:.5mm solid ${C.line};border-radius:4mm;padding:2.8mm 3.2mm 3mm}
+.merit{background:${C.bg};border:.5mm solid ${C.line};border-radius:4mm;padding:2.6mm;display:flex;gap:2.4mm;align-items:center}
+.merit .ph{width:23mm;height:44mm;flex:none;border:.9mm solid ${C.ink};border-radius:3.2mm;overflow:hidden;background:#fff}
+.merit .ph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .merit .k{display:inline-block;background:${C.red};color:#fff;font-weight:700;font-size:4.4mm;padding:.8mm 3mm;border-radius:10mm}
-.merit .v{font-size:3.9mm;line-height:1.45;margin-top:1.6mm;font-weight:700;color:${C.ink}}
+.merit .v{font-size:3.7mm;line-height:1.45;margin-top:1.6mm;font-weight:700;color:${C.ink}}
 .join{display:flex;gap:6mm;align-items:stretch}
 .steps{flex:1;display:flex;flex-direction:column;gap:2mm;margin-top:2mm}
-.step{display:flex;align-items:center;gap:3.5mm;border:.5mm solid #DCE3EC;border-radius:4mm;padding:2mm 3.5mm;background:#fff}
-.step .n{width:10mm;height:10mm;flex:none;border-radius:50%;background:${C.mizu};color:#fff;font-weight:700;font-size:6mm;display:flex;align-items:center;justify-content:center}
+.step{display:flex;align-items:center;gap:3.5mm;border:.5mm solid #DCE3EC;border-radius:4mm;padding:1.5mm 3.5mm;background:#fff}
+.step .n{width:8.5mm;height:8.5mm;flex:none;border-radius:50%;background:${C.mizu};color:#fff;font-weight:700;font-size:6mm;display:flex;align-items:center;justify-content:center}
 .step .t{font-weight:700;font-size:4.8mm;color:${C.navy}}
 .step .s{font-size:3.6mm;color:${C.sub};margin-top:.6mm}
 .down{width:0;height:0;border-left:3mm solid transparent;border-right:3mm solid transparent;border-top:2.4mm solid ${C.mizu};margin:-1.2mm 0 -1.2mm 8mm}
-.qr{width:52mm;flex:none;border:1mm solid #06C755;border-radius:5mm;padding:2.4mm 2.4mm 2mm;text-align:center;background:#fff;margin-top:2.5mm}
+.qr{width:46mm;flex:none;border:1mm solid #06C755;border-radius:5mm;padding:2.4mm 2.4mm 2mm;text-align:center;background:#fff;margin-top:2.5mm}
 .qr .h{background:#06C755;color:#fff;font-weight:700;font-size:4.3mm;border-radius:2.5mm;padding:1.4mm 0}
-.qr img{width:40mm;height:40mm;display:block;margin:1.6mm auto .8mm;image-rendering:pixelated}
+.qr img{width:35mm;height:35mm;display:block;margin:1.2mm auto .6mm;image-rendering:pixelated}
 .qr .nm{font-size:3.5mm;font-weight:700;color:${C.ink}}
 .qr .id{font-size:3.2mm;color:${C.sub};margin-top:.4mm}
 .todo{display:grid;grid-template-columns:repeat(4,1fr);gap:2.6mm;margin-top:2.5mm}
-.td{border-radius:4mm;background:#F1F8FD;border:.5mm solid #CDE9F6;padding:2.2mm 2.5mm;text-align:center}
+.td{border-radius:4mm;background:#F1F8FD;border:.5mm solid #CDE9F6;padding:1.6mm 2mm;text-align:center}
 .td .w{font-size:3.7mm;color:${C.sub};font-weight:700}
-.td .x{font-size:4.2mm;font-weight:700;color:${C.navy};margin:.8mm 0;line-height:1.3;min-height:6mm;display:flex;align-items:center;justify-content:center}
+.td .x{font-size:4.2mm;font-weight:700;color:${C.navy};margin:.4mm 0;line-height:1.3;min-height:5.5mm;display:flex;align-items:center;justify-content:center}
 .td .m{display:inline-block;font-size:3.8mm;font-weight:700;color:#fff;background:${C.navy};border-radius:10mm;padding:.6mm 2.6mm}
 .easy{margin-top:2mm;font-size:4.2mm;font-weight:700;color:${C.red};text-align:center}
 .info{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm}
-.box{border:.5mm solid #DCE3EC;border-radius:4mm;padding:2.6mm 4mm}
+.box{border:.5mm solid #DCE3EC;border-radius:4mm;padding:2.2mm 4mm}
 .box .l{font-size:3.8mm;font-weight:700;color:${C.sub}}
 .box .v{font-size:3.9mm;font-weight:700;margin-top:1mm;line-height:1.45}
-.box .big{font-size:6.2mm;color:${C.red}}
-.notes{font-size:3.3mm;color:${C.sub};line-height:1.5}
+.box .big{font-size:5.6mm;color:${C.red}}
+.notes{font-size:3.2mm;color:${C.sub};line-height:1.45}
 .notes li{list-style:none;padding-left:3.4mm;position:relative}
 .notes li::before{content:"";position:absolute;left:0;top:1.9mm;width:1.5mm;height:1.5mm;border-radius:50%;background:${C.mizu}}
 /* 下 */
@@ -129,8 +133,8 @@ h2::before{content:"";width:2.2mm;height:6mm;background:${C.red};border-radius:1
 
  <div class="mid">
   <section>
-   <h2>参加すると</h2>
-   <div class="merits">${T.merits.map(([k, v]) => `<div class="merit"><span class="k">${k}</span><div class="v">${v}</div></div>`).join('')}</div>
+   <h2>参加すると（アプリの画面）</h2>
+   <div class="merits">${T.merits.map(([k, v, f]) => `<div class="merit"><div class="ph"><img src="${shot(f)}"></div><div><span class="k">${k}</span><div class="v">${v}</div></div></div>`).join('')}</div>
   </section>
 
   <section>
