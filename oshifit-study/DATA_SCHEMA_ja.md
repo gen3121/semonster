@@ -8,7 +8,8 @@ participants/{uid}                 … 参加者1人（uid は Firebase Authenti
   qset           質問の版（"short"＝短縮版、"full"＝全項目）
   withdrawn      旧版の「参加をやめる」で付いた印（2026-11-17 にアプリから削除。今は付かない）
   mode           "study"
-  appVersion     アプリの版（例 "2026-11-12"）
+  appVersion     登録したときのアプリの版（例 "2026-12-06"。2026-12-05 までは "2026-11-12" のまま更新していなかった）
+  appVersionDecided  群を決めたときのアプリの版（2026-12-06 から）
   createdAt      サーバー時刻（同意して始めた時）
   answers        開始時の回答（Q2 性別は新規登録の画面で聞く。短縮版では questionnaire.json の short_omit の17項目は空） {Q1: 21, Q2: "女性", …, W1: 3, H1: 5, P1: 2, Q62: "自由記述"}
   scores         開始時の得点 {wb, joy, sleep, money, duty, compare, burnout, who5raw, shs, pss}
@@ -65,7 +66,7 @@ pilots/{pid}                       … プレ実験の参加ID（研究者が入
 すべて UTF-8（BOM 付き、Excel で開ける）。1行目は列名。
 
 ### baseline.csv（1行1人）
-`pid, uid, pilot(0/1), exclude(0/1：notes で除外), note（研究者のメモ）, cfg_version, qset, withdrawn(0/1), withdrawn_at, created_at, decided_at, group, plans_offered(;区切り), plans_chosen(;区切り), choice_order（AB＝プランAのボタンが上／BA＝プランBが上。2026-12-03 から。空＝それより前）, avatar_source,`
+`pid, uid, pilot(0/1), exclude(0/1：notes で除外), note（研究者のメモ）, cfg_version, qset, withdrawn(0/1), withdrawn_at, created_at, decided_at, group, plans_offered(;区切り), plans_chosen(;区切り), choice_order（AB＝プランAのボタンが上／BA＝プランBが上。2026-12-03 から。空＝それより前）, plans_ai（;区切り。提案ごとに AI の文なら1）, ai_model, ai_version（AI の文の版。ai-v4〜v6）, app_version（登録したときのアプリの版）, app_version_decided（群を決めたときのアプリの版。2026-12-06 から）, avatar_source,`
 開始時の全項目 `Q1 … Q61, W1 … W5, H1 … H4, P1 … P14`（Q4b 推しの名前と Q62 の自由記述は free.csv に分ける）、
 得点 `wb, joy, sleep, money, duty, compare, burnout, who5raw, shs, pss`、
 見込み `pred_B_wb, pred_B_joy, pred_B_sleep, pred_B_money, pred_B_duty, pred_B_compare, pred_B_burnout, pred_B_pss, pred_hw, pred_hwWb`
@@ -87,7 +88,7 @@ weekly.csv には `sumYen, sumMin, nDaily, adjBurn, adjBurnHw, adjWb, adjWbHw, a
 書き出したときの実験の条件（今の値・版・固定中か）、変更の記録と固定の記録、運用の基準、受け付けなかった項目と、提案の一覧（初期値と plans を混ぜたもの）。分析の手順7は plans.json があればそれを使う。
 
 ### free.csv（自由記述。個人が特定される内容がないか確認してから使う）
-`pid, where(baseline_Q4b / ai_plan_{提案id} / baseline_Q62 / final_how), text`（ai_plan は「題名／やり方」）。trial.csv に plans_ai（提案ごとに AI の文なら1）と ai_model
+`pid, where(baseline_Q4b / ai_plan_{提案id} / baseline_Q62 / final_how), text`（ai_plan は「題名／やり方／合う理由」）。plans_ai・ai_model・ai_version は baseline.csv にある（2026-12-06 に列の抜けを直した）
 
 ## 尺度と得点（questionnaire.json の scoring と同じ）
 - 気持ちと生活・したくなるとき：7件法（1〜7）。5つの要素は (平均−1)÷6×100、負担の軸（sleep, money, duty, compare）は 100 から引いて「高いほど良い」にそろえる
