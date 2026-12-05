@@ -357,10 +357,10 @@ function csv(rows, cols) {
   return "﻿" + [cols.join(","), ...rows.map((r) => cols.map((c) => q(r[c])).join(","))].join("\r\n");
 }
 export function tables(P) {
-  const baseCols = ["pid", "uid", "pilot", "exclude", "note", "cfg_version", "qset", "withdrawn", "withdrawn_at", "created_at", "decided_at", "group", "plans_offered", "plans_chosen", "avatar_source", ...BASE_ITEMS, ...SC,
+  const baseCols = ["pid", "uid", "pilot", "exclude", "note", "cfg_version", "qset", "withdrawn", "withdrawn_at", "created_at", "decided_at", "group", "plans_offered", "plans_chosen", "choice_order", "avatar_source", ...BASE_ITEMS, ...SC,
     ...["wb", "joy", "sleep", "money", "duty", "compare", "burnout", "pss"].map((k) => "pred_B_" + k), "pred_hw", "pred_hwWb"];
   const baseline = P.filter((p) => p.baselineDone).map((p) => {
-    const r = { pid: p.pid, uid: p.uid, pilot: p.pilot, exclude: p.note?.exclude ? 1 : 0, note: p.note?.text || "", cfg_version: p.cfgVersion ?? "", qset: p.qset || "", withdrawn: p.withdrawn ? 1 : 0, withdrawn_at: iso(p.withdrawnAt), created_at: iso(p.createdAt), decided_at: iso(p.decidedAt), group: p.group || "", plans_offered: (p.plansOffered || []).map((x) => x.id).join(";"), plans_ai: (p.plansOffered || []).map((x) => (x.ai ? 1 : 0)).join(";"), ai_model: ((p.plansOffered || []).find((x) => x.ai) || {}).ai?.model || "", plans_chosen: (p.planIds || []).join(";"), avatar_source: p.avatar?.source || "" };
+    const r = { pid: p.pid, uid: p.uid, pilot: p.pilot, exclude: p.note?.exclude ? 1 : 0, note: p.note?.text || "", cfg_version: p.cfgVersion ?? "", qset: p.qset || "", withdrawn: p.withdrawn ? 1 : 0, withdrawn_at: iso(p.withdrawnAt), created_at: iso(p.createdAt), decided_at: iso(p.decidedAt), group: p.group || "", plans_offered: (p.plansOffered || []).map((x) => x.id).join(";"), plans_ai: (p.plansOffered || []).map((x) => (x.ai ? 1 : 0)).join(";"), ai_model: ((p.plansOffered || []).find((x) => x.ai) || {}).ai?.model || "", plans_chosen: (p.planIds || []).join(";"), choice_order: p.choiceOrder || "", avatar_source: p.avatar?.source || "" };
     BASE_ITEMS.forEach((id) => (r[id] = p.answers?.[id])); SC.forEach((k) => (r[k] = p.scores?.[k]));
     if (p.pred) { Object.keys(p.pred.B || {}).forEach((k) => (r["pred_B_" + k] = p.pred.B[k])); r.pred_hw = p.pred.hw; r.pred_hwWb = p.pred.hwWb; }
     return r;

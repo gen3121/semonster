@@ -200,7 +200,7 @@ async function answerAll(page, stop) {
   await page.locator("#an-go").waitFor();
   await page.screenshot({ path: path.join(OUT, "01_analysis.png"), fullPage: false });
   await page.locator("#an-go").click();
-  let group;
+  let group, order;
   if (await page.locator("#pickB").count().then((n) => n > 0).catch(() => false) || (await page.waitForSelector("#pickB", { timeout: 4000 }).catch(() => null))) {
     if (await page.locator("#combos").count()) {
       assert.equal(await page.locator("#combos .chip.good").count(), 1, "おすすめの組み合わせは1つ");
@@ -228,6 +228,11 @@ async function answerAll(page, stop) {
     assert.equal((await page.locator("#an-back").innerText()).trim(), "アバターに戻る");
     await page.locator("#an-go").click(); await page.locator("#pickB").waitFor();
     if (!(await page.locator("#pickThis").isChecked())) await page.locator("#pickThis").check();
+    // 選び方を中立に（2026-12-03）：2つのボタンは同じ見た目、並び順はくじ
+    assert.equal(await page.locator("#pickA.primary, #pickB.primary").count(), 0, "プランA・B のボタンは同じ見た目（どちらも強調しない）");
+    assert.match(await page.locator(".dock").innerText(), /どちらを選んでも研究に役立ちます/);
+    order = await page.evaluate(() => { const a = document.querySelector("#pickA"), b = document.querySelector("#pickB"); return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? "AB" : "BA"; });
+    step("プランA・B のボタンは同じ見た目で、並び順は人ごとにくじで決まる（" + order + "）");
     await page.locator("#pickB").click();
     // 確認のシート：「戻って考え直す」で閉じる → もう一度押して「この内容で始める」
     await page.locator("#lk-no").click(); assert.equal(await page.locator(".sheet").count(), 0);
@@ -245,7 +250,7 @@ async function answerAll(page, stop) {
   assert.equal(p.avatar.hair, "spiky"); assert.equal(p.avatar.hairColor, 30); assert.equal(p.avatar.shirt, 5); assert.equal(p.avatar.beard, 1); assert.equal(p.avatarDone, true);
   assert.equal(JSON.stringify(p.avatar).includes("data:"), false, "写真は保存しない");
   assert.ok(p.decidedAt && p.decidedAt.toMillis(), "決めた時刻（サーバー）");
-  if (group === "B") { assert.ok(p.planIds.length >= 1); assert.ok(p.pred && p.pred.B && p.pred.hw); assert.ok(p.plansOffered.length >= 1);
+  if (group === "B") { assert.equal(p.choiceOrder, order, "ボタンの並び順を記録する（choiceOrder）"); assert.ok(p.planIds.length >= 1); assert.ok(p.pred && p.pred.B && p.pred.hw); assert.ok(p.plansOffered.length >= 1);
     assert.ok(p.plansOffered.every((x) => x.ai && x.ai.title.startsWith("阪神の試合の日の") && x.ai.model === "mock"), "推しに合わせた文と型を、提示した提案として残す");
     assert.equal(p.answers.Q4b, "阪神タイガース"); }
   step(`群${group}に決まり、群・提案・見込み・時刻が保存される`);

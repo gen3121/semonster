@@ -113,7 +113,7 @@ def test_holm_known():
 # ---------------------------------------------------------------- 通しの実行（合成データ）
 EXPECTED = ["分析レポート.md", "run_log.json", "s0_summary.json", "s0_score_mismatches.csv", "s1_alpha.csv",
             "s1_cfa.json", "s1_validity_checks.csv", "s2_kmeans.json", "s2_sem.json", "s2_pc.json", "s2_dml.json",
-            "s3_ridge_cv.csv", "s3_ridge_coefficients.json", "s4_paired.csv", "s4_ancova.csv",
+            "s3_ridge_cv.csv", "s3_ridge_coefficients.json", "s4_paired.csv", "s4_primary_B.csv", "s4_ancova.csv",
             "s4_propensity.json", "s4_ipw_regression.csv", "s4_ancova_sensitivity.csv", "s0_participation.csv", "s0_attrition.csv", "s4_ancova_daily14.csv",
             "s5_improved_logit.json", "s5_mixed_who5.json", "s5_dose_response.csv", "s5_mediation.json",
             "s6_interactions.csv", "s6_stability_selection.csv", "s7_plan_effects.csv",
