@@ -1560,7 +1560,7 @@ function vSurvey(key,items,store,title,ctx,onDone,stepIdx){clearTimeout(ADV);ADV
      <div class="circles" role="radiogroup" aria-label="${esc(it.text)}">${it.vals.map((v,j)=>`<button class="cbtn" role="radio" data-j="${j}" aria-checked="${val===v}" aria-label="${j+1}：${esc(it.labels[j]||"")}" style="width:${sz[j]}px;height:${sz[j]}px">${j+1}</button>`).join("")}</div>
      <p class="chosen" aria-live="polite">${has?esc(it.labels[it.vals.indexOf(val)]||`${it.vals.indexOf(val)+1}`):""}</p>`}
   else if(it.kind==="list"){input=`<div class="olist" role="radiogroup" aria-label="${esc(it.text)}">${it.labels.map((l,j)=>`<button class="obtn" role="radio" data-j="${j}" aria-checked="${val===it.vals[j]}"><span class="dot" aria-hidden="true"></span><span>${esc(l)}</span></button>`).join("")}</div>`}
-  else if(it.kind==="number"){input=`<input class="field" id="f-num" type="number" inputmode="numeric" min="${it.min??18}" max="${it.max??99}" value="${has?val:""}" placeholder="${it.ph||"例：21"}">${it.unit?`<p class="xs muted">単位：${esc(it.unit)}</p>`:""}`}
+  else if(it.kind==="number"){input=`<input class="field" id="f-num" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="next" value="${has?val:""}" placeholder="${it.ph||"例：21"}">${it.unit?`<p class="xs muted">単位：${esc(it.unit)}</p>`:""}`}
   else input=(it.short?`<input class="field" id="f-text" type="text" maxlength="40" autocomplete="off" placeholder="${esc(it.ph||"")}" value="${esc(val||"")}">`:`<textarea class="field" id="f-text" maxlength="400" placeholder="自由にお書きください">${esc(val||"")}</textarea>`)+(it.note?`<p class="xs muted" style="margin-top:8px">${esc(it.note)}</p>`:"");
   const auto=it.kind==="circle"||it.kind==="list";
   app.innerHTML=header(ctx)+`<main class="stack" style="padding-top:14px">${stepIdx!=null?stepper(stepIdx):""}
@@ -1580,7 +1580,13 @@ function vSurvey(key,items,store,title,ctx,onDone,stepIdx){clearTimeout(ADV);ADV
     app.querySelectorAll("[data-j]").forEach(x=>x.setAttribute("aria-checked",String(x===b)));const c=app.querySelector(".chosen");if(c)c.textContent=it.labels[+b.dataset.j]||"";
     const nb=$("#sv-next");if(nb)nb.disabled=false;
     clearTimeout(ADV);ADV=setTimeout(next,ADV_MS)});
-  const num=$("#f-num"); if(num){num.oninput=()=>{const v=parseInt(num.value,10);store[it.id]=isNaN(v)?null:v;saveDraft(key);const lo=it.min??18,hi=it.max??99;$("#sv-next").disabled=!(v>=lo&&v<=hi)};num.focus()}
+  /* 数字の欄は type="text"＋inputmode="numeric"。type="number" だと、Android の日本語キーボード（Gboard の日本語・Simeji など）で
+     全角の数字や変換中の文字が捨てられ、数字が入らなかった（2026-12 の報告）。全角は半角に直し、数字以外は消す。変換中は書き換えない */
+  const num=$("#f-num"); if(num){const lo=it.min??18,hi=it.max??99;
+    const upd=(fix)=>{const t=numText(num.value);if(fix&&t!==num.value)num.value=t;const v=t===""?NaN:parseInt(t,10);store[it.id]=isNaN(v)?null:v;saveDraft(key);$("#sv-next").disabled=!(v>=lo&&v<=hi)};
+    num.addEventListener("input",e=>upd(!e.isComposing));num.addEventListener("compositionend",()=>upd(true));num.addEventListener("change",()=>upd(true));
+    num.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();upd(true);if(!$("#sv-next").disabled)$("#sv-next").click()}});
+    num.focus()}
   const tx=$("#f-text"); if(tx)tx.oninput=()=>{store[it.id]=tx.value;saveDraft(key)};
   $("#sv-prev").onclick=()=>{if(st.i>0){st.i--;DIR="back";KEEP=true;render()}};
   if($("#sv-next"))$("#sv-next").onclick=next;
@@ -2063,6 +2069,8 @@ function showNotices(){if(!["start","home","mypage"].includes(VIEW))return;const
   box.innerHTML=N.map(n=>`<p class="callout ${n.level==="warn"?"bad":""}" role="status"><b>お知らせ</b>　${esc(n.text)}</p>`).join("");
   if(m)m.prepend(box);else{const h=app.querySelector("header");box.style.cssText="gap:8px;max-width:760px;margin:12px auto 0;padding:0 16px";if(h)h.after(box);else app.prepend(box)}}
 let draftT=null;
+/* 全角の数字（０〜９）を半角に直し、数字以外（カンマ・空白・「円」など）を消す */
+function numText(s){return String(s||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[^0-9]/g,"")}
 function saveDraft(key){if(STUDY&&key==="q"&&!S.baselineDone)OFStore.draft(S)}
 window.OSHIFIT_ON_SAVE_ERROR=()=>toast("保存できませんでした。通信がつながると自動でもう一度送ります");
 async function boot(){

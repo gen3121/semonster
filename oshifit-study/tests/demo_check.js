@@ -33,6 +33,20 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
       await ap.waitForTimeout(150); got.push(await ap.locator("#f-num").inputValue());
     }
     assert.deepEqual(got, ["2", "21", "2", "25"], "キーボードで高さが変わっても、数字を順に打てて Backspace で消せる");
+    // 日本語キーボード（Gboard の日本語・Simeji など）：全角の数字や、変換中の文字でも入る（type="number" では捨てられていた）
+    assert.equal(await ap.locator("#f-num").getAttribute("type"), "text", "数字の欄は type=text（inputmode=numeric で数字のキーボード）");
+    assert.equal(await ap.locator("#f-num").getAttribute("inputmode"), "numeric");
+    await ap.locator("#f-num").fill(""); await ap.keyboard.insertText("２２");
+    assert.equal(await ap.locator("#f-num").inputValue(), "22", "全角の数字は半角に直る");
+    assert.equal(await ap.locator("#sv-next").isDisabled(), false, "全角で打っても「次へ」が押せる");
+    const cdp = await ac.newCDPSession(ap); await ap.locator("#f-num").fill("");
+    await cdp.send("Input.imeSetComposition", { text: "３", selectionStart: 1, selectionEnd: 1 });
+    await cdp.send("Input.imeSetComposition", { text: "３０", selectionStart: 2, selectionEnd: 2 });
+    await cdp.send("Input.insertText", { text: "３０" });   // 変換を確定
+    await ap.waitForTimeout(100);
+    assert.equal(await ap.locator("#f-num").inputValue(), "30", "変換中の全角の数字も、確定すると半角で入る");
+    await ap.locator("#f-num").fill("1,5 歳"); assert.equal(await ap.locator("#f-num").inputValue(), "15", "数字以外は消える");
+    await ap.locator("#f-num").fill("25");
     // 毎日のアンケートの「今日、推し活に使ったお金」でも同じ（2026-12-05 の報告）
     await ap.setViewportSize(vp); await ap.locator("#ed-fill").click(); await ap.waitForTimeout(300);
     await ap.evaluate(() => (location.hash = "home")); await ap.waitForTimeout(400); await ap.evaluate(() => (location.hash = "daily")); await ap.waitForTimeout(600);
