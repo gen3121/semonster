@@ -209,3 +209,7 @@ def run(ctx: Ctx):
     if len(mm):
         ctx.md("食い違いの内訳（得点ごとの件数）：" +
                "、".join(f"{k} {v}" for k, v in mm["得点"].value_counts().items()), "")
+
+    # 参加者の流れの図と、実現可能性の指標（解析計画 第5節。2026-12-10）
+    from . import feasibility
+    feasibility.run(ctx)
