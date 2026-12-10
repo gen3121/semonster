@@ -1,6 +1,7 @@
 # OshiFit 研究版の分析手順（手順0〜8）
 
 研究者が、開発者ページから書き出した CSV（`baseline.csv`・`weekly.csv`・`trial.csv`・`free.csv`・`daily.csv`）を分析するための手順。
+どの問いにどの手順を使うか（主要・副次・探索）と締め日は、解析計画 `OshiFit_解析計画_20261210.md` で決める。
 CSV の形は `../DATA_SCHEMA_ja.md`、項目と採点規則は `../public/questionnaire.json`、提案の一覧（id・軸・改善の見込み eff）は `../public/index.html` の `PLANS` から読む。
 
 ## 大事な前提
@@ -24,6 +25,9 @@ python -m analysis.run --data ~/oshifit_data/oshifit_data_2027-01-10.zip --out ~
 python -m analysis.run --data ~/oshifit_data/2027-01-10 --out ~/oshifit_results/2027-01-10
 # 同じこと：python analysis/run.py --data ... --out ...
 
+# 人数を数える日と、LINE の友だち追加の数（管理画面の値）を指定すると、参加者の流れの図のいちばん上に出る
+python -m analysis.run --data ~/oshifit_data/oshifit_data_2027-02-01.zip --out ~/oshifit_results/2027-02-01 --asof 2027-02-01 --line-friends 120
+
 # 合成データで動作確認
 python -m analysis.make_synthetic --out /tmp/oshifit_synth --n 120
 python -m analysis.run --data /tmp/oshifit_synth --out /tmp/oshifit_synth_out
@@ -44,7 +48,7 @@ python -m pytest analysis/tests -q
 
 | 手順 | 何に答えるか | 方法 | 主な出力 |
 |---|---|---|---|
-| 0 読み込み | データはそろっているか。保存された得点は採点規則どおりか | 項目から得点を計算し直し、保存値と照合（差 0.5 まで一致とみなす）。実行率も weekly から計算し直して照合。以後は計算し直した値を使う | `s0_summary.json`、`s0_score_mismatches.csv`、`s0_clean_main.csv` |
+| 0 読み込み | データはそろっているか。保存された得点は採点規則どおりか | 項目から得点を計算し直し、保存値と照合（差 0.5 まで一致とみなす）。実行率も weekly から計算し直して照合。以後は計算し直した値を使う | `s0_summary.json`、`s0_score_mismatches.csv`、`s0_clean_main.csv`。参加者の流れの図 `s0_flow.png`（`.svg`・`s0_flow.csv`）、実現可能性の指標 `s0_feasibility.csv`、週ごとの新しい参加 `s0_recruit_weekly.csv`（`feasibility.py`。下の「参加者の流れと実現可能性の指標」） |
 | 1 尺度の確認 | 尺度はまとまっているか。5つの要素の構造は成り立つか | Cronbach の α（ブートストラップ95%CI）。5因子（充実7項目＋負担4軸×2項目）の CFA（semopy、CFI・TLI・RMSEA・SRMR）。期待する向きの相関（推し疲れ⇔PSS-J 正、充実⇔WHO-5・SHS 正 など） | `s1_alpha.csv`、`s1_cfa.json`、`s1_validity_checks.csv`、`s1_correlations.csv` |
 | 2 開始時の構造 | どんなタイプの人がいるか。性格・活動・負担・幸福度はどう結びついているか | k-means（k = 2〜6、シルエット、ブートストラップ ARI で安定性）。SEM の経路モデル（性格 → 活動の割合 → 5要素 → WHO-5／PSS-J、変数は標準化。式は `step2_baseline.py` の `SEM_DESC`）。PC アルゴリズム（Fisher-z、α = .05）。DML（部分線形モデル、5分割の交差適合 × 5回、ランダムフォレストと LASSO）：SNS の割合（Q24・Q25 の平均）と比較の軸・WHO-5。調整は性格5特性・ほかの活動の割合・年齢 | `s2_kmeans.json`、`s2_kmeans_profile.csv`、`s2_sem.json`、`s2_pc.json`、`s2_dml.json`、`s2_kmeans_k.png` |
 | 3 予測 | 開始時の情報から約4週間後の WHO-5・推し疲れをどこまで予測できるか | リッジ回帰。外側10分割で性能（CV R²・RMSE）、内側の RidgeCV で正則化の強さ。「開始時の値をそのまま予測にした場合」の RMSE と比べる | `s3_ridge_cv.csv`、`s3_ridge_coefficients.json` |
@@ -55,6 +59,17 @@ python -m pytest analysis/tests -q
 | 8 毎日の記録と個人補正（2026-11-17 追加） | 毎日の気分・推し疲れはどう動いたか。提案を行った日は気分が高いか。実行は続いたか。本人の記録で直した見込みは当たったか。一人ひとりに信頼できる変化があったか | 8a 線形混合モデル（気分・負担4項目 ~ 日数 × 群、人ごとのランダム切片と傾き。収束しなければ切片だけ）。8b 個人内・個人間に分けた混合モデル（その日の実行の、本人の平均からのずれと本人の平均）。8c 実行（一部も含む）のロジスティック混合モデル（変分ベイズ）と GEE（交換可能相関、頑健SE）。8d アプリと同じ式で個人補正を計算し直し、最後の調査と比べる（平均絶対誤差・80%区間の包含率）。補正の分散 σu・σe を混合モデルで推定。8e RCI（WHO-5・PSS-J、α は逆転をそろえて計算） | `s8a_daily_trend.json`、`s8b_within_between.json`、`s8c_exec_logit.json`、`s8d_prediction_accuracy.csv`、`s8_personal_prediction.csv`、`personal_correction_params.json`、`s8e_rci.csv`、`s8f_n_plans.csv`（提案の数ごとの変化。2つめ0.8倍・3つめ0.6倍の仮定を確かめる） |
 
 最後に全体をまとめた `分析レポート.md` を出力フォルダに書く。
+
+## 参加者の流れと実現可能性の指標（2026-12-10 追加、解析計画 第5節・第11節）
+
+手順0のあとに必ず作る（`feasibility.py`）。
+- **参加者の流れの図**（`s0_flow.png`）：LINE の友だち追加（`--line-friends` を指定したとき）→ 登録して同意（ZIP の `README_export.txt` の人数）→ 開始時の質問紙を完了 → 外した人（プレ実験 → メモで除外 → 注意確認の誤答 の順に1つだけ数える）→ 本分析の対象 → 群A・B・C → 期間中／途中でやめた／最後の調査まで → 主要・副次の分析。図は BIZ UDPゴシック（`research-materials/src/fonts/setup_font.sh` で入れてから作る）。
+- **期間中**：数えた日（`--asof`。省くと書き出した日時）の時点で、群を決めてから35日（`finalMaxDay`）たっておらず、最後の調査がまだの人。続けている人を「途中でやめた」に数えないため。`--asof` は数える日を決めるだけで、記録をその日で区切る設定ではない（締め日の設定はまだない）。
+- **実現可能性の指標**（`s0_feasibility.csv`。縦長の表：区分・指標・群・値・分子・分母・割合・注。レポートには群ごとに横に並べて出す）
+  - 集まり方：友だち追加 → 登録、登録 → 開始時の完了、群の内訳、ボタンの並び順ごとのプランB を選んだ割合
+  - 続け方：最後の調査まで答えた割合（期間が終わった人のうち）、途中でやめた人、期間中の人、毎日のアンケートに答えた日数と割合（答えた日数 ÷ 群を決めてからの日数、最大28日）、14日以上答えた人、最後に記録した日、振り返りの回数と6回すべて終えた人
+  - 提案：群B の実行率、AI の文で提案を出せた割合と使ったモデル
+  - 受け入れ：最後の調査の J1・J2・K1〜K5 の平均と「ややそう思う」以上の割合（群A は聞いていない。K4 は高いほど不安）
 
 ## 統計手法の選び方（2026-11-17、研究計画書からの変更）
 
@@ -122,6 +137,7 @@ analysis/
   run.py             手順0〜7をまとめて実行（CLI）
   common.py          採点・提案一覧の読み込み・保存・Holm・α・縮約・図の字体
   step0_load.py … step8_daily.py   各手順
+  feasibility.py     参加者の流れの図と、実現可能性の指標（手順0のあとに実行）
   make_synthetic.py  合成データ（動作確認用）
   tests/test_pipeline.py  採点・α・縮約・Holm・通しの実行のテスト
   requirements.txt

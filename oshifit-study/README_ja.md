@@ -52,7 +52,7 @@ node personalization_check.js # 性格だけが違う2人に違う提案が出�
 pip install -r analysis/requirements.txt
 python -m analysis.run --data data --out out        # 分析レポート.md と各手順の結果
 python -m analysis.make_synthetic --out syn --n 120 # 動作確認用の合成データ（結果に使わない）
-python -m pytest analysis/tests -q                   # 15件
+python -m pytest analysis/tests -q                   # 21件
 ```
 
 ## 研究のデータを保存する手順（実験の途中・終わったあと）
@@ -147,3 +147,7 @@ python -m pytest analysis/tests -q                   # 15件
 | 2026-12-03 | 選び方を中立に：2つの未来のプランA・B のボタンを同じ見た目にし、並び順を人ごとにくじで決めて記録（choiceOrder、CSV の choice_order、ルールで変更不可）。「どちらを選んでも研究に役立ちます」を表示。分析：主要を「群B の前後変化（WHO-5・PSS-J、95%CI・dz、Holm）」に変更（s4_primary_B.csv）、B 対 C の ANCOVA は副次。並び順と選んだプランの表（s4_choice_order.csv） | 2つの未来・firestore.rules・開発者ページの CSV・分析（手順4） |
 | 2026-12-03 | 不具合の修正（参加者からの報告：Android の Pixel・Chrome・Gboard で、最初の質問の年齢と毎日のアンケートのお金など、数字の欄が打てない・Backspace が効かない）：画面の大きさが変わるたびに質問の画面を描き直していたため、キーボードの出入りで入力欄が作り直され、カーソルが先頭に戻っていた → 幅が変わったときだけ描き直し、入力欄に打っている間は描き直さない。テスト：demo_check.js（Pixel 7 で高さを変えながら打つ） | 質問（数字・文字の入力）・すべての質問の画面 |
 | 2026-12-06 | 書き出しの抜けを修正：baseline.csv に plans_ai・ai_model が作られていたのに列の一覧になく出ていなかった → plans_ai・ai_model・ai_version（AI の文の版）・app_version・app_version_decided を追加。free.csv の AI の提案に「合う理由」も入れる。アプリの版（OSHIFIT_APP_VERSION）を 2026-11-12 のままから 2026-12-06 に上げ、群を決めたときの版（appVersionDecided）も記録 | 開発者ページの CSV・config.js・firestore.rules |
+| 2026-12-10 | 開発者ページの参加者の表に「毎日の記録」（つけた日数）と「最後の毎日の記録」（日付と何日前か）の列を追加。続けているかを表で見られるように。参加者の画面は変わらない。テスト：admin_check.js | 開発者ページ |
+| 2026-12-10 | 開発者ページに「推し活のようす」の欄を追加：質問紙を終えた人の、推しのジャンル（Q4）・応援している期間（Q5）・推しの数（Q5b）・1か月の金額（Q6）の人数と割合、推し活の中身（Q17〜Q28）の平均と「大きな部分・中心」と答えた人の割合（平均の多い順）。最初はプレ実験・メモで除外した人を入れず、チェックで含められる。推しの名前（Q4b）は自由記述なので出さない（free.csv）。質問の文はそのまま表示。テスト：admin_check.js | 開発者ページ |
+| 2026-12-10 | 解析計画の案 `analysis/OshiFit_解析計画_20261210.md` を作成（問い1 実現可能性と問い2 群B の前後変化を主要に。参加者を増やすため、毎日の記録の量で主要の分析から外さない。締め日・進めるかの目安などは先生と決める）。アプリ・分析のプログラムは変えていない | なし（説明書） |
+| 2026-12-10 | 分析：参加者の流れの図（s0_flow.png、BIZ UDPゴシック）と実現可能性の指標（s0_feasibility.csv・s0_recruit_weekly.csv）を手順0のあとに自動で出す（analysis/feasibility.py）。「期間中」の人を途中でやめた人と分けて数える。run.py に --asof（人数を数える日）と --line-friends（LINE の友だち追加の数）を追加。不具合の修正：開発者ページの ZIP をそのまま渡すと plans.json（実験で使った提案の一覧）が展開されず、手順7が初期値の一覧を使っていた → .json も展開する。テスト：analysis/tests（21件） | 分析（アプリは変えていない） |

@@ -114,7 +114,7 @@ def test_holm_known():
 EXPECTED = ["分析レポート.md", "run_log.json", "s0_summary.json", "s0_score_mismatches.csv", "s1_alpha.csv",
             "s1_cfa.json", "s1_validity_checks.csv", "s2_kmeans.json", "s2_sem.json", "s2_pc.json", "s2_dml.json",
             "s3_ridge_cv.csv", "s3_ridge_coefficients.json", "s4_paired.csv", "s4_primary_B.csv", "s4_ancova.csv",
-            "s4_propensity.json", "s4_ipw_regression.csv", "s4_ancova_sensitivity.csv", "s0_participation.csv", "s0_attrition.csv", "s4_ancova_daily14.csv",
+            "s4_propensity.json", "s4_ipw_regression.csv", "s4_ancova_sensitivity.csv", "s0_participation.csv", "s0_attrition.csv", "s0_flow.csv", "s0_flow.png", "s0_feasibility.csv", "s4_ancova_daily14.csv",
             "s5_improved_logit.json", "s5_mixed_who5.json", "s5_dose_response.csv", "s5_mediation.json",
             "s6_interactions.csv", "s6_stability_selection.csv", "s7_plan_effects.csv",
             "plan_effects_updated.json", "prediction_interval_updated.json"]
@@ -221,3 +221,58 @@ def test_participation_categories(synth_run):
     main = pd.read_csv(out / "s0_clean_main.csv")
     assert flow["人数"].sum() == len(main)
     assert (main.loc[main["part_cat"] == "エ_最後まで", "n_daily"] >= 14).all()
+
+
+# ---------------------------------------------------------------- 参加者の流れと実現可能性の指標（2026-12-10）
+def test_flow_counts_add_up(synth_run):
+    """流れの図の人数がつじつまが合う：本分析 = 群A+B+C+未決定、各群 = 期間中+途中でやめた+最後まで"""
+    out = synth_run[0]
+    v = dict(pd.read_csv(out / "s0_flow.csv", encoding="utf-8-sig")[["段階", "人数"]].values)
+    assert v["開始時の質問紙を完了"] == v["本分析の対象"] + v["外した：プレ実験"] + v["外した：研究者のメモで除外"] + v["外した：注意確認の誤答"]
+    assert v["本分析の対象"] == v["群A"] + v["群B"] + v["群C"] + v["群が未決定"]
+    for g in "ABC":
+        assert v[f"群{g}"] == v[f"群{g}：期間中"] + v[f"群{g}：途中でやめた"] + v[f"群{g}：最後の調査まで"]
+    main = pd.read_csv(out / "s0_clean_main.csv")
+    assert v["群B：最後の調査まで"] == int(((main["group"] == "B") & main["wb_post"].notna()).sum()), "主要の分析の人数と同じ"
+
+
+def test_feasibility_with_export_record(tmp_path):
+    """開発者ページの書き出しの形（README_export.txt・choice_order・plans_ai）なら、登録の人数・並び順・AI の行も出る。
+    数えた日を早めると、続けている人は「期間中」になり、途中でやめた人に数えない"""
+    d = make_synthetic.make(tmp_path / "data", n=60, seed=11)
+    b = pd.read_csv(d / "baseline.csv", encoding="utf-8-sig")
+    b["choice_order"] = np.where(np.arange(len(b)) % 2, "AB", "BA")
+    b["plans_ai"] = np.where(b["group"].isin(["B", "C"]), "1;1;0", "")
+    b["ai_model"] = np.where(b["group"].isin(["B", "C"]), "gemini-4-hydrogen", "")
+    b.to_csv(d / "baseline.csv", index=False, encoding="utf-8-sig")
+    (d / "README_export.txt").write_text("\ufeff書き出した日時：2030-01-01T00:00:00.000Z（2030/1/1 9:00:00）\r\n参加者：70人（開始時の質問を終えた人 60人）\r\n", encoding="utf-8")
+    run.main(["--data", str(d), "--out", str(tmp_path / "o1"), "--steps", "0", "--line-friends", "100"])
+    fl = dict(pd.read_csv(tmp_path / "o1" / "s0_flow.csv", encoding="utf-8-sig")[["段階", "人数"]].values)
+    assert fl["LINE の友だち追加"] == 100 and fl["登録して同意"] == 70 and fl["開始時の質問紙が未完了"] == 10
+    assert sum(fl[f"群{g}：期間中"] for g in "ABC") == 0, "書き出した日（2030年）には全員の期間が終わっている"
+    fe = pd.read_csv(tmp_path / "o1" / "s0_feasibility.csv", encoding="utf-8-sig")
+    names = set(fe["指標"])
+    assert "友だち追加 → 登録" in names and "AI の文で提案を出せた" in names
+    assert any(n.startswith("プランB のボタンが上のとき") for n in names)
+    ai = fe[fe["指標"] == "AI の文で提案を出せた"].iloc[0]
+    assert ai["分子"] == ai["分母"] > 0
+    assert (tmp_path / "o1" / "s0_flow.png").exists()
+    # 数えた日を最初の参加の日にすると、最後の調査がまだの人は「期間中」で、途中でやめた人は0
+    first = pd.to_datetime(b["decided_at"]).min().strftime("%Y-%m-%d")
+    run.main(["--data", str(d), "--out", str(tmp_path / "o2"), "--steps", "0", "--asof", first])
+    f2 = dict(pd.read_csv(tmp_path / "o2" / "s0_flow.csv", encoding="utf-8-sig")[["段階", "人数"]].values)
+    assert sum(f2[f"群{g}：途中でやめた"] for g in "ABC") == 0
+
+
+def test_zip_keeps_plans_json(tmp_path):
+    """開発者ページの ZIP をそのまま渡しても、実験で使った提案の一覧（plans.json）を手順7で使う"""
+    import zipfile
+    d = make_synthetic.make(tmp_path / "data", n=40, seed=13)
+    (d / "plans.json").write_text(json.dumps([{"id": "mute", "axis": "compare", "eff": 13}]), encoding="utf-8")
+    z = tmp_path / "oshifit_data.zip"
+    with zipfile.ZipFile(z, "w") as zf:
+        for f in d.iterdir():
+            zf.write(f, f.name)
+    run.main(["--data", str(z), "--out", str(tmp_path / "out"), "--steps", "0,7"])
+    pe = json.loads((tmp_path / "out" / "plan_effects_updated.json").read_text(encoding="utf-8"))
+    assert "plans.json" in pe["source_prior"]
