@@ -13,6 +13,8 @@ h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 8px}
 .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpi b{display:block;font-size:26px}
 .kpi span{font-size:12px;color:var(--muted)}
+.bars{display:grid;grid-template-columns:minmax(150px,max-content) minmax(80px,1fr) 104px;gap:4px 10px;align-items:center;font-size:13px}.bar{height:12px;background:var(--low);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--primary)}
+.oshi{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px 24px}.oshi h3{font-size:14px;margin:6px 0}
 .alert{padding:8px 0;border-top:1px solid var(--line)}.alert:first-child{border-top:0}.alert.bad{color:var(--bad)}.alert.w{color:var(--warn)}
 .tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px;font-size:13px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 th{background:var(--low);color:var(--muted);font-size:12px}.mono{font-family:ui-monospace,Menlo,monospace}.muted{color:var(--muted)}
@@ -109,6 +111,30 @@ function lastDaily(p) {
   return esc(day.slice(5).replace("-", "/")) + (ago == null ? "" : ago === 0 ? "（今日）" : `（${ago}日前）`);
 }
 
+// ---------- 推し活のようす（質問紙を終えた人の、推しのジャンル・期間・推しの数・金額・推し活の中身のまとめ。2026-12-10）
+// 推しの名前（Q4b）は自由記述なので出さない（free.csv で、人が特定される内容がないか確かめてから使う）
+const qItem = (id) => { for (const s of QN.sections) { const i = s.items.find((x) => x.id === id); if (i) return [s, i]; } return [null, null]; };
+const pct = (n, all) => (all ? Math.round((n / all) * 100) : 0);
+const barRow = (label, n, all, right) => `<span>${esc(label)}</span><span class="bar"><i style="width:${pct(n, all)}%"></i></span><span>${right ?? `${n}人（${pct(n, all)}%）`}</span>`;
+function oshiHTML(P, withAll) {
+  const B = P.filter((p) => p.baselineDone && p.answers && (withAll || (!p.pilot && !p.note?.exclude)));
+  const choice = (id) => { const [, it] = qItem(id); const ans = B.map((p) => p.answers[id]).filter((v) => v != null && v !== "");
+    const rows = (it.opts || []).map((o) => barRow(o, ans.filter((v) => v === o).length, ans.length)).join("");
+    return `<div><h3>${esc(it.text)}（答えた人 ${ans.length}人）</h3><div class="bars">${rows}</div></div>`; };
+  const [fs] = qItem("Q17"), base = fs.base ?? 1, top = base + fs.scale.length - 1;
+  const acts = fs.items.map((it) => { const v = B.map((p) => p.answers[it.id]).filter((x) => typeof x === "number");
+    const mean = v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; const big = v.filter((x) => x >= top - 1).length;
+    return { it, n: v.length, mean, big }; }).sort((a, b) => (b.mean ?? -1) - (a.mean ?? -1));
+  const actRows = acts.map((a) => `<span>${esc(a.it.text)}</span><span class="bar"><i style="width:${a.mean == null ? 0 : Math.round(((a.mean - base) / (top - base)) * 100)}%"></i></span><span>${a.mean == null ? "–" : a.mean.toFixed(1)}・${pct(a.big, a.n)}%</span>`).join("");
+  return `<section class="card" id="oshi"><div class="row" style="justify-content:space-between"><h2>推し活のようす（${B.length}人）</h2>
+     <label class="row" style="font-size:13px"><input type="checkbox" id="oshi-all" ${withAll ? "checked" : ""} style="min-width:0"> プレ実験・分析から除外した人も含める</label></div>
+    <p class="muted" style="font-size:12px;margin:0 0 8px">質問紙（開始時）を終えた人の回答のまとめです。${withAll ? "全員を含めています" : "プレ実験の人と、メモで分析から除外した人は入れていません"}。推しの名前は自由記述のため、ここには出しません（free.csv）。</p>
+    <div class="oshi">${choice("Q4")}${choice("Q5")}${choice("Q5b")}${choice("Q6")}</div>
+    <h3 style="font-size:14px;margin:14px 0 4px">推し活の中身（自分の推し活全体の中での割合。平均の多い順）</h3>
+    <p class="muted" style="font-size:12px;margin:0 0 6px">右の数は「平均（${base}＝${esc(fs.scale[0])} 〜 ${top}＝${esc(fs.scale[fs.scale.length - 1])}）・「${esc(fs.scale[fs.scale.length - 2])}」か「${esc(fs.scale[fs.scale.length - 1])}」と答えた人の割合」。棒は平均の大きさです。</p>
+    <div class="bars">${actRows}</div></section>`;
+}
+
 function render(u, P) {
   const al = alerts(P), cnt = (f) => P.filter(f).length, d = (t) => (ms(t) ? new Date(ms(t)).toLocaleDateString("ja-JP") : "–");
   const k = [["同意して開始", P.length], ["質問紙を完了", cnt((p) => p.baselineDone)], ["群A（順調）", cnt((p) => p.group === "A")], ["群B（プランB）", cnt((p) => p.group === "B")], ["群C（プランA）", cnt((p) => p.group === "C")], ["最後の調査まで完了", cnt((p) => p.final)], ["注意確認の誤答", cnt((p) => p.answers && p.answers.Q42 != null && p.answers.Q42 !== 2)], ["プレ実験の参加者", cnt((p) => p.pilot)], ["参加をやめた人", cnt((p) => p.withdrawn)]];
@@ -116,6 +142,7 @@ function render(u, P) {
    <section class="kpis">${k.map(([l, v]) => `<div class="card kpi"><span>${l}</span><b>${v}</b></div>`).join("")}</section>
    <section class="card"><h2>確認が必要（${al.length}件）</h2>${al.length ? al.map(([c, t]) => `<div class="alert ${c}">${esc(t)}</div>`).join("") : '<p class="muted">ありません</p>'}
     <p class="muted" style="font-size:12px">連絡先は集めていないため、相談先の表示はアプリが自動で行います。</p></section>
+   <div id="oshi-wrap">${oshiHTML(P, false)}</div>
    ${extractHTML(P)}
    <section class="card"><div class="row" style="justify-content:space-between"><h2>参加者（${P.length}人）</h2><div class="row">
      <button class="btn primary" id="zip-all">分析用にまとめて書き出す（ZIP）</button><button class="btn" data-csv="baseline">開始時（baseline.csv）</button><button class="btn" data-csv="weekly">振り返りごと（weekly.csv）</button><button class="btn" data-csv="trial">最後の調査まで（trial.csv）</button><button class="btn" data-csv="daily">毎日（daily.csv）</button><button class="btn" data-csv="free">自由記述（free.csv）</button></div></div>
@@ -135,6 +162,8 @@ function render(u, P) {
   el.querySelectorAll("[data-csv]").forEach((b) => (b.onclick = () => download(b.dataset.csv, P)));
   $("#zip-all").onclick = () => downloadZip(P);
   wireExtract(P);
+  const wireOshi = () => { $("#oshi-all").onchange = (e) => { $("#oshi-wrap").innerHTML = oshiHTML(P, e.target.checked); wireOshi(); }; };
+  wireOshi();
 }
 
 // ---------- データを選んで書き出す（種類・期間・参加者・群・除外を選び、表示中の行だけを CSV に保存）

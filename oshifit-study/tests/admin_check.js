@@ -28,8 +28,8 @@ window.OSHIFIT_EMULATOR={auth:"http://127.0.0.1:9099",firestore:["127.0.0.1",808
   // 書き出しの確認用：2人分の記録（群B と群C、毎日のアンケートは日付をずらす）
   await read(async (db) => {
     const T = (d) => Timestamp.fromDate(new Date(d));
-    await setDoc(doc(db, "participants", "u1"), { pid: "AAAA-1111", mode: "study", group: "B", planIds: ["sns23"], baselineDone: true, answers: { Q1: 21 }, scores: { wb: 40 }, createdAt: T("2026-11-23T01:00:00Z"), decidedAt: T("2026-11-23T01:20:00Z") });
-    await setDoc(doc(db, "participants", "u2"), { pid: "BBBB-2222", mode: "study", group: "C", planIds: ["mute"], baselineDone: true, answers: { Q1: 22 }, scores: { wb: 50 }, createdAt: T("2026-11-24T01:00:00Z"), decidedAt: T("2026-11-24T01:20:00Z") });
+    await setDoc(doc(db, "participants", "u1"), { pid: "AAAA-1111", mode: "study", group: "B", planIds: ["sns23"], baselineDone: true, answers: { Q1: 21, Q4: "VTuber・配信者", Q5: "1年〜3年未満", Q5b: "1人・1組", Q6: "1万円〜3万円未満", Q17: 5, Q18: 4, Q19: 1 }, scores: { wb: 40 }, createdAt: T("2026-11-23T01:00:00Z"), decidedAt: T("2026-11-23T01:20:00Z") });
+    await setDoc(doc(db, "participants", "u2"), { pid: "BBBB-2222", mode: "study", group: "C", planIds: ["mute"], baselineDone: true, answers: { Q1: 22, Q4: "声優", Q17: 1, Q18: 2, Q19: 5 }, scores: { wb: 50 }, createdAt: T("2026-11-24T01:00:00Z"), decidedAt: T("2026-11-24T01:20:00Z") });
     for (const [u, d] of [["u1", "2026-11-24"], ["u1", "2026-11-25"], ["u1", "2026-11-26"], ["u2", "2026-11-25"], ["u2", "2026-11-27"]])
       await setDoc(doc(db, "participants", u, "daily", d), { date: d, day: 1, mood: 5, yen: 1000, minutes: 60, joy: 5, at: T(d + "T12:00:00Z") });
     await setDoc(doc(db, "notes", "BBBB-2222"), { text: "デバッグ参加", exclude: true });
@@ -157,6 +157,16 @@ window.OSHIFIT_EMULATOR={auth:"http://127.0.0.1:9099",firestore:["127.0.0.1",808
   pr = await read((db) => getDoc(doc(db, "study", "protocol")));
   assert.equal(pr.data().locked, false); assert.equal(pr.data().lockReason, "試験：誤りの修正");
   step("「固定を外す」は理由を書いたときだけ。記録が残る");
+
+  // ---------- 推し活のようす（2026-12-10）：除外した人（BBBB-2222）は最初は入れない。チェックで含める
+  { const o = () => page.locator("#oshi").innerText();
+    assert.match(await o(), /推し活のようす（1人）/); assert.match(await o(), /VTuber・配信者\s+1人（100%）/);
+    assert.match(await o(), /推しに関係する音楽を聴いている\s+5\.0・100%/, "推し活の中身の平均と、大きな部分・中心の割合");
+    assert.ok(!(await o()).includes("声優\t1人"));
+    await page.locator("#oshi-all").check();
+    assert.match(await o(), /推し活のようす（2人）/); assert.match(await o(), /声優\s+1人（50%）/); assert.match(await o(), /推しに関係する音楽を聴いている\s+3\.0・50%/);
+    await page.locator("#oshi-all").uncheck(); assert.match(await o(), /推し活のようす（1人）/); }
+  step("「推し活のようす」に、ジャンル・期間・金額の人数と、推し活の中身の平均が出る（プレ実験・除外した人を含めるかを選べる）");
 
   // ---------- 参加者の表：毎日の記録の日数と、最後の記録日（2026-12-10）
   { const row = await page.locator("tr", { hasText: "AAAA-1111" }).innerText();
