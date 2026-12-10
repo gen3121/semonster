@@ -1,4 +1,4 @@
-// 「体験者募集中」のギザギザの POP（赤い外枠・黄色の中・黒い縁取りの文字）を作る（HTML/SVG -> PNG、背景は透明）。
+// 「体験者募集中」のギザギザの POP（赤・黄・赤・黄の重ねたギザギザ、黒い縁取りの文字）を作る（HTML/SVG -> PNG、背景は透明）。
 // ポスターや TikTok の画像に貼って使う。字体は BIZ UDPゴシックだけ（ルートの CLAUDE.md）。
 // 描く前に research-materials/src/fonts/setup_font.sh を実行して字体を入れておく。
 //
@@ -25,6 +25,9 @@ const burst = (n, rx, ry, depth, seed) => {
 };
 const outer = burst(22, 760, 520, 0.2, 7);
 const inner = burst(22, 640, 420, 0.17, 7);
+// 中にもう一重の赤いギザギザ（とがりの位置を半分ずらす）と、その内側の黄色
+const inner2 = burst(20, 545, 345, 0.15, 11);
+const inner3 = burst(20, 480, 295, 0.13, 11);
 
 const T = 'font-family="BIZ UDPGothic" font-weight="700" text-anchor="middle" stroke-linejoin="round" paint-order="stroke"';
 const word = (txt, x, y, size, rot) => `
@@ -38,6 +41,8 @@ const html = `<!doctype html><meta charset="utf-8"><style>*{margin:0;padding:0}h
   <defs><filter id="sh" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="14" dy="18" stdDeviation="10" flood-color="#000" flood-opacity=".28"/></filter></defs>
   <polygon points="${outer}" fill="#E60023" stroke="#fff" stroke-width="14" stroke-linejoin="round" filter="url(#sh)"/>
   <polygon points="${inner}" fill="#FFE600"/>
+  <polygon points="${inner2}" fill="#E60023"/>
+  <polygon points="${inner3}" fill="#FFE600"/>
   ${word('体験者', 790, 480, 205, -6)}
   ${word('募集中！', 800, 730, 235, -6)}
 </svg>`;
