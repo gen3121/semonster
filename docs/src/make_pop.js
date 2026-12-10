@@ -26,8 +26,8 @@ const burst = (n, rx, ry, depth, seed) => {
 const outer = burst(22, 760, 520, 0.2, 7);
 // 見本と同じ並び：赤い外側 → 細い黄色のギザギザの帯 → 文字の裏は赤
 // 黄色の帯は、同じギザギザを少し小さくした赤を重ねて作る（帯の太さがそろう）
-const inner = burst(18, 590, 395, 0.3, 3);
-const inner2 = burst(18, 530, 350, 0.3, 3);
+const inner = burst(18, 585, 392, 0.3, 3);
+const inner2 = burst(18, 475, 312, 0.3, 3);
 
 const T = 'font-family="BIZ UDPGothic" font-weight="700" text-anchor="middle" stroke-linejoin="round" paint-order="stroke"';
 const word = (txt, x, y, size, rot) => `
