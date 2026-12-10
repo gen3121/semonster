@@ -121,6 +121,8 @@ def run(ctx: Ctx):
     if reg is not None:
         add("登録して同意", reg, "開発者ページの書き出しの記録（README_export.txt）")
         add("開始時の質問紙が未完了", max(reg - len(W), 0))
+    if ctx.store.get("withdrawn") is not None:
+        add("同意を撤回（記録を消した）", int(ctx.store["withdrawn"]), "撤回の記録の値（分析の実行時に指定）。記録は消してあるので、下の人数には入っていない")
     add("開始時の質問紙を完了", len(W))
     add("外した：プレ実験", int(pilot.sum()))
     add("外した：研究者のメモで除外", int(excl.sum()))
@@ -229,7 +231,7 @@ def run(ctx: Ctx):
 
     # レポート
     ctx.md("### 参加者の流れと実現可能性の指標（解析計画 第5節）", "",
-           f"- 数えた日（as of）：{asof.tz_convert(JST):%Y-%m-%d %H:%M}（日本時間）。"
+           f"- 数えた日（as of）：{(asof - pd.Timedelta(seconds=1)).tz_convert(JST):%Y-%m-%d %H:%M}（日本時間）。"
            f"群を決めてから{FINAL_MAX_DAY}日たっておらず最後の調査がまだの人は「期間中」とし、途中でやめた人に数えない。",
            f"- 図：`s0_flow.png`（{'BIZ UDPゴシック' if fig_ok == 'font' else '字体が見つからず別の字体。論文用は research-materials/src/fonts/setup_font.sh のあとで作り直す' if fig_ok else '作れなかった'}）。"
            f"主要の分析（群B の前後）に入るのは {nB_primary} 人。", "")
@@ -278,6 +280,7 @@ def draw_flow(ctx: Ctx, fl: pd.DataFrame, nB_primary: int, asof) -> str | bool:
     if "登録して同意" in v:
         stages.append(("登録して同意", v["登録して同意"], [f"開始時の質問紙が未完了　{v.get('開始時の質問紙が未完了', 0)} 人"]))
     stages.append(("開始時の質問紙を完了", v["開始時の質問紙を完了"],
+                   ([f"同意を撤回（記録を消した）　{v['同意を撤回（記録を消した）']} 人"] if "同意を撤回（記録を消した）" in v else []) +
                    [f"外した：プレ実験　{v['外した：プレ実験']} 人", f"外した：メモで除外　{v['外した：研究者のメモで除外']} 人",
                     f"外した：注意確認の誤答　{v['外した：注意確認の誤答']} 人"]))
     stages.append(("本分析の対象", v["本分析の対象"], [f"群が未決定　{v['群が未決定']} 人"]))
@@ -315,7 +318,7 @@ def draw_flow(ctx: Ctx, fl: pd.DataFrame, nB_primary: int, asof) -> str | bool:
         box(x, y3, 30, 9, lab3, v[f"群{g}：最後の調査まで"], sub=f"うち毎日の記録14日以上　{v[f'群{g}：うち毎日の記録14日以上']} 人",
             strong=(g == "B"))
     yb = y3 - 4.5 - 4
-    ax.text(1, yb, f"数えた日（as of）：{pd.Timestamp(asof).tz_convert(JST):%Y-%m-%d}　"
+    ax.text(1, yb, f"数えた日（as of）：{(pd.Timestamp(asof) - pd.Timedelta(seconds=1)).tz_convert(JST):%Y-%m-%d}　"
                    f"「期間中」＝群を決めてから{FINAL_MAX_DAY}日たっておらず、最後の調査がまだの人（途中でやめた人に数えない）",
             ha="left", va="center", fontsize=8, color=MUTED)
     ax.set_ylim(yb - 3, 100)

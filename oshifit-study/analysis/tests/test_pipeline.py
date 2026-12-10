@@ -264,6 +264,31 @@ def test_feasibility_with_export_record(tmp_path):
     assert sum(f2[f"群{g}：途中でやめた"] for g in "ABC") == 0
 
 
+def test_cutoff_drops_later_records(tmp_path):
+    """--cutoff（締め日）：その日の終わりより後に始めた人・後の振り返り・毎日の記録・最後の調査を使わない。
+    元のファイルは変えない。撤回の数は流れの図に出る"""
+    d = make_synthetic.make(tmp_path / "data", n=60, seed=17)
+    b = pd.read_csv(d / "baseline.csv", encoding="utf-8-sig")
+    w = pd.read_csv(d / "weekly.csv", encoding="utf-8-sig")
+    t = pd.read_csv(d / "trial.csv", encoding="utf-8-sig")
+    created = pd.to_datetime(b["created_at"], utc=True, format="mixed")
+    cut = created.sort_values().iloc[len(b) // 2].tz_convert("Asia/Tokyo").strftime("%Y-%m-%d")
+    lim = run.end_of_day(cut)
+    run.main(["--data", str(d), "--out", str(tmp_path / "o"), "--steps", "0", "--cutoff", cut, "--withdrawn", "2"])
+    fl = dict(pd.read_csv(tmp_path / "o" / "s0_flow.csv", encoding="utf-8-sig")[["段階", "人数"]].values)
+    assert fl["開始時の質問紙を完了"] == int((created <= lim).sum()) < len(b)
+    assert fl["同意を撤回（記録を消した）"] == 2
+    cut_dir, note = run.apply_cutoff(d, cut)
+    w2 = pd.read_csv(cut_dir / "weekly.csv", encoding="utf-8-sig")
+    t2 = pd.read_csv(cut_dir / "trial.csv", encoding="utf-8-sig")
+    assert (pd.to_datetime(w2["at"], utc=True, format="mixed") <= lim).all() and len(w2) < len(w)
+    assert (pd.to_datetime(t2["final_at"], utc=True, format="mixed").dropna() <= lim).all()
+    assert len(pd.read_csv(d / "weekly.csv", encoding="utf-8-sig")) == len(w), "元のファイルは変えない"
+    assert len(pd.read_csv(d / "trial.csv", encoding="utf-8-sig")) == len(t)
+    rep = (tmp_path / "o" / run.REPORT).read_text(encoding="utf-8")
+    assert f"締め日：{cut}" in rep
+
+
 def test_zip_keeps_plans_json(tmp_path):
     """開発者ページの ZIP をそのまま渡しても、実験で使った提案の一覧（plans.json）を手順7で使う"""
     import zipfile
