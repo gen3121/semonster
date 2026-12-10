@@ -91,8 +91,8 @@
   function decide(S, pred, cfg) {
     const data = { group: S.group, planIds: S.group === "A" ? [] : S.group === "B" ? S.plan.ids : [S.plan.id], plansOffered: S.plans || [], scores: S.sc, decidedAt: fb.fs.serverTimestamp() };
     if (pred) data.pred = pred;
-    if (S.choiceOrder) data.choiceOrder = S.choiceOrder;
-    data.appVersionDecided = window.OSHIFIT_APP_VERSION || null;   // 群を決めたときのアプリの版（2026-12-06）   // 2つのボタンの並び順（AB＝プランAが上）。2026-12-03
+    if (S.choiceOrder) data.choiceOrder = S.choiceOrder;   // 2つのボタンの並び順（AB＝プランAが上）。2026-12-03
+    data.appVersionDecided = window.OSHIFIT_APP_VERSION || null;   // 群を決めたときのアプリの版（2026-12-06）
     if (cfg) { data.cfgVersion = cfg.version || 0; data.cfgUsed = window.OSHIFIT_SETTINGS.protocolOf(cfg); }
     return upd(data);
   }
