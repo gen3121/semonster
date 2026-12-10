@@ -26,7 +26,7 @@ python -m analysis.run --data ~/oshifit_data/2027-01-10 --out ~/oshifit_results/
 # 同じこと：python analysis/run.py --data ... --out ...
 
 # 人数を数える日と、LINE の友だち追加の数（管理画面の値）を指定すると、参加者の流れの図のいちばん上に出る
-python -m analysis.run --data ~/oshifit_data/oshifit_data_2027-02-01.zip --out ~/oshifit_results/2027-02-01 --asof 2027-02-01 --line-friends 120
+python -m analysis.run --data ~/oshifit_data/oshifit_data_2027-02-01.zip --out ~/oshifit_results/2027-02-01 --cutoff 2027-02-01 --line-friends 120 --withdrawn 0
 
 # 合成データで動作確認
 python -m analysis.make_synthetic --out /tmp/oshifit_synth --n 120
@@ -64,7 +64,9 @@ python -m pytest analysis/tests -q
 
 手順0のあとに必ず作る（`feasibility.py`）。
 - **参加者の流れの図**（`s0_flow.png`）：LINE の友だち追加（`--line-friends` を指定したとき）→ 登録して同意（ZIP の `README_export.txt` の人数）→ 開始時の質問紙を完了 → 外した人（プレ実験 → メモで除外 → 注意確認の誤答 の順に1つだけ数える）→ 本分析の対象 → 群A・B・C → 期間中／途中でやめた／最後の調査まで → 主要・副次の分析。図は BIZ UDPゴシック（`research-materials/src/fonts/setup_font.sh` で入れてから作る）。
-- **期間中**：数えた日（`--asof`。省くと書き出した日時）の時点で、群を決めてから35日（`finalMaxDay`）たっておらず、最後の調査がまだの人。続けている人を「途中でやめた」に数えないため。`--asof` は数える日を決めるだけで、記録をその日で区切る設定ではない（締め日の設定はまだない）。
+- **期間中**：数えた日（`--asof`。省くと書き出した日時）の時点で、群を決めてから35日（`finalMaxDay`）たっておらず、最後の調査がまだの人。続けている人を「途中でやめた」に数えないため。`--asof` は数える日を決めるだけで、記録をその日で区切る設定ではない。
+- **締め日**（`--cutoff 2027-02-01`。解析計画 第3節）：その日の終わり（日本時間）より後に始めた人・後の振り返り・毎日の記録・最後の調査を除いた写しで分析する（元のファイルは変えない）。何を除いたかはレポートの最初に出る。`--asof` を省くと、締め日で人数を数える。
+- **同意の撤回**（`--withdrawn N`）：撤回した人の記録は消してあるので書き出しに入らない。消した人数だけを流れの図に出す（手順は `README_ja.md` の「同意の撤回があったとき」）。
 - **実現可能性の指標**（`s0_feasibility.csv`。縦長の表：区分・指標・群・値・分子・分母・割合・注。レポートには群ごとに横に並べて出す）
   - 集まり方：友だち追加 → 登録、登録 → 開始時の完了、群の内訳、ボタンの並び順ごとのプランB を選んだ割合
   - 続け方：最後の調査まで答えた割合（期間が終わった人のうち）、途中でやめた人、期間中の人、毎日のアンケートに答えた日数と割合（答えた日数 ÷ 群を決めてからの日数、最大28日）、14日以上答えた人、最後に記録した日、振り返りの回数と6回すべて終えた人
