@@ -158,6 +158,12 @@ window.OSHIFIT_EMULATOR={auth:"http://127.0.0.1:9099",firestore:["127.0.0.1",808
   assert.equal(pr.data().locked, false); assert.equal(pr.data().lockReason, "試験：誤りの修正");
   step("「固定を外す」は理由を書いたときだけ。記録が残る");
 
+  // ---------- 参加者の表：毎日の記録の日数と、最後の記録日（2026-12-10）
+  { const row = await page.locator("tr", { hasText: "AAAA-1111" }).innerText();
+    assert.match(row, /\t3日\t/, "毎日の記録の日数"); assert.match(row, /11\/26（\d+日前）/, "最後の毎日の記録の日付と、何日前か");
+    assert.match(await page.locator("tr", { hasText: "BBBB-2222" }).innerText(), /\t2日\t11\/27（\d+日前）/); }
+  step("参加者の表に、毎日の記録の日数と最後の記録日（何日前か）が出る");
+
   // ---------- プレ実験：今いる参加者をまとめて入れる・1人ずつ外す（2026-12-03）
   await act(() => page.locator("#pilot-all").click());
   let pil = await read((db) => getDocs(collection(db, "pilots")));

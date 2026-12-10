@@ -100,6 +100,15 @@ function alerts(P) {
   return out;
 }
 
+// 参加者の表の「最後の毎日の記録」：回答した日（端末の日付）と、今から何日前か（2026-12-10）
+function lastDaily(p) {
+  if (!p.daily.length) return "–";
+  const last = p.daily.reduce((a, x) => ((ms(x.at) || 0) > (ms(a.at) || 0) ? x : a));
+  const day = last.date || (ms(last.at) ? new Date(ms(last.at) + 9 * 3600e3).toISOString().slice(0, 10) : "");
+  const ago = ms(last.at) ? Math.floor((Date.now() - ms(last.at)) / DAY) : null;
+  return esc(day.slice(5).replace("-", "/")) + (ago == null ? "" : ago === 0 ? "（今日）" : `（${ago}日前）`);
+}
+
 function render(u, P) {
   const al = alerts(P), cnt = (f) => P.filter(f).length, d = (t) => (ms(t) ? new Date(ms(t)).toLocaleDateString("ja-JP") : "–");
   const k = [["同意して開始", P.length], ["質問紙を完了", cnt((p) => p.baselineDone)], ["群A（順調）", cnt((p) => p.group === "A")], ["群B（プランB）", cnt((p) => p.group === "B")], ["群C（プランA）", cnt((p) => p.group === "C")], ["最後の調査まで完了", cnt((p) => p.final)], ["注意確認の誤答", cnt((p) => p.answers && p.answers.Q42 != null && p.answers.Q42 !== 2)], ["プレ実験の参加者", cnt((p) => p.pilot)], ["参加をやめた人", cnt((p) => p.withdrawn)]];
@@ -111,8 +120,8 @@ function render(u, P) {
    <section class="card"><div class="row" style="justify-content:space-between"><h2>参加者（${P.length}人）</h2><div class="row">
      <button class="btn primary" id="zip-all">分析用にまとめて書き出す（ZIP）</button><button class="btn" data-csv="baseline">開始時（baseline.csv）</button><button class="btn" data-csv="weekly">振り返りごと（weekly.csv）</button><button class="btn" data-csv="trial">最後の調査まで（trial.csv）</button><button class="btn" data-csv="daily">毎日（daily.csv）</button><button class="btn" data-csv="free">自由記述（free.csv）</button></div></div>
     <p class="row" style="margin:6px 0"><button class="btn" id="pilot-all">今いる参加者をすべてプレ実験にする（${P.filter((p) => !p.pilot).length}人）</button><span class="muted" style="font-size:12px">プレ実験の人は本実験の分析から外れます（CSV の pilot 列が 1）。表の「プレ実験」の欄で1人ずつ切り替えることもできます。</span></p>
-    <div class="tablewrap"><table><thead><tr><th>参加ID</th><th>開始日</th><th>群</th><th>提案</th><th>振り返り</th><th>開始からの日数</th><th>WHO-5 開始→最後</th><th>プレ実験</th><th>設定の版</th><th>メモ</th></tr></thead><tbody>
-    ${P.map((p) => { const dec = ms(p.decidedAt); return `<tr><td class="mono">${esc(p.pid)}</td><td>${d(p.createdAt)}</td><td>${p.group ? "群" + p.group : "未決定"}${p.withdrawn ? "（やめた）" : ""}</td><td>${esc((p.planIds || []).join("・") || "–")}</td><td>${p.group === "A" ? "–" : p.cks.length + " / " + CFG.nChecks}</td><td>${dec ? Math.floor((Date.now() - dec) / DAY) + "日目" : "–"}</td><td>${p.scores?.who5raw ?? "–"} → ${p.final?.scores?.who5raw ?? "–"}</td><td>${p.pilot ? "<b>はい</b> " : ""}<button class="btn" data-pilot="${esc(p.pid)}" data-on="${p.pilot ? 0 : 1}" style="padding:2px 8px">${p.pilot ? "外す" : "プレ実験にする"}</button></td><td>${p.cfgVersion ?? "–"}</td><td>${p.note?.exclude ? '<b style="color:#b3261e">分析から除外</b> ' : ""}${esc(p.note?.text || "")} <button class="btn" data-note="${esc(p.pid)}" style="padding:2px 8px">メモ</button></td></tr>`; }).join("")}
+    <div class="tablewrap"><table><thead><tr><th>参加ID</th><th>開始日</th><th>群</th><th>提案</th><th>振り返り</th><th>毎日の記録</th><th>最後の毎日の記録</th><th>開始からの日数</th><th>WHO-5 開始→最後</th><th>プレ実験</th><th>設定の版</th><th>メモ</th></tr></thead><tbody>
+    ${P.map((p) => { const dec = ms(p.decidedAt); return `<tr><td class="mono">${esc(p.pid)}</td><td>${d(p.createdAt)}</td><td>${p.group ? "群" + p.group : "未決定"}${p.withdrawn ? "（やめた）" : ""}</td><td>${esc((p.planIds || []).join("・") || "–")}</td><td>${p.group === "A" ? "–" : p.cks.length + " / " + CFG.nChecks}</td><td>${p.daily.length ? p.daily.length + "日" : "–"}</td><td>${lastDaily(p)}</td><td>${dec ? Math.floor((Date.now() - dec) / DAY) + "日目" : "–"}</td><td>${p.scores?.who5raw ?? "–"} → ${p.final?.scores?.who5raw ?? "–"}</td><td>${p.pilot ? "<b>はい</b> " : ""}<button class="btn" data-pilot="${esc(p.pid)}" data-on="${p.pilot ? 0 : 1}" style="padding:2px 8px">${p.pilot ? "外す" : "プレ実験にする"}</button></td><td>${p.cfgVersion ?? "–"}</td><td>${p.note?.exclude ? '<b style="color:#b3261e">分析から除外</b> ' : ""}${esc(p.note?.text || "")} <button class="btn" data-note="${esc(p.pid)}" style="padding:2px 8px">メモ</button></td></tr>`; }).join("")}
     </tbody></table></div></section>
    ${manageHTML()}`;
   $("#out").onclick = () => A.signOut(auth);
