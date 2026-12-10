@@ -1,0 +1,192 @@
+% ============================================================
+% AHs 2027 Posters & Demos — OshiFit（骨組み）
+% 締切：2027-01-15 AoE。英語・1段組・参考文献を除いて最大4ページ。
+% 使い方は同じフォルダの README.md を見る。
+%
+% 書き方の約束（oshifit-thesis/CLAUDE.md と同じ）
+%  - 数値は実データから出したものだけ。予備調査（N=215）の数値は修論 第3章（chap3_survey.tex）からそのまま。
+%  - 本実験の結果は \TODO{} のまま。架空の数値は書かない。
+%  - 群は本人の選択による（無作為ではない）。因果を断定しない（"associated with" と書く）。
+%  - 確かめていない文献は \CITE{説明} のまま。bib に架空の文献を足さない。
+%  - 投稿の前に、AHs 2027 の公式の投稿案内で、テンプレート・匿名化の要否・ページ数を必ず確かめる。
+% ============================================================
+% TODO(投稿前に確認)：AHs 2027 が指定する acmart の形式。下は SIGCHI の1段組の審査用の例。
+% 匿名の審査なら anonymous を残し、実名なら外す。
+\documentclass[manuscript,review,anonymous]{acmart}
+
+\usepackage{graphicx}
+\usepackage{xcolor}
+\newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\CITE}[1]{\textcolor{blue}{[CITE: #1]}}
+
+\setcopyright{none}         % TODO：採択後に ACM の権利の手続きで差し替える
+\acmConference[AHs '27]{Augmented Humans International Conference 2027}{March 7--10, 2027}{Colombo, Sri Lanka}
+
+\begin{document}
+
+% ---------- 題目（案を3つ。1つ選ぶ） ----------
+\title{OshiFit: Augmenting Fans' Self-Reflection by Showing Two Avatar Futures of Their Fan Activities}
+% 案2：Keep the Joy, Ease the Burnout: Personalised Proposals and Two Avatar Futures for Fan Activities
+% 案3：Not Less, but Better-Fitted: Supporting Sustainable Fan Activities with Self-Resembling Avatar Futures
+
+\author{Gen Imai}
+\affiliation{%
+  \institution{Graduate School of Information Science and Technology, Osaka Institute of Technology}
+  \city{Osaka}\country{Japan}}
+\author{Sho Ooi}
+\affiliation{%
+  \institution{Osaka Institute of Technology}
+  \city{Osaka}\country{Japan}}
+
+% ---------- 概要（約150語） ----------
+\begin{abstract}
+\textit{Oshi-katsu}, the sustained support of a favourite idol, character, or creator, gives many young people in Japan a reason to live, yet it can also cause ``fan burnout'': lost sleep, overspending, a sense of obligation, and social comparison.
+Tools such as screen-time limits assume that less is better, but in fan activities the behaviours that cause burden are often the same ones that bring joy.
+In a survey of 215 fans, activity frequency was associated with both higher well-being ($\beta=.43$) and higher burnout ($\beta=.29$).
+Building on this, we present OshiFit, a smartphone web system that visualises a fan's activities on six 0--100 axes, offers up to three personalised proposals instead of blanket reduction, and lets users compare two futures after 28 days---keeping current habits or adopting proposals---on a self-resembling avatar with honest uncertainty intervals.
+We describe the design and an ongoing 28-day field study\TODO{if data are available by the deadline, add one sentence of preliminary findings with N}.
+At the conference, attendees can try OshiFit with their own fan activities.
+\end{abstract}
+
+% TODO：CCS の分類は https://dl.acm.org/ccs で選んで差し替える
+\begin{CCSXML}
+<ccs2012>
+ <concept>
+  <concept_id>10003120.10003121.10011748</concept_id>
+  <concept_desc>Human-centered computing~Empirical studies in HCI</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+</ccs2012>
+\end{CCSXML}
+\ccsdesc[500]{Human-centered computing~Empirical studies in HCI}
+
+\keywords{fan activities, oshi-katsu, well-being, burnout, personal informatics, self-reflection, avatars, future self, uncertainty}
+
+\begin{teaserfigure}
+  \centering
+  % 修論の図をそのまま使う（README.md の手順で figures/ に入れる）
+  \includegraphics[width=0.85\linewidth]{figures/fig2_twofutures.png}
+  \caption{OshiFit shows two futures after 28 days on a self-resembling avatar: Plan A (keeping current fan activities) and Plan B (adopting chosen proposals), with uncertainty intervals.}
+  \Description{Two avatars side by side with radar charts and bars for well-being and stress, labelled Plan A and Plan B.}
+  \label{fig:teaser}
+\end{teaserfigure}
+
+\maketitle
+
+% ============================================================
+\section{Introduction}
+% 目安：0.6ページ。①推し活の広がりと良さ → ②推し疲れ → ③「減らす」支援の問題 → ④本研究 → ⑤貢献
+\textit{Oshi-katsu} (fan activities) has become widespread, especially among Generation Z in Japan\CITE{推し活の広がりの統計・先行研究}.
+It provides a reason to live, self-expression, and social connection, but it can also lead to what fans call burnout: lost sleep, overspending, a sense of obligation to follow everything, and low mood from comparing oneself with other fans on social media\CITE{推し疲れの先行研究}.
+
+Existing digital well-being tools, such as screen-time limits and budgeting apps, generally assume that less is better\CITE{digital well-being / screen-time tools}.
+In fan activities, however, the practices that cause burden are often the same ones that make life meaningful, so blanket advice to cut down may also remove the enjoyment.
+Moreover, fans rarely notice which of their own habits lead to burnout.
+
+We therefore aim to \emph{augment fans' self-reflection}: to help them see burdens that are hard to notice and to support self-chosen adjustments that keep the joy while easing the burden.
+This paper contributes:
+\begin{itemize}
+  \item survey evidence ($N=215$) that the benefits and burdens of fan activities arise from the same behaviours;
+  \item OshiFit, a system that offers personalised, non-reductive proposals and shows two avatar futures with explicit uncertainty; and
+  \item the design of a 28-day field study\TODO{and preliminary results}, with a hands-on demo at AHs.
+\end{itemize}
+
+% ============================================================
+\section{Related Work}
+% 目安：0.5ページ。4つの段落。各段落の最後に「本研究との違い」を1文。
+\paragraph{Fandom and well-being.}
+Prior work has described fans' motives and psychology\CITE{ファン心理の研究}, but few studies examine benefits and burdens together quantitatively, and none supports individuals in adjusting how they engage.
+
+\paragraph{Digital well-being and personal informatics.}
+Personal informatics systems help people reflect on their data\CITE{Li et al. 2010 stage-based model など}; digital well-being tools often target reduction\CITE{}. OshiFit instead treats ``as is'' as a valid option and proposes re-arrangement rather than reduction.
+
+\paragraph{Future self and avatars.}
+Seeing a vivid future self can change present decisions\CITE{Hershfield らの future self-continuity}, and self-resembling avatars can influence behaviour\CITE{Proteus effect / self-avatar studies}. We apply this to fan activities by showing two futures side by side.
+
+\paragraph{Communicating uncertainty.}
+Showing uncertainty can support appropriate trust in predictions\CITE{uncertainty visualisation in HCI}. Because individual predictions in our survey were highly uncertain, OshiFit always shows intervals.
+
+% ============================================================
+\section{Formative Survey}
+% 目安：0.5ページ。数値は修論 第3章（chap3_survey.tex）から。ここは実データ。
+We surveyed Japanese fans online (234 responses; 215 analysed after excluding 17 non-fans and 2 who failed an attention check; 113 men, 94 women, 8 other or undisclosed; median age 19).
+We measured personality (TIPI-J), activity frequency, immersion, triggers for fan activity, well-being, and burnout.
+
+While 79\% said their \textit{oshi} gives them a reason to live, 40\% reported money worries and 33\% sleep disruption, and well-being and burnout were positively correlated ($r=.24$).
+In an observed-variable path model, activity frequency was associated with both higher well-being ($\beta=.43$) and higher burnout ($\beta=.29$), as was immersion ($\beta=.20$ and $.23$; all $p<.001$): \emph{benefits and burdens share the same sources}.
+Personality did not moderate the effect of activity ($p=.74$, $.79$), and clustering on personality alone separated poorly (silhouette 0.15--0.18), suggesting personality should be combined with behaviour rather than used as a fixed type.
+Cross-validated $R^2$ was .27 for well-being and .11 for burnout, showing that individual predictions are highly uncertain.
+As the survey was cross-sectional and mostly university students, these associations are not causal.
+
+% ============================================================
+\section{OshiFit}
+% 目安：1ページ。設計の原則 → 流れ（図） → 6つの軸と提案 → 2つの未来 → 28日間
+\subsection{Design principles}
+From the survey we derived four principles:
+(D1) never prescribe blanket reduction and always keep ``as is'' as a valid option;
+(D2) personalise by combining personality with the fan's own behaviours and burdens;
+(D3) show benefits and burdens together; and
+(D4) be honest about uncertainty.
+
+\subsection{System}
+OshiFit runs in a smartphone browser without installation (Fig.~\ref{fig:screens}).
+\begin{enumerate}
+  \item \textbf{Baseline questionnaire} (about 15 minutes): personality (TIPI-J), the share of 12 fan activities, feelings and daily life through fan activities, WHO-5, SHS, and PSS-J. The user also builds a self-resembling avatar from parts; no photo is stored or sent.
+  \item \textbf{Analysis}: six axes on a 0--100 scale (well-being, enjoyment, sleep and daily life, money, obligation and relationships, social media and comparison), with each formula viewable.
+  \item \textbf{Proposals}: users with at least five axes $\geq 60$ and a WHO-5 raw score $\geq 13$ are told they are doing well and receive no proposal. Others receive up to three of fifteen proposals targeting their lowest axes, ranked with personality fit and activity share. Each proposal shows its evidence level (three stars) and references. A large language model writes the explanation for the user's own \textit{oshi} and habits\TODO{モデル名と、AI に送る情報（名前・メールは送らない）を正確に書く}.
+  \item \textbf{Two futures}: Plan A (current fan activities) and Plan B (with chosen proposals) are shown after 28 days on the avatar, a radar chart, and bars for well-being and stress, with 80\% intervals; the avatar's expression reflects the predicted difference (Fig.~\ref{fig:teaser}).
+  \item \textbf{28 days}: a one-minute daily survey and six check-ins at four-day intervals; predictions are gradually corrected with the user's own records. LINE notifications are optional and not linked to research data.
+\end{enumerate}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig4_screens.png}
+  \caption{OshiFit screens: analysis on six axes, personalised proposals, and avatar creation.\TODO{修論の図4の中身に合わせて説明を直す}}
+  \Description{Smartphone screens of the OshiFit web app.}
+  \label{fig:screens}
+\end{figure}
+
+% ============================================================
+\section{Field Study}
+% 目安：0.6ページ。データが締切に間に合えば「途中経過」を足す。間に合わなければ設計と状況だけ書く。
+\paragraph{Design.}
+After approval by the institutional ethics committee\TODO{承認番号}, we are running a 28-day field study (recruitment until 20 January 2027) with participants recruited via the university portal, posters, and social media; consent is given in the app.
+Groups are set by baseline state (A: doing well) and the user's own choice (B: adopts Plan B; C: keeps Plan A) rather than randomisation, because imposing changes on a hobby would contradict D1.
+
+\paragraph{Measures and analysis.}
+Primary outcomes are WHO-5 and overall burnout.
+We compare baseline and final surveys within groups, compare B and C by ANCOVA adjusting for baseline with propensity-score weighting as a sensitivity analysis, analyse daily records with linear mixed models, examine dose--response within B, and evaluate prediction accuracy\TODO{修論 第5章の分析計画と食い違いがないか確認}.
+
+\paragraph{Status and preliminary results.}
+\TODO{締切の時点の参加者数（登録・開始・継続中）と、群A/B/Cの人数。}
+\TODO{データが十分なら：群Bの WHO-5 の変化（平均と95\%信頼区間）を1文。関連として書き、因果は断定しない。}
+\TODO{振り返りの「気づき」の自由記述から、代表的な声を1〜2つ（同意の範囲で）。}
+
+% ============================================================
+\section{Demo at AHs 2027}
+% 目安：0.2ページ。ポスター＋机でのデモを選ぶ場合
+Attendees can use OshiFit on our smartphones or their own (no installation).
+They answer a short version of the questionnaire with their own fan activities, see their six axes, receive proposals, and compare Plan A and Plan B on their avatar.
+No data from demo sessions are stored\TODO{デモ用の設定（保存しないモード）を用意できるか B のチャットに確認}.
+
+% ============================================================
+\section{Discussion and Limitations}
+% 目安：0.4ページ
+OshiFit illustrates an alternative to ``do less'' support: augmenting reflection so that people can keep an enjoyable activity while easing its burden.
+This approach may extend to other hobbies and entertainment in which enjoyment and burden are intertwined.
+Limitations include self-selection into groups, self-report, the short period of 28 days, a sample centred on young people, and the high uncertainty of individual predictions.
+\TODO{結果が出たら、何が言えて何が言えないかを2〜3文。}
+
+% ============================================================
+\section{Conclusion}
+We presented OshiFit, which offers personalised, non-reductive proposals for fan activities and shows two futures on a self-resembling avatar with honest uncertainty, together with survey evidence that the benefits and burdens of fan activities share the same sources.
+\TODO{結果を1文で。}
+
+\begin{acks}
+\TODO{謝辞（研究費・協力者）。匿名の審査なら投稿時は消す。}
+\end{acks}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}
