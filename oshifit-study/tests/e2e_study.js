@@ -327,7 +327,8 @@ async function answerAll(page, stop) {
     const p = rev(raw.p); return window.__oshifitTables([{ uid, ...p, cks: raw.cks.map(rev), daily: raw.daily.map(rev), pilot: 0 }]);
   }, { raw, uid });
   const head = csv.baseline.replace(/^﻿/, "").split("\r\n")[0].split(",");
-  ["pid", "group", "Q1", "Q61", "W5", "H4", "P14", "pss", "who5raw"].forEach((c) => assert.ok(head.includes(c), "baseline.csv に " + c));
+  ["pid", "group", "Q1", "Q61", "W5", "H4", "P14", "pss", "who5raw", "choice_order", "plans_ai", "ai_model", "ai_version", "app_version", "app_version_decided"].forEach((c) => assert.ok(head.includes(c), "baseline.csv に " + c));
+  if (group === "B") { const row = csv.baseline.replace(/^\uFEFF/, "").split("\r\n")[1]; assert.ok(row.includes("mock") && /ai-v\d/.test(row), "AI のモデルと版が baseline.csv に出る（2026-12-06 に列の抜けを直した）"); }
   assert.equal(csv.baseline.split("\r\n").length, 2);
   if (group === "B") assert.equal(csv.weekly.split("\r\n").length, 2);
   if (csv.daily) { const dh = csv.daily.replace(/^\uFEFF/, "").split("\r\n"); assert.ok(dh[0].split(",").includes("yen")); if (group === "B") assert.equal(dh.length, 2); }

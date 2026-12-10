@@ -3,7 +3,7 @@
 //   "demo"  … 展示（学祭）・確認用。何も保存しない。編集者モードあり
 // 研究で使う URL（/）は研究版。編集者用の URL（/editor）は保存しない確認用（編集者モードつき）
 window.OSHIFIT_MODE = /^\/editor/.test(location.pathname) ? "demo" : "study";
-window.OSHIFIT_APP_VERSION = "2026-11-12";
+window.OSHIFIT_APP_VERSION = "2026-12-06";   // 直したら日付を上げる（参加者の記録の appVersion・appVersionDecided に残り、どの版を使ったか分かる）
 // 質問の数："short"＝短縮版（採点・提案に使わない17項目を省く）、"full"＝承認時の全項目
 window.OSHIFIT_QSET = "short";
 // Firebase コンソール →「プロジェクトの設定」→「マイアプリ」のウェブアプリの値を貼る（公開されても問題ない値。秘密鍵ではない）
