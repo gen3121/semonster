@@ -1,6 +1,7 @@
 # OshiFit 研究版の分析手順（手順0〜8）
 
 研究者が、開発者ページから書き出した CSV（`baseline.csv`・`weekly.csv`・`trial.csv`・`free.csv`・`daily.csv`）を分析するための手順。
+どの問いにどの手順を使うか（主要・副次・探索）と締め日は、解析計画 `OshiFit_解析計画_20261210.md` で決める。
 CSV の形は `../DATA_SCHEMA_ja.md`、項目と採点規則は `../public/questionnaire.json`、提案の一覧（id・軸・改善の見込み eff）は `../public/index.html` の `PLANS` から読む。
 
 ## 大事な前提
