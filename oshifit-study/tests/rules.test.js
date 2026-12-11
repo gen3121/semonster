@@ -185,3 +185,18 @@ test("参加コード：ops/join があると、同じコードでないと参�
   await assertSucceeds(getDoc(doc(admin(), "ops", "join")));
   await assertSucceeds(setDoc(doc(admin(), "ops", "join"), { code: "NEW123" }));
 });
+test("お知らせメールの希望（contacts）：本人だけが notify を変えられ、送った記録やメールアドレスは書けない。開発者は読める", async () => {
+  const r = doc(me(), "contacts", "u1");
+  await assertFails(setDoc(r, { notify: true, updatedAt: serverTimestamp() }));                       // 登録（participants）の前は不可
+  await setDoc(doc(me(), "participants", "u1"), base);
+  await assertFails(setDoc(r, { notify: true, updatedAt: serverTimestamp(), email: "a@b.jp" }));       // メールアドレスは入れない
+  await assertFails(setDoc(r, { notify: "yes", updatedAt: serverTimestamp() }));
+  await assertSucceeds(setDoc(r, { notify: true, updatedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(r, { notify: false, updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(r, { sent: { c1: true } }));                                              // 送った記録はサーバーだけ
+  await assertFails(setDoc(doc(other(), "contacts", "u1"), { notify: false, updatedAt: serverTimestamp() }));
+  await assertFails(getDoc(doc(other(), "contacts", "u1")));
+  await assertSucceeds(getDocs(collection(admin(), "contacts")));
+  await assertFails(getDocs(collection(fake(), "contacts")));
+  await assertFails(deleteDoc(r));
+});

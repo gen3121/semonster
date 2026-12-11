@@ -63,6 +63,18 @@ service cloud.firestore {
     }
     match /{path=**}/checkins/{week} { allow read: if isAdmin(); }
     match /{path=**}/daily/{date} { allow read: if isAdmin(); }
+    // 振り返りのお知らせメールを受け取るか（2026-12-11。任意）。メールアドレスは入れない（送るときにサーバーが Authentication から読む）。
+    // 本人が変えられるのは notify と updatedAt だけ。送った記録（sent・sentCount）はサーバー（Functions）だけが書く。開発者は人数を見るために読める
+    match /contacts/{uid} {
+      allow read: if owner(uid) || isAdmin();
+      allow create: if owner(uid) && exists(/databases/$(db)/documents/participants/$(uid))
+        && request.resource.data.keys().hasOnly(['notify', 'updatedAt'])
+        && request.resource.data.notify is bool && request.resource.data.updatedAt == request.time;
+      allow update: if owner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notify', 'updatedAt'])
+        && request.resource.data.notify is bool && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
     match /admins/{email} { allow read: if isAdmin(); allow write: if false; }
     match /pilots/{pid} { allow read, write: if isAdmin(); }   // プレ実験の参加ID（開発者ページの参加者の表から研究者が入れる。2026-12-03）
     // ---------- ②実験の条件（版で管理。実験が始まったら locked:true で固定）

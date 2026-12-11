@@ -70,8 +70,10 @@ A.onAuthStateChanged(auth, async (u) => {
   el.innerHTML = `<p class="muted">データを読み込んでいます…</p>`;
   const [ps, cks, pil, dly, cf, pl, nt, nn] = await Promise.all([F.getDocs(F.collection(db, "participants")), F.getDocs(F.collectionGroup(db, "checkins")), F.getDocs(F.collection(db, "pilots")), F.getDocs(F.collectionGroup(db, "daily")),
     F.getDoc(F.doc(db, "study", "protocol")), F.getDocs(F.collection(db, "plans")), F.getDocs(F.collection(db, "notices")), F.getDocs(F.collection(db, "notes"))]);
-  const [hs, ev, op, jn] = await Promise.all([F.getDocs(F.collection(db, "study", "protocol", "history")), F.getDocs(F.collection(db, "study", "protocol", "events")), F.getDoc(F.doc(db, "ops", "alerts")), F.getDoc(F.doc(db, "ops", "join"))]);
+  const [hs, ev, op, jn, ct, mr] = await Promise.all([F.getDocs(F.collection(db, "study", "protocol", "history")), F.getDocs(F.collection(db, "study", "protocol", "events")), F.getDoc(F.doc(db, "ops", "alerts")), F.getDoc(F.doc(db, "ops", "join")),
+    F.getDocs(F.collection(db, "contacts")).catch(() => null), F.getDoc(F.doc(db, "ops", "mailRuns")).catch(() => null)]);
   MG.proto = cf.exists() ? cf.data() : null; MG.ops = op.exists() ? op.data() : null; MG.join = jn.exists() ? jn.data() : null;
+  MG.contacts = ct ? Object.fromEntries(ct.docs.map((d) => [d.id, d.data()])) : {}; MG.mailRuns = mr && mr.exists() ? mr.data() : null;   // 振り返りのお知らせメール（2026-12-11）
   MG.history = hs.docs.map((d) => d.data()).sort((a, b) => a.version - b.version); MG.events = ev.docs.map((d) => d.data()).sort((a, b) => (ms(a.at) || 0) - (ms(b.at) || 0));
   const ap = ST.apply(MG.proto || {}, MG.ops || {}); CFG = ap.cfg; MG.cfgRejected = ap.rejected; MG.planDocs = new Set(pl.docs.map((d) => d.id));
   const mp = ST.mergePlans(window.OSHIFIT_PLANS, pl.docs.map((d) => ({ ...d.data(), id: d.id }))); MG.plans = mp.plans; MG.planRejected = mp.rejected; PLANS = MG.plans.map((p) => p.id);
@@ -80,7 +82,7 @@ A.onAuthStateChanged(auth, async (u) => {
   const pilots = new Set(pil.docs.map((d) => d.id));
   const P = ps.docs.map((d) => ({ uid: d.id, ...d.data() }));
   const byUid = {}; cks.docs.forEach((c) => { const uid = c.ref.parent.parent.id; (byUid[uid] = byUid[uid] || []).push(c.data()); });
-  P.forEach((p) => { p.cks = (byUid[p.uid] || []).sort((a, b) => a.week - b.week); p.daily = (dByUid[p.uid] || []).sort((a, b) => a.day - b.day); p.pilot = pilots.has(p.pid) ? 1 : 0; p.note = MG.notes[p.pid] || null; });
+  P.forEach((p) => { p.cks = (byUid[p.uid] || []).sort((a, b) => a.week - b.week); p.daily = (dByUid[p.uid] || []).sort((a, b) => a.day - b.day); p.pilot = pilots.has(p.pid) ? 1 : 0; p.note = MG.notes[p.pid] || null; p.mail = MG.contacts[p.uid] || null; });
   render(u, P);
 });
 
@@ -158,8 +160,9 @@ function render(u, P) {
   el.querySelectorAll("[data-seed]").forEach((b) => (b.onclick = () => seed(b.dataset.seed, u)));
   el.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => togglePlan(b.dataset.plan, u)));
   const on = (id, f) => { const x = $("#" + id); if (x) x.onclick = f; };
-  on("pr-create", () => saveProto(u, true)); on("pr-save", () => saveProto(u, false)); on("pr-lock", () => lockProto(u, true)); on("pr-unlock", () => lockProto(u, false)); on("op-save", () => saveOps(u)); on("jn-save", () => saveJoin(u));
+  on("pr-create", () => saveProto(u, true)); on("pr-save", () => saveProto(u, false)); on("pr-lock", () => lockProto(u, true)); on("pr-unlock", () => lockProto(u, false)); on("op-save", () => saveOps(u)); on("jn-save", () => saveJoin(u)); on("mail-test", () => mailTest(u));
   el.querySelectorAll("[data-csv]").forEach((b) => (b.onclick = () => download(b.dataset.csv, P)));
+  window.__oshifitLastP = P;   // 試験用：今の参加者の一覧（__oshifitTables を引数なしで呼んだときに使う）
   $("#zip-all").onclick = () => downloadZip(P);
   wireExtract(P);
   const wireOshi = () => { $("#oshi-all").onchange = (e) => { $("#oshi-wrap").innerHTML = oshiHTML(P, e.target.checked); wireOshi(); }; };
@@ -291,6 +294,11 @@ function manageHTML() {
    <p class="muted" style="font-size:12px">LINE 公式アカウントの友だち追加のあいさつで渡すコードです（参加は LINE からだけ）。アプリの研究の説明を読んで同意した人が登録します。登録の画面で入力し、同じでないと登録できません（Firestore のルールで確かめます）。変えると、それ以降の登録は新しいコードが必要です。英数字4〜12文字（大文字で保存）。</p>
    <div class="row"><input id="jn-code" value="${esc((MG.join && MG.join.code) || "")}" style="width:140px;font-family:monospace" placeholder="例：AB12CD"><button class="btn" id="jn-save">保存</button></div>
 
+   ${(() => { const C = Object.values(MG.contacts || {}), on = C.filter((c) => c.notify).length, sent = C.reduce((a, c) => a + (c.sentCount || 0), 0), L = MG.mailRuns?.last;
+     return `<h3>③ 振り返りのお知らせメール（contacts）　受け取る ${on}人・送った ${sent}通</h3>
+   <p class="muted" style="font-size:12px">参加者がマイページで選びます（任意。群B・C）。毎日20時に、振り返りができる日になった人へ、ログインのメールアドレスで1通送ります（Firebase Functions の reminders）。メールアドレスは Firestore に入れません。${L ? `前回の実行：${L.at ? new Date(ms(L.at)).toLocaleString("ja-JP") : ""}（送った ${L.sent}通・失敗 ${L.errors}件）` : "まだ実行されていません（Functions を公開すると毎日動きます）"}</p>
+   <div class="row"><button class="btn" id="mail-test">自分にテストメールを送る</button><span class="muted" style="font-size:12px" id="mail-test-out">送り元の設定（大学のアカウント）を確かめます。ログイン中のアドレスに1通届きます</span></div>`; })()}
+
    <h3>③ お知らせ（notices）　${MG.notices.length}件</h3>
    ${MG.notices.length ? `<div class="tablewrap"><table><thead><tr><th>id</th><th>文</th><th>出す</th><th>期間</th><th>対象</th><th>種類</th></tr></thead><tbody>${MG.notices.map((n) => `<tr><td class="mono">${esc(n.id)}</td><td>${esc(n.text)}</td><td>${n.active === true && (!n.from || n.from <= today) && (!n.to || today <= n.to) ? "<b>表示中</b>" : "出さない"}</td><td>${esc(n.from || "")}〜${esc(n.to || "")}</td><td>${esc(n.target || "all")}</td><td>${esc(n.level || "info")}</td></tr>`).join("")}</tbody></table></div>` : '<p class="muted">ありません</p>'}
    <p class="muted" style="font-size:12px">Firestore の notices/{id} で追加・編集します。項目：text・active（true で出す）・from・to（YYYY-MM-DD、省略可）・target（all／participants）・level（info／warn＝赤）。はじめに・ホーム・マイページの上に出ます。</p>
@@ -339,6 +347,14 @@ async function lockProto(u, lock) {
     await F.addDoc(F.collection(db, "study", "protocol", "events"), { type: lock ? "lock" : "unlock", reason, at, by, version: MG.proto.version });
     location.reload();
   } catch (e) { alert("できませんでした：" + (e.code || e.message)); }
+}
+async function mailTest(u) {
+  const out = document.getElementById("mail-test-out"); out.textContent = "送っています…";
+  try {
+    const r = await fetch("/api/mailtest", { method: "POST", headers: { Authorization: "Bearer " + (await u.getIdToken()) } });
+    const j = await r.json().catch(() => ({}));
+    out.textContent = r.ok ? `送りました（${j.to} あて）。届いたか確かめてください` : (r.status === 404 ? "まだ使えません（Functions を公開してください）" : j.error || "送れませんでした（" + r.status + "）");
+  } catch (e) { out.textContent = "送れませんでした：" + (e.message || e); }
 }
 async function saveJoin(u) {
   const code = document.getElementById("jn-code").value.trim().toUpperCase();
@@ -395,10 +411,11 @@ function csv(rows, cols) {
   return "﻿" + [cols.join(","), ...rows.map((r) => cols.map((c) => q(r[c])).join(","))].join("\r\n");
 }
 export function tables(P) {
-  const baseCols = ["pid", "uid", "pilot", "exclude", "note", "cfg_version", "qset", "withdrawn", "withdrawn_at", "created_at", "decided_at", "group", "plans_offered", "plans_chosen", "choice_order", "plans_ai", "ai_model", "ai_version", "app_version", "app_version_decided", "avatar_source", ...BASE_ITEMS, ...SC,
+  const baseCols = ["pid", "uid", "pilot", "exclude", "note", "cfg_version", "qset", "withdrawn", "withdrawn_at", "created_at", "decided_at", "group", "plans_offered", "plans_chosen", "choice_order", "plans_ai", "ai_model", "ai_version", "app_version", "app_version_decided", "avatar_source", "mail_notify", "mail_sent", ...BASE_ITEMS, ...SC,
     ...["wb", "joy", "sleep", "money", "duty", "compare", "burnout", "pss"].map((k) => "pred_B_" + k), "pred_hw", "pred_hwWb"];
   const baseline = P.filter((p) => p.baselineDone).map((p) => {
     const r = { pid: p.pid, uid: p.uid, pilot: p.pilot, exclude: p.note?.exclude ? 1 : 0, note: p.note?.text || "", cfg_version: p.cfgVersion ?? "", qset: p.qset || "", withdrawn: p.withdrawn ? 1 : 0, withdrawn_at: iso(p.withdrawnAt), created_at: iso(p.createdAt), decided_at: iso(p.decidedAt), group: p.group || "", plans_offered: (p.plansOffered || []).map((x) => x.id).join(";"), plans_ai: (p.plansOffered || []).map((x) => (x.ai ? 1 : 0)).join(";"), ai_model: ((p.plansOffered || []).find((x) => x.ai) || {}).ai?.model || "", plans_chosen: (p.planIds || []).join(";"), choice_order: p.choiceOrder || "", ai_version: ((p.plansOffered || []).find((x) => x.ai) || {}).ai?.v || "", app_version: p.appVersion || "", app_version_decided: p.appVersionDecided || "", avatar_source: p.avatar?.source || "" };
+    r.mail_notify = p.mail ? (p.mail.notify ? 1 : 0) : ""; r.mail_sent = p.mail?.sentCount || 0;   // お知らせメール：1＝受け取る・0＝止めた・空＝選んでいない／送った通数
     BASE_ITEMS.forEach((id) => (r[id] = p.answers?.[id])); SC.forEach((k) => (r[k] = p.scores?.[k]));
     if (p.pred) { Object.keys(p.pred.B || {}).forEach((k) => (r["pred_B_" + k] = p.pred.B[k])); r.pred_hw = p.pred.hw; r.pred_hwWb = p.pred.hwWb; }
     return r;
@@ -465,6 +482,6 @@ function downloadZip(P) {
 }
 window.__oshifitZip = async (P) => { const b = await zipStore(exportFiles(P)).arrayBuffer(); let s = ""; new Uint8Array(b).forEach((x) => (s += String.fromCharCode(x))); return btoa(s); };
 window.__oshifitManage = () => manageHTML();   // 試験用（ログインせずに表示を確かめる）
-window.__oshifitTables = (P) => { const t = tables(P); return Object.fromEntries(Object.entries(t).map(([k, [r, c]]) => [k, csv(r, c)])); };
+window.__oshifitTables = (P) => { const t = tables(P || window.__oshifitLastP); return Object.fromEntries(Object.entries(t).map(([k, [r, c]]) => [k, csv(r, c)])); };
 </script>
 </body></html>

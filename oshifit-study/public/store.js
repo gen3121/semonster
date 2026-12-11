@@ -6,7 +6,7 @@
   "use strict";
   const V = "10.14.1";
   const CDN = (m) => `https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
-  let fb = null, uid = null, email = null, ref = null, debounceT = null, failed = 0;
+  let fb = null, uid = null, email = null, ref = null, debounceT = null, failed = 0, notify = null;
 
   async function load() {
     if (fb) return fb;
@@ -37,6 +37,8 @@
     const d = snap.data();
     const cks = await fs.getDocs(fs.query(fs.collection(ref, "checkins"), fs.orderBy("week")));
     const dly = await fs.getDocs(fs.collection(ref, "daily"));
+    // 振り返りのお知らせメールを希望しているか（contacts/{uid}。まだ選んでいなければ null）
+    notify = await fs.getDoc(fs.doc(db, "contacts", uid)).then((c) => (c.exists() ? !!c.data().notify : null)).catch(() => null);
     return {
       id: d.pid, consented: true, answers: d.answers || {}, baselineDone: !!d.baselineDone, avatar: d.avatar || null, avatarDone: !!d.avatarDone,
       sc: d.scores || null, plans: d.plansOffered || null, group: d.group || null, decidedAt: ms(d.decidedAt),
@@ -66,7 +68,7 @@
     const cred = await auth.signInWithPopup(au, p);
     return loadMine(cred.user);
   }
-  async function logout() { if (fb) await fb.auth.signOut(fb.au); uid = null; email = null; ref = null; }
+  async function logout() { if (fb) await fb.auth.signOut(fb.au); uid = null; email = null; ref = null; notify = null; }
   async function resetPassword(mail) { const { auth, au } = await load(); await auth.sendPasswordResetEmail(au, mail); }
 
   // 同意して始める：ログイン中のアカウントで、参加者の記録を作る（性別 Q2 は登録画面で聞く）
@@ -102,6 +104,12 @@
   }
   function final(S, answers, day, totals) { return upd({ final: { answers: { ...answers }, scores: S.final.sc, day, totals: totals || null, at: fb.fs.serverTimestamp() } }); }
   // 毎日のアンケート（文書IDは端末の日付 YYYY-MM-DD。1日1回）
+  // 振り返りのお知らせメールを受け取るか（任意）。メールアドレスは書かない（サーバーが送るときに Authentication から読む）
+  async function setNotify(on) {
+    const { fs, db } = fb;
+    await fs.setDoc(fs.doc(db, "contacts", uid), { notify: !!on, updatedAt: fs.serverTimestamp() }, { merge: true });   // merge：サーバーが書いた送った記録を消さない
+    notify = !!on;
+  }
   function daily(rec) { const { fs } = fb; return fs.setDoc(fs.doc(ref, "daily", rec.date), { ...rec, at: fs.serverTimestamp() }).catch(report); }
 
 
@@ -111,5 +119,5 @@
     const [c, p, n] = await Promise.all([fs.getDoc(fs.doc(db, "study", "protocol")), fs.getDocs(fs.collection(db, "plans")), fs.getDocs(fs.collection(db, "notices"))]);
     return { protocol: c.exists() ? c.data() : null, plans: p.docs.map((d) => ({ ...d.data(), id: d.id })), notices: n.docs.map((d) => ({ ...d.data(), id: d.id })) };
   }
-  window.OFStore = { settings, init, signup, login, social, logout, resetPassword, begin, draft, baseline, reopen, offer, avatar, decide, checkin, final, daily, get failed() { return failed; }, get uid() { return uid; }, get email() { return email; } };
+  window.OFStore = { settings, init, signup, login, social, logout, resetPassword, begin, draft, baseline, reopen, offer, avatar, decide, checkin, final, daily, setNotify, get notify() { return notify; }, get failed() { return failed; }, get uid() { return uid; }, get email() { return email; } };
 })();

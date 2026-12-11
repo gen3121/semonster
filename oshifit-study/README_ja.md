@@ -31,15 +31,31 @@
 4. プレ実験の参加者は、Firestore の `pilots/{参加ID}` に文書を作る（アプリの外で管理する案B）。CSV の `pilot` 列が 1 になる
 5. 公開：`npx firebase-tools deploy --only "hosting,firestore:rules"`（PowerShell では引用符が必要）
 
+## 振り返りのお知らせメール（2026-12-11 から）
+
+群B・C の参加者がマイページで「振り返りの日をメールで知らせる」を選ぶと（任意）、振り返りができる日の20時ごろに、ログインのメールアドレスへ1通届く。メールアドレスは Firestore に入れず、送るときに Authentication から読む。本文に点数・群・回答は書かない。同じ回は二度送らない。
+
+**動かすまでの手順（今井が行う）**
+1. 大学の情報センターに、大学のアカウント（m1m02530106@oit.ac.jp）から**プログラムでメールを送れるか**（SMTP 送信：`smtp.office365.com` の 587 番、STARTTLS）を確かめる。二段階認証のときは「アプリパスワード」が要る。大学の設定で SMTP 送信が止められていることも多い
+2. 送るためのパスワードを登録する（聞かれたら貼る。チャットやリポジトリには書かない）：`npx firebase-tools functions:secrets:set MAIL_PASSWORD`
+3. Functions も含めて公開する（提案文の ChatGPT の鍵 `OPENAI_API_KEY` も登録してあること）：`npx firebase-tools deploy --only "hosting,firestore:rules,functions"`
+4. 開発者ページの「③ 振り返りのお知らせメール」→「自分にテストメールを送る」で、自分に届くか確かめる。届かなければ、画面に出る理由（SMTP の返事）を見る
+5. 大学のアカウントで送れないときは、研究用の Gmail に切り替えられる：`functions/.env` に `MAIL_HOST=smtp.gmail.com`・`MAIL_PORT=465`・`MAIL_SECURE=ssl`・`MAIL_USER=<Gmail>`・`MAIL_FROM=OshiFit（推し活の研究） <Gmail>` と書き、`MAIL_PASSWORD` に Gmail のアプリパスワードを登録し直して、functions を公開し直す（`functions/.env` はコミットしない）
+
+- 毎日20時の実行の結果は、開発者ページの同じ欄（前回の実行・送った通数・失敗）と、CSV の `mail_notify`（選んだか）・`mail_sent`（送った通数）で見られる
+- 送れなかった人には記録を付けないので、次の日にもう一度送る
+
 ## 試験（この環境で実行済み）
 
 ```bash
 cd tests && npm install
-npx firebase emulators:exec --project demo-oshifit --only auth,firestore,hosting --config ../firebase.json "node --test rules.test.js && node e2e_study.js"
+npx firebase emulators:exec --project demo-oshifit --only auth,firestore,hosting --config ../firebase.json "node --test rules.test.js && node e2e_study.js && node admin_check.js && node reminder_check.js"
+node functions_check.js       # 提案文の ChatGPT とテストメール（偽の OpenAI・偽の SMTP）
 node --test questionnaire_sync.test.js
 node demo_check.js            # 展示用が通信せずに動くか
 node personalization_check.js # 性格だけが違う2人に違う提案が出るか・組み合わせ・群A
 ```
+- `reminder_check.js`：振り返りのお知らせメールを、だれに・いつ・何回送るか（偽の送信で。本物のメールは送らない）
 - `rules.test.js`：ルール8件（自分の記録だけ・群は変えられない・回答は確定後に変えられない・振り返りは一度だけ・開発者は閲覧のみ など）
 - `admin_check.js`：開発者ページの「設定と管理」を、エミュレーターの Google ログインで実際に操作して確認（条件を作る・変える・理由がないと保存しない・範囲外を断る・固定・提案を出さない・運用の基準・コンソールでの直接変更への警告・固定を外す）
 - `e2e_study.js`：エミュレーター上で、新規登録 → 途中でログアウトして再開 → 短縮版の質問 → アバター → 群B → 毎日のアンケート → 4日後の振り返り（前回からのまとめ） → CSV と ZIP の書き出し → マイページに「参加をやめる」がないこと、まで実際のブラウザで確認
@@ -169,3 +185,5 @@ python -m pytest analysis/tests -q                   # 22件
 | 2026-12-10 | 分析：参加者の流れの図（s0_flow.png、BIZ UDPゴシック）と実現可能性の指標（s0_feasibility.csv・s0_recruit_weekly.csv）を手順0のあとに自動で出す（analysis/feasibility.py）。「期間中」の人を途中でやめた人と分けて数える。run.py に --asof（人数を数える日）と --line-friends（LINE の友だち追加の数）を追加。不具合の修正：開発者ページの ZIP をそのまま渡すと plans.json（実験で使った提案の一覧）が展開されず、手順7が初期値の一覧を使っていた → .json も展開する。テスト：analysis/tests（21件） | 分析（アプリは変えていない） |
 | 2026-12-10 | 質問の1問目（Q1）の文言を「年齢」から「あなたご自身の年齢を教えてください（推しの年齢ではありません）」に（今井の依頼）。すぐ上の説明が「主たる推しについて答えてください」のため、推しの年齢と取り違えるおそれがあった。同じ理由で3問目（Q3）も「職業」から「あなたご自身の職業を教えてください（推しの職業ではありません）」に。questionnaire.json と index.html の埋め込みの両方。アプリの版を 2026-12-10 に。承認済みの文言の変更なので、倫理委員会への届けが要るかを確かめる | 質問（1問目・3問目） |
 | 2026-12-10 | 決めたことを反映（今井と決定）：① 締め日を 2027-02-01 に。分析に `--cutoff`（締め日より後の記録を除く）と `--withdrawn`（撤回した人数を流れの図に）を追加、テスト：analysis/tests（22件）。② 「確認が必要」と最後の結果の画面で相談先を出す WHO-5 の基準を、7点以下から**素点13未満（12点以下）**に（倫理申請に合わせた。settings.js の who5Max 12。Firestore の ops/alerts に 7 が保存してあれば、開発者ページの③で 12 に直す）。③ 撤回した人の記録は消す：手順をこのファイルの「同意の撤回があったとき」に。④ 研究の説明の「データの扱い」に、AI が提案の中身を考えること・送る内容（名前とメールアドレスは送らない）・AI の案は効果が確かめられていない新しい案であることを追記。研究の説明の変更なので、倫理委員会への届けが要るかを確かめる | 研究の説明（同意）・最後の結果・開発者ページ |
+| 2026-12-10 | 解析計画の第4節：プレ実験の人を「11/15〜20 に始めて群を決めた6人」に直した（今井が確認。印は開発者ページの「プレ実験にする」で付ける）。アプリ・分析のプログラムは変えていない | なし（説明書） |
+| 2026-12-11 | 振り返りのお知らせメール（任意）を追加（今井の依頼。倫理委員会への届けは不要と確認済み）。群B・C がマイページで選ぶと、振り返りができる日の20時ごろに、ログインのアドレスへ大学のアカウントから1通送る（Functions の `reminders`、毎日20時）。メールアドレスは Firestore に入れない（`contacts/{uid}` は notify と送った記録だけ）。ホームに、まだ選んでいない人向けの案内を1行。研究の説明・マイページの「データの扱い」の「メールアドレスはログインのためだけに使い」を「ログインと、希望した人への振り返りのお知らせ（任意）だけに使い」に。開発者ページに受け取る人数・送った通数・前回の実行と「自分にテストメールを送る」、CSV に `mail_notify`・`mail_sent`。分析の実現可能性の表に、選んだ人数と、選んだ人・選ばない人の振り返りの回数（効果とは書かない）。テスト：rules（15件）・e2e_study・admin_check・functions_check（偽の SMTP）・reminder_check.js（新規）・analysis/tests（22件） | 研究の説明（同意）・ホーム・マイページ・開発者ページ |

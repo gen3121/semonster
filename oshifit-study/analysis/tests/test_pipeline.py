@@ -244,6 +244,7 @@ def test_feasibility_with_export_record(tmp_path):
     b["choice_order"] = np.where(np.arange(len(b)) % 2, "AB", "BA")
     b["plans_ai"] = np.where(b["group"].isin(["B", "C"]), "1;1;0", "")
     b["ai_model"] = np.where(b["group"].isin(["B", "C"]), "gemini-4-hydrogen", "")
+    b["mail_notify"] = np.where(b["group"].isin(["B", "C"]) & (np.arange(len(b)) % 3 == 0), "1", "")
     b.to_csv(d / "baseline.csv", index=False, encoding="utf-8-sig")
     (d / "README_export.txt").write_text("\ufeff書き出した日時：2030-01-01T00:00:00.000Z（2030/1/1 9:00:00）\r\n参加者：70人（開始時の質問を終えた人 60人）\r\n", encoding="utf-8")
     run.main(["--data", str(d), "--out", str(tmp_path / "o1"), "--steps", "0", "--line-friends", "100"])
@@ -253,6 +254,7 @@ def test_feasibility_with_export_record(tmp_path):
     fe = pd.read_csv(tmp_path / "o1" / "s0_feasibility.csv", encoding="utf-8-sig")
     names = set(fe["指標"])
     assert "友だち追加 → 登録" in names and "AI の文で提案を出せた" in names
+    assert "振り返りのお知らせメールを受け取る" in names, "mail_notify の列があれば、お知らせメールを選んだ人数を出す"
     assert any(n.startswith("プランB のボタンが上のとき") for n in names)
     ai = fe[fe["指標"] == "AI の文で提案を出せた"].iloc[0]
     assert ai["分子"] == ai["分母"] > 0

@@ -7,6 +7,7 @@
 //  ・1日に頼める回数に上限（ops/aiUsage/{日付}）。研究室の鍵を使いすぎないため
 //  ・アプリと同じアドレス（Hosting の /api/proposal）から呼ぶので、CORS を開けない
 const { onRequest } = require("firebase-functions/v2/https");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { setGlobalOptions } = require("firebase-functions/v2");
 const { defineSecret } = require("firebase-functions/params");
 const { initializeApp } = require("firebase-admin/app");
@@ -85,3 +86,52 @@ exports.proposal = onRequest({ secrets: [OPENAI_API_KEY], timeoutSeconds: 60, me
     return res.status(500).json({ error: "サーバーの処理に失敗しました" });
   }
 });
+
+// ---------- 振り返りのお知らせメール（2026-12-11）。中身は reminder.js
+// 送り元：大学のアカウント（Microsoft 365 の SMTP）。パスワードは Secret Manager の MAIL_PASSWORD だけに置く
+//   設定：npx firebase-tools functions:secrets:set MAIL_PASSWORD （聞かれたら貼る。チャットやリポジトリには書かない）
+// 送り元を変えるときは functions/.env に書く（例：研究用の Gmail なら MAIL_HOST=smtp.gmail.com・MAIL_PORT=465・MAIL_SECURE=ssl・MAIL_USER=…・MAIL_FROM=…）
+const nodemailer = require("nodemailer");
+const { getAuth } = require("firebase-admin/auth");
+const R = require("./reminder.js");
+const MAIL_PASSWORD = defineSecret("MAIL_PASSWORD");
+const MAIL = () => ({
+  host: process.env.MAIL_HOST || "smtp.office365.com",
+  port: +(process.env.MAIL_PORT || 587),
+  secure: process.env.MAIL_SECURE || "starttls",          // starttls（587）／ssl（465）／none（テストだけ）
+  user: process.env.MAIL_USER || "m1m02530106@oit.ac.jp",
+  from: process.env.MAIL_FROM || "OshiFit（推し活の研究） <m1m02530106@oit.ac.jp>",
+  appUrl: process.env.APP_URL || "https://oshifit-34941.web.app",
+});
+function mailer() {
+  const m = MAIL();
+  const t = nodemailer.createTransport({
+    host: m.host, port: m.port, secure: m.secure === "ssl", requireTLS: m.secure === "starttls", ignoreTLS: m.secure === "none",
+    auth: m.secure === "none" && !MAIL_PASSWORD.value() ? undefined : { user: m.user, pass: MAIL_PASSWORD.value() },
+  });
+  return (msg) => t.sendMail({ from: m.from, ...msg });
+}
+
+// 毎日 20時（日本時間）に、振り返りができる日になった人へ送る
+exports.reminders = onSchedule({ schedule: "0 20 * * *", timeZone: "Asia/Tokyo", secrets: [MAIL_PASSWORD], timeoutSeconds: 300, memory: "256MiB", retryCount: 0 }, async () => {
+  const out = await R.runReminders({ db: getFirestore(), auth: getAuth(), send: mailer(), appUrl: MAIL().appUrl });
+  console.log("お知らせメール", JSON.stringify(out));
+  await getFirestore().doc("ops/mailRuns").set({ last: { ...out, at: FieldValue.serverTimestamp() } }, { merge: true });
+});
+
+// 開発者ページの「自分にテストメールを送る」。admins に登録した人が、自分のアドレスに1通送って、送り元の設定を確かめる
+exports.mailtest = onRequest({ secrets: [MAIL_PASSWORD], timeoutSeconds: 60, memory: "256MiB", cors: false }, async (req, res) => {
+  if (req.method !== "POST") return res.status(405).json({ error: "POST だけ受け付けます" });
+  try {
+    const tok = (req.get("Authorization") || "").replace(/^Bearer /, "");
+    const u = await getAuth().verifyIdToken(tok).catch(() => null);
+    if (!u || !u.email || !(await getFirestore().doc(`admins/${u.email}`).get()).exists) return res.status(403).json({ error: "開発者だけが使えます" });
+    const m = MAIL();
+    await mailer()({ to: u.email, subject: "【OshiFit】テストメール", text: `送り元の設定の確認です（${m.host}:${m.port}）。届いていれば、振り返りのお知らせも送れます。\n\n${m.appUrl}` });
+    return res.status(200).json({ ok: true, to: u.email, host: m.host });
+  } catch (e) {
+    console.error("テストメール", e && e.message);
+    return res.status(502).json({ error: "送れませんでした：" + String((e && (e.response || e.message)) || e).slice(0, 300) });
+  }
+});
+

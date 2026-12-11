@@ -94,7 +94,7 @@ async function answerAll(page, stop) {
   {
     // 紙の同意書にあった項目が画面の説明にある（2026-12-02：LINE から参加して画面で同意する流れに変更）
     const ci = await page.getByRole("dialog").innerText();
-    for (const t of ["AI（OpenAI または Google）があなたと推しに合わせて考えます", "名前やメールアドレスは送りません", "効果がまだ確かめられていない新しい案", "AI の学習には使われません", "同意の撤回", "研究用の番号を m1m02530106@oit.ac.jp に送ってください", "2027年2月1日まで",
+    for (const t of ["AI（OpenAI または Google）があなたと推しに合わせて考えます", "名前やメールアドレスは送りません", "効果がまだ確かめられていない新しい案", "AI の学習には使われません", "希望した人への振り返りのお知らせ", "同意の撤回", "研究用の番号を m1m02530106@oit.ac.jp に送ってください", "2027年2月1日まで",
       "研究者の LINE 公式アカウントから届きます", "LINE と研究の回答は結びつけません",
       "参加は自由です", "成績などの不利益はありません", "同意を取り消さない限り、それまでの回答は研究に使います"])
       assert.ok(ci.includes(t), `研究の説明に「${t}」がある`);
@@ -263,6 +263,20 @@ async function answerAll(page, stop) {
   step("群が決まったあとは、2つの未来の画面に戻れない（群を変えられない）");
 
   if (group === "B") {
+    // 振り返りのお知らせメール（任意。2026-12-11）：ホームに案内の1行 → マイページで選ぶ → contacts/{uid} に notify だけが残る
+    await page.goto(BASE + "#home"); await page.locator("#notify-link").waitFor();
+    await page.locator("#notify-link").click(); await page.waitForFunction(() => location.hash === "#mypage");
+    assert.ok((await page.locator("#notify-card").innerText()).includes("ログインのメールアドレス（" + MAIL + "）"), "送り先（ログインのアドレス）を見せる");
+    assert.equal(await page.locator("#notify").isChecked(), false);
+    await page.locator("#notify-card").scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(OUT, "10_notify.png") });
+    await page.locator("#notify").check();
+    let ct; for (let i = 0; i < 25; i++) { ct = await read((db) => getDoc(doc(db, "contacts", uid))); if (ct.exists()) break; await page.waitForTimeout(200); }
+    assert.equal(ct.data().notify, true); assert.deepEqual(Object.keys(ct.data()).sort(), ["notify", "updatedAt"], "メールアドレスは Firestore に入れない");
+    await page.reload(); await page.locator("#notify-card").waitFor(); assert.equal(await page.locator("#notify").isChecked(), true, "選んだことが残る");
+    await page.locator("#notify").uncheck(); await page.waitForTimeout(600);
+    assert.equal((await read((db) => getDoc(doc(db, "contacts", uid)))).data().notify, false);
+    await page.goto(BASE + "#home"); await page.locator("#daily-card").waitFor(); assert.equal(await page.locator("#notify-link").count(), 0, "選んだあとはホームの案内を出さない");
+    step("振り返りのお知らせメールを、マイページで選べる・止められる（contacts に notify だけ。メールアドレスは入れない）");
     // 毎日のアンケート（お金・時間を入れる）
     await page.goto(BASE + "#daily");
     await page.locator(".qid").waitFor();

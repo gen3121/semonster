@@ -33,6 +33,7 @@ window.OSHIFIT_EMULATOR={auth:"http://127.0.0.1:9099",firestore:["127.0.0.1",808
     for (const [u, d] of [["u1", "2026-11-24"], ["u1", "2026-11-25"], ["u1", "2026-11-26"], ["u2", "2026-11-25"], ["u2", "2026-11-27"]])
       await setDoc(doc(db, "participants", u, "daily", d), { date: d, day: 1, mood: 5, yen: 1000, minutes: 60, joy: 5, at: T(d + "T12:00:00Z") });
     await setDoc(doc(db, "notes", "BBBB-2222"), { text: "デバッグ参加", exclude: true });
+    await setDoc(doc(db, "contacts", "u1"), { notify: true, updatedAt: T("2026-11-24T02:00:00Z"), sent: { c1: T("2026-11-28T11:00:00Z") }, sentCount: 1 });   // お知らせメールを選んだ人（2026-12-11）
   });
 
   const browser = await chromium.launch();
@@ -173,6 +174,18 @@ window.OSHIFIT_EMULATOR={auth:"http://127.0.0.1:9099",firestore:["127.0.0.1",808
     assert.match(row, /\t3日\t/, "毎日の記録の日数"); assert.match(row, /11\/26（\d+日前）/, "最後の毎日の記録の日付と、何日前か");
     assert.match(await page.locator("tr", { hasText: "BBBB-2222" }).innerText(), /\t2日\t11\/27（\d+日前）/); }
   step("参加者の表に、毎日の記録の日数と最後の記録日（何日前か）が出る");
+
+  // ---------- 振り返りのお知らせメール（2026-12-11）：受け取る人数・送った通数と、CSV の列。テストメールは Functions がないと「まだ使えません」
+  { const mt = await page.locator("#manage").innerText();
+    assert.match(mt, /振り返りのお知らせメール（contacts）　受け取る 1人・送った 1通/);
+    const T = await page.evaluate(() => window.__oshifitTables());
+    const head = T.baseline.replace(/^\uFEFF/, "").split("\r\n")[0].split(","), i = head.indexOf("mail_notify");
+    assert.ok(i > 0 && head[i + 1] === "mail_sent", "baseline.csv に mail_notify・mail_sent の列");
+    const row = T.baseline.split("\r\n").find((l) => l.startsWith("AAAA-1111")).split(","); assert.equal(row[i], "1"); assert.equal(row[i + 1], "1");
+    const row2 = T.baseline.split("\r\n").find((l) => l.startsWith("BBBB-2222")).split(","); assert.equal(row2[i], ""); assert.equal(row2[i + 1], "0");
+    assert.ok(!T.baseline.includes("@"), "メールアドレスは書き出さない");
+    await page.locator("#mail-test").click(); await page.locator("#mail-test-out", { hasText: /まだ使えません|送れませんでした/ }).waitFor(); }
+  step("「振り返りのお知らせメール」：受け取る人数・送った通数が出て、CSV に mail_notify・mail_sent（メールアドレスは出さない）");
 
   // ---------- プレ実験：今いる参加者をまとめて入れる・1人ずつ外す（2026-12-03）
   await act(() => page.locator("#pilot-all").click());

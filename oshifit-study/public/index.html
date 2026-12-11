@@ -1716,7 +1716,7 @@ function vStart(){app.className="app land";
      <div class="road"><p class="eyebrow">28 DAYS</p><div class="track4">${[0,4,8,12,16,20,24,28].map((d,i)=>`<div class="mile ${i===0?"s":i===7?"f":""}"><span class="dot"></span><b>${i===0?"開始":i===7?"最後の調査":`${i}回目`}</b><span>${i===0?"0日目":i===7?"28日目〜":`${d}日目ごろ`}</span></div>`).join("")}</div>
      <p class="xs" style="color:var(--ink-muted)">振り返りは前回から${GAP}日以上あけて、${GAP}日ごとに${N_CHECK}回（各約1分）。3回目だけ、最近2週間の気分（WHO-5）も答えます。</p></div></div></section>
    <section class="band about-band" id="sec-about">${wave("var(--bg)")}<div class="in"><div class="sechead"><p class="eyebrow">ABOUT THE STUDY</p><h2 class="jp-xl">安心して参加してもらうために</h2></div>
-     <div class="facts-grid">${[["写真は使わない","アバターは写真を使わず、顔の形や髪型を自分で選んで作ります。"],["メールはログインだけに使う","メールアドレスはログインのためだけに使い、回答とは別に管理します。名前は集めません。"],["困ったときは連絡を","わからないことや困ったことがあれば、マイページの問い合わせ先にご連絡ください。"],["参加は自由","参加するかどうかは自由です。途中で答えるのをやめても、成績などの不利益はありません。同意を取り消さない限り、それまでの回答は研究に使います。"]].map(([t,d],i)=>`<div class="fact"><span class="fno">${["AVATAR","PRIVACY","CONTACT","FREE"][i]}</span><h3>${t}</h3><p class="small muted">${d}</p></div>`).join("")}</div></div></section>
+     <div class="facts-grid">${[["写真は使わない","アバターは写真を使わず、顔の形や髪型を自分で選んで作ります。"],["メールはログインとお知らせだけに使う","メールアドレスはログインと、希望した人への振り返りのお知らせだけに使い、回答とは別に管理します。名前は集めません。"],["困ったときは連絡を","わからないことや困ったことがあれば、マイページの問い合わせ先にご連絡ください。"],["参加は自由","参加するかどうかは自由です。途中で答えるのをやめても、成績などの不利益はありません。同意を取り消さない限り、それまでの回答は研究に使います。"]].map(([t,d],i)=>`<div class="fact"><span class="fno">${["AVATAR","PRIVACY","CONTACT","FREE"][i]}</span><h3>${t}</h3><p class="small muted">${d}</p></div>`).join("")}</div></div></section>
    <section class="band join-band" id="sec-join"><div class="in"><div class="joincard"><div class="stack" style="gap:12px"><p class="eyebrow">JOIN</p><h2 class="jp-xl">さっそく、はじめてみる</h2>
        <ul class="facts"><li>約${BASE_ITEMS.length}の質問（約${Math.max(8,Math.round(BASE_ITEMS.length*10/60))}分）</li><li>約${FINAL_DAY}日間、毎日のアンケート（約1分）と、${GAP}日ごとに${N_CHECK}回の振り返り（各約1分）。${FINAL_DAY}日目以降に最後の調査</li><li>メールアドレスで登録し、次からはログインして続きから答えられます</li></ul>
        <div class="row" style="flex-wrap:wrap;gap:10px"><a class="btn primary pill big" id="go" href="#signup">新規登録してはじめる${ARROW}</a><a class="btn pill big" id="to-login" href="#login">ログイン</a></div></div><div class="joinart">${miniSVG("home")}</div></div></div></section>
@@ -1745,7 +1745,7 @@ function vSignup(){const opts=QN.sections[0].items.find(i=>i.id==="Q2").opts, lo
     <label class="stack" style="gap:4px"><b class="small">パスワード（8文字以上）</b><input class="field" id="su-pw" type="password" autocomplete="new-password" minlength="8"></label>
     <p class="xs muted">または、性別を選んで同意したあと、下のボタンで Google・Microsoft のアカウントで登録できます。</p>`}
     <div class="stack" style="gap:6px"><b class="small">性別（アバターで選べる髪型が変わります）</b><div class="olist" role="radiogroup" aria-label="性別">${opts.map((o,j)=>`<button class="obtn" role="radio" data-g="${esc(o)}" aria-checked="${S.answers.Q2===o}"><span class="dot" aria-hidden="true"></span><span>${j+1}　${esc(o)}</span></button>`).join("")}</div></div>
-    <p class="xs muted">メールアドレスはログインのためだけに使い、回答とは別に管理します。研究の結果に名前やメールアドレスが出ることはありません。</p>
+    <p class="xs muted">メールアドレスはログインと、希望した人への振り返りのお知らせ（任意）だけに使い、回答とは別に管理します。研究の結果に名前やメールアドレスが出ることはありません。</p>
     ${STUDY?`<label class="stack" style="gap:4px"><b class="small">参加コード（LINE 公式アカウント「OshiFit（推し活の研究）」の友だち追加のあいさつでお送りします）</b><input class="field" id="su-code" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(S.joinCode||"")}" placeholder="例：AB12CD"></label>`:""}
     <label class="consent card" for="agree"><input type="checkbox" id="agree">説明を読み、研究への参加に同意します</label>
     <button type="button" class="infolink" id="su-info">研究の説明はこちら${ARROW}</button>
@@ -1798,7 +1798,7 @@ function consentInfo(){const sc=document.createElement("div");sc.className="scri
      <li>約${FINAL_DAY}日間、毎日のアンケート（約1分）に答えます</li><li>${GAP}日ごとに${N_CHECK}回の振り返り（各約1分）があります。3回目だけ、最近2週間の気分（WHO-5）も答えます</li>
      <li>${FINAL_DAY}日目以降に、最後の調査に答えます</li></ul></section>
    <section class="stack" style="gap:6px"><h3>データの扱い</h3>
-    <ul class="facts"><li>アバターは写真を使わず、顔の形や髪型を自分で選んで作ります</li><li>メールアドレスはログインのためだけに使い、回答とは別に管理します。名前は集めません</li>
+    <ul class="facts"><li>アバターは写真を使わず、顔の形や髪型を自分で選んで作ります</li><li>メールアドレスはログインと、希望した人への振り返りのお知らせ（任意）だけに使い、回答とは別に管理します。名前は集めません</li>
      <li>回答は研究用の番号で、研究用のサーバーに保存します。研究の目的以外には使いません</li><li>研究の結果に名前やメールアドレスが出ることはありません</li>
      <li>提案の中身（題名・やり方・合う理由）は、アプリの計算で決めた「良くする点」をもとに、AI（OpenAI または Google）があなたと推しに合わせて考えます。そのために、点数・性格・推し活の中身・推しの名前を AI に送ります。名前やメールアドレスは送りません。送った内容は AI の学習には使われません</li><li>AI が考えた提案は、その形での効果がまだ確かめられていない新しい案です。AI が使えないときは、あらかじめ用意した提案を出します</li>
      <li>お知らせは、研究者の LINE 公式アカウントから届きます。LINE では研究用の番号や回答は聞かず、LINE と研究の回答は結びつけません</li></ul></section>
@@ -1950,7 +1950,8 @@ function vHome(){if(!S.group)ensureGroup();const sc=S.sc,g=grp(),ps=planIds().ma
     ${(()=>{const sm=sumDaily(lastCheckAt(),now());return`<p class="xs muted">前回の振り返りから今日まで：お金 ${sm.yen.toLocaleString("ja-JP")}円・時間 ${f1(sm.min/60)}時間（記録 ${sm.n}日）</p>`})()}
     <div class="rounds">${[1,2,3,4,5,6].map(i=>`<div><span class="xs muted">${i}回</span><div class="c ${i<=W.length?"done":i===nextNo()?"next":""}">${i<=W.length?"✓":i}</div></div>`).join("")}</div>
     ${canCheck()?`<a class="btn primary block" href="#checkin">${nextNo()}回目の振り返りをする（約1分）</a>`:nextNo()<=N_CHECK&&!finalOpen()?`<p class="small muted">次の振り返りは${daysToNext()}日後からできます。</p>`:""}
-    ${finalOpen()?`<a class="btn primary block" href="#final">最後の調査に答える</a>`:nextNo()>N_CHECK?`<p class="small muted">${N_CHECK}回の振り返りが終わりました。最後の調査は${Math.max(0,FINAL_DAY-dayNo())}日後に開きます。</p>`:""}</section>`
+    ${finalOpen()?`<a class="btn primary block" href="#final">最後の調査に答える</a>`:nextNo()>N_CHECK?`<p class="small muted">${N_CHECK}回の振り返りが終わりました。最後の調査は${Math.max(0,FINAL_DAY-dayNo())}日後に開きます。</p>`:""}
+    ${notifyAsk()?`<p class="xs"><a href="#mypage" id="notify-link">振り返りの日をメールで知らせてもらう（任意・マイページで選べます）</a></p>`:""}</section>`
     :`<section class="card">${finalOpen()?`<a class="btn primary block" href="#final">最後の調査に答える</a>`:`<p class="small muted">最後の調査まで、あと${Math.max(0,FINAL_DAY-dayNo())}日です。</p>`}</section>`}
    ${W.length?`<section class="card"><div class="sec"><h3>振り返りごとの変化</h3><span class="xs"><b style="color:var(--bad)">━</b> 推し疲れ　<b style="color:var(--good)">━</b> 推し活中の幸せ</span></div>
     <svg viewBox="0 0 280 120" width="100%" role="img" aria-label="振り返りごとの推し疲れと幸せ"><line x1="20" y1="110" x2="260" y2="110" stroke="var(--line)"/><polyline points="${pts("burn")}" fill="none" stroke="var(--bad)" stroke-width="2.4"/><polyline points="${pts("joyN")}" fill="none" stroke="var(--good)" stroke-width="2.4"/>${W.map((w,i)=>`<text x="${20+i*48}" y="120" font-size="9" text-anchor="middle" fill="var(--muted)">${i+1}回</text>`).join("")}</svg></section>`:""}
@@ -1998,6 +1999,9 @@ function vResult(){if(STUDY&&!S.final)return go("home");if(!S.final){ensureGroup
    友だち追加は本人が選ぶ。研究の記録と LINE はつながない（研究用の番号を LINE で聞かない） */
 function lineCard(){const u=window.OSHIFIT_LINE_URL;if(!u||!/^https:\/\/(lin\.ee|line\.me)\//.test(u))return"";
   return`<section class="card"><div class="sec"><h3>LINE でお知らせを受け取る（任意）</h3></div><p class="small muted">毎日のアンケートや振り返りのお知らせを、研究者の LINE 公式アカウントから受け取れます。友だち追加するかどうかは自由です。LINE の名前と研究の回答は結びつけません。</p><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">LINE で友だち追加</a></section>`}
+// 振り返りのお知らせメール（任意。2026-12-11）：研究版の群B・Cで、最後の調査の前の人だけ
+function notifyShow(){return STUDY&&!!window.OFStore&&!!OFStore.uid&&!!OFStore.email&&(grp()==="B"||grp()==="C")&&!S.final&&!S.withdrawn}
+function notifyAsk(){return notifyShow()&&OFStore.notify===null}
 function vMypage(){if(!S.group)ensureGroup();const g=grp(),ps=planIds().map(planById),p=ps[0]||null;
   app.innerHTML=header()+`<main class="stack" style="padding-top:14px"><div><p class="eyebrow view-eyebrow">MY PAGE</p><h2>マイページ</h2></div>
    <section class="card"><div class="sec"><h3>アカウント</h3>${STUDY?'<button class="btn sm" id="logout">ログアウト</button>':""}</div>
@@ -2009,12 +2013,16 @@ function vMypage(){if(!S.group)ensureGroup();const g=grp(),ps=planIds().map(plan
     ${p?`<div class="kv"><span>提案</span><b>${esc(planTitle(p))}</b></div>`:""}
     <div class="kv"><span>振り返り</span><b>${S.weekly.length} / ${N_CHECK}回</b></div><div class="kv"><span>開始から</span><b>${dayNo()}日目</b></div>
     <div class="kv"><span>最後の調査</span><b>${S.final?"回答済み":"28日目以降"}</b></div></div></section>
+   ${notifyShow()?`<section class="card" id="notify-card"><div class="sec"><h3>振り返りの日のお知らせ（任意）</h3></div>
+    <label class="row" style="gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="notify" ${OFStore.notify?"checked":""} style="width:22px;height:22px;flex:none;margin:2px 0 0"><span>振り返りの日をメールで知らせる</span></label>
+    <p class="xs muted">振り返りができる日になったら、その日の夜（20時ごろ）に、ログインのメールアドレス（${esc(OFStore.email||"")}）へ1通送ります。点数や回答は書きません。いつでもここで止められます。</p></section>`:""}
    <section class="card"><div class="sec"><h3>データの扱い</h3></div><ul class="facts">
-    <li>アバターに写真は使いません</li><li>メールアドレスはログインのためだけに使い、回答は研究用の番号で、研究用のサーバーに保存します</li><li>研究の目的以外には使いません</li></ul></section>
+    <li>アバターに写真は使いません</li><li>メールアドレスはログインと、希望した人への振り返りのお知らせだけに使い、回答は研究用の番号で、研究用のサーバーに保存します</li><li>研究の目的以外には使いません</li></ul></section>
    ${lineCard()}
    <section class="card" id="help"><div class="sec"><h3>つらいとき（相談先）</h3></div>${helpHTML()}</section>
    <section class="card"><div class="sec"><h3>問い合わせ先</h3></div><div class="idbox"><span class="small" id="mail" style="font-weight:600;word-break:break-all">m1m02530106@oit.ac.jp</span><button class="btn sm" id="copymail">コピー</button></div><p class="xs muted">問い合わせのときは、研究用の番号も書いてください。</p></section></main>${tabbar("mypage")}`;
   if($("#logout"))$("#logout").onclick=async()=>{await OFStore.logout();S=blank();SV={};go("start")};
+  if($("#notify"))$("#notify").onchange=(e)=>{const on=e.target.checked;e.target.disabled=true;OFStore.setNotify(on).then(()=>toast(on?"振り返りの日にメールでお知らせします":"メールのお知らせを止めました")).catch(()=>{e.target.checked=!on;toast("保存できませんでした。通信を確かめて、もう一度押してください")}).finally(()=>{e.target.disabled=false})};
   $("#copymail").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText($("#mail").textContent):Promise.reject()).then(()=>toast("メールアドレスをコピーしました")).catch(()=>{const r=document.createRange();r.selectNodeContents($("#mail"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("選択しました。コピーしてください")})};
   $("#copy").onclick=()=>{const t=S.id;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("参加IDをコピーしました")).catch(()=>{const r=document.createRange();r.selectNodeContents($("#pid"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("IDを選択しました。コピーしてください")})};wire()}
 function vAdmin(){app.className="app wide";
