@@ -160,7 +160,7 @@ function render(u, P) {
   el.querySelectorAll("[data-seed]").forEach((b) => (b.onclick = () => seed(b.dataset.seed, u)));
   el.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => togglePlan(b.dataset.plan, u)));
   const on = (id, f) => { const x = $("#" + id); if (x) x.onclick = f; };
-  on("pr-create", () => saveProto(u, true)); on("pr-save", () => saveProto(u, false)); on("pr-lock", () => lockProto(u, true)); on("pr-unlock", () => lockProto(u, false)); on("op-save", () => saveOps(u)); on("jn-save", () => saveJoin(u)); on("mail-test", () => mailTest(u));
+  on("pr-create", () => saveProto(u, true)); on("pr-save", () => saveProto(u, false)); on("pr-lock", () => lockProto(u, true)); on("pr-unlock", () => lockProto(u, false)); on("op-save", () => saveOps(u)); on("jn-save", () => saveJoin(u)); on("mail-test", () => mailTest(u)); on("contacts-csv", () => downloadContacts(P));
   el.querySelectorAll("[data-csv]").forEach((b) => (b.onclick = () => download(b.dataset.csv, P)));
   window.__oshifitLastP = P;   // 試験用：今の参加者の一覧（__oshifitTables を引数なしで呼んだときに使う）
   $("#zip-all").onclick = () => downloadZip(P);
@@ -296,7 +296,9 @@ function manageHTML() {
 
    ${(() => { const C = Object.values(MG.contacts || {}), on = C.filter((c) => c.notify).length, sent = C.reduce((a, c) => a + (c.sentCount || 0), 0), L = MG.mailRuns?.last;
      return `<h3>③ 振り返りのお知らせメール（contacts）　受け取る ${on}人・送った ${sent}通</h3>
-   <p class="muted" style="font-size:12px">参加者がマイページで選びます（任意。群B・C）。毎日20時に、振り返りができる日になった人へ、ログインのメールアドレスで1通送ります（Firebase Functions の reminders）。メールアドレスは Firestore に入れません。${L ? `前回の実行：${L.at ? new Date(ms(L.at)).toLocaleString("ja-JP") : ""}（送った ${L.sent}通・失敗 ${L.errors}件）` : "まだ実行されていません（Functions を公開すると毎日動きます）"}</p>
+   <p class="muted" style="font-size:12px">参加者がマイページで選びます（任意。群B・C）。毎日22時に、振り返りができる日になった人へ、ログインのメールアドレスで1通送ります（Firebase Functions の reminders）。メールアドレスは contacts に残し（回答とは別）、分析の CSV には出しません。${L ? `前回の実行：${L.at ? new Date(ms(L.at)).toLocaleString("ja-JP") : ""}（送った ${L.sent}通・失敗 ${L.errors}件）` : "まだ実行されていません（Functions を公開すると毎日動きます）"}</p>
+   <p class="muted" style="font-size:12px">メールアドレスの記録：${C.filter((c) => c.email).length}人（アプリを開いたときに残します。それ以前に登録して、まだ開いていない人の分は Firebase コンソールの Authentication で見られます）。連絡先は分析の ZIP には入れず、別に書き出します。</p>
+   <div class="row"><button class="btn" id="contacts-csv">連絡先を書き出す（contacts.csv：研究用の番号・メールアドレス）</button></div>
    <div class="row"><button class="btn" id="mail-test">自分にテストメールを送る</button><span class="muted" style="font-size:12px" id="mail-test-out">送り元の設定（大学のアカウント）を確かめます。ログイン中のアドレスに1通届きます</span></div>`; })()}
 
    <h3>③ お知らせ（notices）　${MG.notices.length}件</h3>
@@ -348,6 +350,18 @@ async function lockProto(u, lock) {
     location.reload();
   } catch (e) { alert("できませんでした：" + (e.code || e.message)); }
 }
+// 連絡先（研究用の番号とメールアドレス）。分析の ZIP・CSV には入れない。リポジトリやチャットには置かない
+function contactsTable(P) {
+  const cols = ["pid", "email", "mail_notify", "mail_sent", "email_at"];
+  const rows = P.filter((p) => p.mail && p.mail.email).map((p) => ({ pid: p.pid, email: p.mail.email, mail_notify: "notify" in p.mail ? (p.mail.notify ? 1 : 0) : "", mail_sent: p.mail.sentCount || 0, email_at: iso(p.mail.emailAt) }));
+  return [rows, cols];
+}
+function downloadContacts(P) {
+  const [rows, cols] = contactsTable(P);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv(rows, cols)], { type: "text/csv" }));
+  a.download = `contacts_${new Date().toISOString().slice(0, 10)}.csv`; document.body.append(a); a.click(); a.remove();
+}
+window.__oshifitContacts = () => { const [r, c] = contactsTable(window.__oshifitLastP); return csv(r, c); };   // 試験用
 async function mailTest(u) {
   const out = document.getElementById("mail-test-out"); out.textContent = "送っています…";
   try {
@@ -415,7 +429,7 @@ export function tables(P) {
     ...["wb", "joy", "sleep", "money", "duty", "compare", "burnout", "pss"].map((k) => "pred_B_" + k), "pred_hw", "pred_hwWb"];
   const baseline = P.filter((p) => p.baselineDone).map((p) => {
     const r = { pid: p.pid, uid: p.uid, pilot: p.pilot, exclude: p.note?.exclude ? 1 : 0, note: p.note?.text || "", cfg_version: p.cfgVersion ?? "", qset: p.qset || "", withdrawn: p.withdrawn ? 1 : 0, withdrawn_at: iso(p.withdrawnAt), created_at: iso(p.createdAt), decided_at: iso(p.decidedAt), group: p.group || "", plans_offered: (p.plansOffered || []).map((x) => x.id).join(";"), plans_ai: (p.plansOffered || []).map((x) => (x.ai ? 1 : 0)).join(";"), ai_model: ((p.plansOffered || []).find((x) => x.ai) || {}).ai?.model || "", plans_chosen: (p.planIds || []).join(";"), choice_order: p.choiceOrder || "", ai_version: ((p.plansOffered || []).find((x) => x.ai) || {}).ai?.v || "", app_version: p.appVersion || "", app_version_decided: p.appVersionDecided || "", avatar_source: p.avatar?.source || "" };
-    r.mail_notify = p.mail ? (p.mail.notify ? 1 : 0) : ""; r.mail_sent = p.mail?.sentCount || 0;   // お知らせメール：1＝受け取る・0＝止めた・空＝選んでいない／送った通数
+    r.mail_notify = p.mail && "notify" in p.mail ? (p.mail.notify ? 1 : 0) : ""; r.mail_sent = p.mail?.sentCount || 0;   // お知らせメール：1＝受け取る・0＝止めた・空＝選んでいない／送った通数
     BASE_ITEMS.forEach((id) => (r[id] = p.answers?.[id])); SC.forEach((k) => (r[k] = p.scores?.[k]));
     if (p.pred) { Object.keys(p.pred.B || {}).forEach((k) => (r["pred_B_" + k] = p.pred.B[k])); r.pred_hw = p.pred.hw; r.pred_hwWb = p.pred.hwWb; }
     return r;

@@ -33,7 +33,8 @@ window.OSHIFIT_EMULATOR={auth:"http://127.0.0.1:9099",firestore:["127.0.0.1",808
     for (const [u, d] of [["u1", "2026-11-24"], ["u1", "2026-11-25"], ["u1", "2026-11-26"], ["u2", "2026-11-25"], ["u2", "2026-11-27"]])
       await setDoc(doc(db, "participants", u, "daily", d), { date: d, day: 1, mood: 5, yen: 1000, minutes: 60, joy: 5, at: T(d + "T12:00:00Z") });
     await setDoc(doc(db, "notes", "BBBB-2222"), { text: "デバッグ参加", exclude: true });
-    await setDoc(doc(db, "contacts", "u1"), { notify: true, updatedAt: T("2026-11-24T02:00:00Z"), sent: { c1: T("2026-11-28T11:00:00Z") }, sentCount: 1 });   // お知らせメールを選んだ人（2026-12-11）
+    await setDoc(doc(db, "contacts", "u2"), { email: "u2@example.com", emailAt: T("2026-11-24T01:00:00Z") });
+    await setDoc(doc(db, "contacts", "u1"), { email: "u1@example.com", emailAt: T("2026-11-24T00:30:00Z"), notify: true, updatedAt: T("2026-11-24T02:00:00Z"), sent: { c1: T("2026-11-28T11:00:00Z") }, sentCount: 1 });   // お知らせメールを選んだ人（2026-12-11）
   });
 
   const browser = await chromium.launch();
@@ -183,9 +184,12 @@ window.OSHIFIT_EMULATOR={auth:"http://127.0.0.1:9099",firestore:["127.0.0.1",808
     assert.ok(i > 0 && head[i + 1] === "mail_sent", "baseline.csv に mail_notify・mail_sent の列");
     const row = T.baseline.split("\r\n").find((l) => l.startsWith("AAAA-1111")).split(","); assert.equal(row[i], "1"); assert.equal(row[i + 1], "1");
     const row2 = T.baseline.split("\r\n").find((l) => l.startsWith("BBBB-2222")).split(","); assert.equal(row2[i], ""); assert.equal(row2[i + 1], "0");
-    assert.ok(!T.baseline.includes("@"), "メールアドレスは書き出さない");
+    assert.ok(!Object.values(T).some((x) => x.includes("@example.com")), "分析の CSV にはメールアドレスを出さない");
+    assert.match(mt, /メールアドレスの記録：2人/);
+    const cc = await page.evaluate(() => window.__oshifitContacts()); const cl = cc.replace(/^\uFEFF/, "").split("\r\n");
+    assert.equal(cl[0], "pid,email,mail_notify,mail_sent,email_at"); assert.ok(cl.some((l) => l.startsWith("AAAA-1111,u1@example.com,1,1,")) && cl.some((l) => l.startsWith("BBBB-2222,u2@example.com,,0,")), "連絡先は別の CSV に");
     await page.locator("#mail-test").click(); await page.locator("#mail-test-out", { hasText: /まだ使えません|送れませんでした/ }).waitFor(); }
-  step("「振り返りのお知らせメール」：受け取る人数・送った通数が出て、CSV に mail_notify・mail_sent（メールアドレスは出さない）");
+  step("「振り返りのお知らせメール」：受け取る人数・送った通数・メールアドレスの記録の人数。分析の CSV には mail_notify・mail_sent だけで、連絡先は contacts.csv に別に書き出す");
 
   // ---------- プレ実験：今いる参加者をまとめて入れる・1人ずつ外す（2026-12-03）
   await act(() => page.locator("#pilot-all").click());

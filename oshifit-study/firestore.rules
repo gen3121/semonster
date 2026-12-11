@@ -63,16 +63,21 @@ service cloud.firestore {
     }
     match /{path=**}/checkins/{week} { allow read: if isAdmin(); }
     match /{path=**}/daily/{date} { allow read: if isAdmin(); }
-    // 振り返りのお知らせメールを受け取るか（2026-12-11。任意）。メールアドレスは入れない（送るときにサーバーが Authentication から読む）。
-    // 本人が変えられるのは notify と updatedAt だけ。送った記録（sent・sentCount）はサーバー（Functions）だけが書く。開発者は人数を見るために読める
+    // 連絡先（2026-12-11）：メールアドレス（ログインのアドレスと同じものだけ）と、振り返りのお知らせメールを受け取るか（任意）。回答（participants）とは別に置く。
+    // 本人が書けるのは email・emailAt・notify・updatedAt だけ。送った記録（sent・sentCount）はサーバー（Functions）だけが書く。開発者は読める（分析の CSV には出さない）
+    function contactOk() {
+      let d = request.resource.data;
+      let ch = resource == null ? d.keys() : d.diff(resource.data).affectedKeys();
+      return ch.hasOnly(['notify', 'updatedAt', 'email', 'emailAt'])
+        && (!('notify' in ch) || d.notify is bool)
+        && (!('updatedAt' in ch) || d.updatedAt == request.time)
+        && (!('email' in ch) || (d.email is string && d.email == request.auth.token.email))
+        && (!('emailAt' in ch) || d.emailAt == request.time);
+    }
     match /contacts/{uid} {
       allow read: if owner(uid) || isAdmin();
-      allow create: if owner(uid) && exists(/databases/$(db)/documents/participants/$(uid))
-        && request.resource.data.keys().hasOnly(['notify', 'updatedAt'])
-        && request.resource.data.notify is bool && request.resource.data.updatedAt == request.time;
-      allow update: if owner(uid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notify', 'updatedAt'])
-        && request.resource.data.notify is bool && request.resource.data.updatedAt == request.time;
+      allow create: if owner(uid) && exists(/databases/$(db)/documents/participants/$(uid)) && contactOk();
+      allow update: if owner(uid) && contactOk();
       allow delete: if false;
     }
     match /admins/{email} { allow read: if isAdmin(); allow write: if false; }

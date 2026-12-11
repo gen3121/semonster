@@ -2015,7 +2015,7 @@ function vMypage(){if(!S.group)ensureGroup();const g=grp(),ps=planIds().map(plan
     <div class="kv"><span>最後の調査</span><b>${S.final?"回答済み":"28日目以降"}</b></div></div></section>
    ${notifyShow()?`<section class="card" id="notify-card"><div class="sec"><h3>振り返りの日のお知らせ（任意）</h3></div>
     <label class="row" style="gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="notify" ${OFStore.notify?"checked":""} style="width:22px;height:22px;flex:none;margin:2px 0 0"><span>振り返りの日をメールで知らせる</span></label>
-    <p class="xs muted">振り返りができる日になったら、その日の夜（20時ごろ）に、ログインのメールアドレス（${esc(OFStore.email||"")}）へ1通送ります。点数や回答は書きません。いつでもここで止められます。</p></section>`:""}
+    <p class="xs muted">振り返りができる日になったら、その日の夜（22時ごろ）に、ログインのメールアドレス（${esc(OFStore.email||"")}）へ1通送ります。点数や回答は書きません。いつでもここで止められます。</p></section>`:""}
    <section class="card"><div class="sec"><h3>データの扱い</h3></div><ul class="facts">
     <li>アバターに写真は使いません</li><li>メールアドレスはログインと、希望した人への振り返りのお知らせだけに使い、回答は研究用の番号で、研究用のサーバーに保存します</li><li>研究の目的以外には使いません</li></ul></section>
    ${lineCard()}

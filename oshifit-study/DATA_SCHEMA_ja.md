@@ -59,8 +59,10 @@ notices/{id}                       … お知らせ。text, active, from, to（Y
 notes/{pid}                        … 参加者ごとのメモ（開発者だけが読み書き。参加者には見えない）。text, exclude（true で分析の本分析から外す）, updatedAt, updatedBy
 
 pilots/{pid}                       … プレ実験の参加ID（研究者が入れる。参加者からは見えない）
-contacts/{uid}                     … 振り返りのお知らせメールを受け取るか（任意。2026-12-11 から。群B・C がマイページで選ぶ）。メールアドレスは入れない
-  notify         true＝受け取る・false＝止めた（本人だけが変えられる）
+contacts/{uid}                     … 連絡先（2026-12-11 から。回答の participants とは別。分析の CSV には出さない）
+  email          ログインのメールアドレス（アプリを開いた・登録したときに本人の端末が書く。ログインのアドレスと同じものだけ）
+  emailAt        サーバー時刻（email を書いた時）
+  notify         振り返りのお知らせメール（任意。群B・C がマイページで選ぶ）。true＝受け取る・false＝止めた・なし＝選んでいない
   updatedAt      サーバー時刻（選んだ・止めた時）
   sent           {c1: 時刻, c2: …}（何回目の振り返りのお知らせを送ったか。Functions の reminders だけが書く）
   sentCount      送った通数

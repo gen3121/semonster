@@ -11,7 +11,7 @@ const step = (m) => console.log("•", m);
 
 // ---- 決め方だけ（アプリの canCheck と同じ）
 {
-  const cfg = R.protocolOf(null), now = Date.UTC(2026, 11, 20, 11);   // 20時（日本時間）
+  const cfg = R.protocolOf(null), now = Date.UTC(2026, 11, 20, 13);   // 22時（日本時間）
   const dec = (d) => ({ group: "B", decidedAt: now - d * DAY - 3600e3 });
   assert.equal(R.dueCheck(dec(4), [], cfg, now), 1, "群を決めて4日たつと1回目");
   assert.equal(R.dueCheck(dec(3), [], cfg, now), null, "3日目はまだ");

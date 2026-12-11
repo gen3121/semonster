@@ -270,13 +270,15 @@ async function answerAll(page, stop) {
     assert.equal(await page.locator("#notify").isChecked(), false);
     await page.locator("#notify-card").scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(OUT, "10_notify.png") });
     await page.locator("#notify").check();
-    let ct; for (let i = 0; i < 25; i++) { ct = await read((db) => getDoc(doc(db, "contacts", uid))); if (ct.exists()) break; await page.waitForTimeout(200); }
-    assert.equal(ct.data().notify, true); assert.deepEqual(Object.keys(ct.data()).sort(), ["notify", "updatedAt"], "メールアドレスは Firestore に入れない");
+    let ct; for (let i = 0; i < 25; i++) { ct = await read((db) => getDoc(doc(db, "contacts", uid))); if (ct.exists() && "notify" in ct.data()) break; await page.waitForTimeout(200); }
+    assert.equal(ct.data().notify, true); assert.deepEqual(Object.keys(ct.data()).sort(), ["email", "emailAt", "notify", "updatedAt"]);
+    assert.equal(ct.data().email, MAIL, "メールアドレスを contacts に残す（回答の participants とは別）");
+    assert.ok(!JSON.stringify((await read((db) => getDoc(doc(db, "participants", uid)))).data()).includes(MAIL), "回答（participants）にはメールアドレスを入れない");
     await page.reload(); await page.locator("#notify-card").waitFor(); assert.equal(await page.locator("#notify").isChecked(), true, "選んだことが残る");
     await page.locator("#notify").uncheck(); await page.waitForTimeout(600);
     assert.equal((await read((db) => getDoc(doc(db, "contacts", uid)))).data().notify, false);
     await page.goto(BASE + "#home"); await page.locator("#daily-card").waitFor(); assert.equal(await page.locator("#notify-link").count(), 0, "選んだあとはホームの案内を出さない");
-    step("振り返りのお知らせメールを、マイページで選べる・止められる（contacts に notify だけ。メールアドレスは入れない）");
+    step("メールアドレスを contacts に残す（回答とは別）。振り返りのお知らせメールを、マイページで選べる・止められる");
     // 毎日のアンケート（お金・時間を入れる）
     await page.goto(BASE + "#daily");
     await page.locator(".qid").waitFor();

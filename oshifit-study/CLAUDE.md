@@ -47,7 +47,7 @@ OshiFit は、推し活（ファン活動）を性格と行動から分析し、
   - AI に送るのは得点・性格・推し活の中身・推しの名前など。名前・メールアドレスは送らない
 - アバター：顔の形・髪型などの部品を選んで作る。**写真は使わない**
 - LINE のお知らせ：今井の LINE 公式アカウント（`OSHIFIT_LINE_URL`）。研究の記録とはつながない
-- 振り返りのお知らせメール（2026-12-11 追加、任意）：群B・C がマイページで選ぶと、振り返りができる日の20時ごろにログインのアドレスへ1通。送り元は大学のアカウント（SMTP、パスワードは Secret Manager の `MAIL_PASSWORD`）。Functions の `reminders`（毎日20時）と `mailtest`（開発者ページのテストメール、`/api/mailtest`）。メールアドレスは Firestore に入れない（`contacts/{uid}` は notify と送った記録だけ）。手順は `README_ja.md`
+- 振り返りのお知らせメール（2026-12-11 追加、任意）：群B・C がマイページで選ぶと、振り返りができる日の22時ごろにログインのアドレスへ1通。送り元は大学のアカウント（SMTP、パスワードは Secret Manager の `MAIL_PASSWORD`）。Functions の `reminders`（毎日22時）と `mailtest`（開発者ページのテストメール、`/api/mailtest`）。メールアドレスは `contacts/{uid}` の `email` に残す（2026-12-11、回答とは別。分析の CSV には出さず、開発者ページの contacts.csv で別に書き出す）。手順は `README_ja.md`
 - 質問項目と採点規則は `questionnaire.json` に置き、画面に出す算出式と計算を一致させる
 
 主なファイル（`public/` 以下）：

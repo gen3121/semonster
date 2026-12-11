@@ -112,8 +112,8 @@ function mailer() {
   return (msg) => t.sendMail({ from: m.from, ...msg });
 }
 
-// 毎日 20時（日本時間）に、振り返りができる日になった人へ送る
-exports.reminders = onSchedule({ schedule: "0 20 * * *", timeZone: "Asia/Tokyo", secrets: [MAIL_PASSWORD], timeoutSeconds: 300, memory: "256MiB", retryCount: 0 }, async () => {
+// 毎日 22時（日本時間）に、振り返りができる日になった人へ送る（時刻を変えるときは schedule の「0 22」の22を変えて、functions を公開し直す）
+exports.reminders = onSchedule({ schedule: "0 22 * * *", timeZone: "Asia/Tokyo", secrets: [MAIL_PASSWORD], timeoutSeconds: 300, memory: "256MiB", retryCount: 0 }, async () => {
   const out = await R.runReminders({ db: getFirestore(), auth: getAuth(), send: mailer(), appUrl: MAIL().appUrl });
   console.log("お知らせメール", JSON.stringify(out));
   await getFirestore().doc("ops/mailRuns").set({ last: { ...out, at: FieldValue.serverTimestamp() } }, { merge: true });

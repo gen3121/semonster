@@ -185,18 +185,23 @@ test("参加コード：ops/join があると、同じコードでないと参�
   await assertSucceeds(getDoc(doc(admin(), "ops", "join")));
   await assertSucceeds(setDoc(doc(admin(), "ops", "join"), { code: "NEW123" }));
 });
-test("お知らせメールの希望（contacts）：本人だけが notify を変えられ、送った記録やメールアドレスは書けない。開発者は読める", async () => {
-  const r = doc(me(), "contacts", "u1");
-  await assertFails(setDoc(r, { notify: true, updatedAt: serverTimestamp() }));                       // 登録（participants）の前は不可
+test("連絡先（contacts）：本人だけが、自分のログインのアドレスと notify を書ける。送った記録は書けない。開発者は読める", async () => {
+  const mine = () => env.authenticatedContext("u1", { email: "u1@example.com" }).firestore();
+  const r = doc(mine(), "contacts", "u1");
+  await assertFails(setDoc(r, { email: "u1@example.com", emailAt: serverTimestamp() }));                // 登録（participants）の前は不可
   await setDoc(doc(me(), "participants", "u1"), base);
-  await assertFails(setDoc(r, { notify: true, updatedAt: serverTimestamp(), email: "a@b.jp" }));       // メールアドレスは入れない
-  await assertFails(setDoc(r, { notify: "yes", updatedAt: serverTimestamp() }));
-  await assertSucceeds(setDoc(r, { notify: true, updatedAt: serverTimestamp() }));
+  await assertFails(setDoc(r, { email: "other@example.com", emailAt: serverTimestamp() }));             // ログインと違うアドレスは不可
+  await assertFails(setDoc(r, { email: "u1@example.com", emailAt: new Date() }));                       // 時刻はサーバーの時刻
+  await assertFails(setDoc(r, { email: "u1@example.com", emailAt: serverTimestamp(), name: "今井" }));   // ほかの項目は入れられない
+  await assertSucceeds(setDoc(r, { email: "u1@example.com", emailAt: serverTimestamp() }));
+  await assertFails(setDoc(r, { notify: "yes", updatedAt: serverTimestamp() }, { merge: true }));
+  await assertSucceeds(setDoc(r, { notify: true, updatedAt: serverTimestamp() }, { merge: true }));
   await assertSucceeds(updateDoc(r, { notify: false, updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(r, { email: "x@example.com", emailAt: serverTimestamp() }));
   await assertFails(updateDoc(r, { sent: { c1: true } }));                                              // 送った記録はサーバーだけ
   await assertFails(setDoc(doc(other(), "contacts", "u1"), { notify: false, updatedAt: serverTimestamp() }));
   await assertFails(getDoc(doc(other(), "contacts", "u1")));
-  await assertSucceeds(getDocs(collection(admin(), "contacts")));
+  const got = await getDocs(collection(admin(), "contacts")); assert.equal(got.docs[0].data().email, "u1@example.com", "開発者は読める");
   await assertFails(getDocs(collection(fake(), "contacts")));
   await assertFails(deleteDoc(r));
 });
