@@ -1,6 +1,7 @@
-"""進捗報告 2026/12/11 — 今週の進捗（LINE からの参加・AI の提案文 v6・分析計画の見直し）.
+"""進捗報告 2026/12/11 — 研究の背景・目的・実験内容・今後の予定.
 
-画面の図は src/shots/2612_*.png（実際のアプリ・開発者ページを撮ったもの）。
+画面の図は src/shots/ の実際のアプリ・開発者ページを撮ったもの（2611_*・2612_*）。
+背景の数値は修士論文 第1章（docs/OshiFit_第1章はじめに_まとめ_20261129.md）に合わせる。
 """
 import os
 from PIL import Image
@@ -8,11 +9,12 @@ from oshideck import Deck, L, R
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHOTS = os.path.join(HERE, "shots")
-OUT = os.path.join(HERE, "..", "slides", "10_進捗報告_20261211_LINEからの参加とAIの提案文v6.pptx")
+OUT = os.path.join(HERE, "..", "slides", "10_進捗報告_20261211_研究の背景・目的・実験内容と今後の予定.pptx")
 d = Deck("2026/12/11", title="進捗報告 2026/12/11")
+W = R - L
 
 
-def shot(s, name, x, y, w=None, h=None, pad=0.06, frame=True):
+def shot(s, name, x, y, w=None, h=None, pad=0.06):
     """実際の画面の画像を、枠と影つきで置く。w か h の片方を渡すと、もう片方は縦横比から決める。"""
     p = os.path.join(SHOTS, name + ".png")
     iw, ih = Image.open(p).size
@@ -20,10 +22,19 @@ def shot(s, name, x, y, w=None, h=None, pad=0.06, frame=True):
         w = h * iw / ih
     if h is None:
         h = w * ih / iw
-    if frame:
-        d.box(s, x - pad, y - pad, w + 2 * pad, h + 2 * pad, fill="white", line="line", radius=0.1, shadow=True)
+    d.box(s, x - pad, y - pad, w + 2 * pad, h + 2 * pad, fill="white", line="line", radius=0.1, shadow=True)
     s.shapes.add_picture(p, *[int(v * 914400) for v in (x, y, w, h)])
     return w, h
+
+
+def phone(s, name, x, y, h):
+    """スマートフォンの画面（縦長）を紺の枠で置く。"""
+    p = os.path.join(SHOTS, name + ".png")
+    iw, ih = Image.open(p).size
+    w = h * iw / ih
+    d.box(s, x - 0.05, y - 0.05, w + 0.1, h + 0.1, fill="navy", radius=0.12)
+    s.shapes.add_picture(p, *[int(v * 914400) for v in (x, y, w, h)])
+    return w
 
 
 def caption(s, x, y, w, t):
@@ -31,234 +42,218 @@ def caption(s, x, y, w, t):
 
 
 # 1 ---------------------------------------------------------------- title
-s = d.title_slide("メディアインタラクション研究室　進捗報告", "進捗報告 2026/12/11", "今井元",
+s = d.title_slide("メディアインタラクション研究室　進捗報告", "推し活の持続を支える\nOshiFit の構築と検証", "今井元",
                   "大阪工業大学\nメディアインタラクション研究室",
-                  subtitle=["参加の入口を LINE にまとめた",
-                            dict(t="AI の提案文 v6・プランの選び方の見直し", size=18, bold=False),
-                            dict(t="主要な分析を群B の前後変化に", size=14, bold=False)],
-                  art="ghost_d7")
-d.notes(s, "今週の進捗を報告します。募集の入口を LINE にまとめたこと、アプリの提案文とプランの選び方の見直し、"
-           "不具合の修正、分析計画の見直しの4つです。")
+                  subtitle=["研究の背景・目的・実験内容", dict(t="本実験の準備ができた（参加は LINE から）", size=18, bold=False),
+                            dict(t="今後の予定", size=14, bold=False)],
+                  art="ghost_d7", title_size=30)
+d.notes(s, "OshiFit の研究について、背景、目的、実験の内容、今後の予定の順に報告します。")
 
-# 2 ---------------------------------------------------------------- summary
-s = d.slide("今週やったこと")
-items = [("send", "pink", "募集", "参加の入口を LINE にまとめた",
-          ["LINE 公式アカウントを完成（アイコン・メニュー・配信）", "LINE → アプリの画面で同意して登録", "参加コードは残す（大井先生と確認）"]),
-         ("sparkles", "blue", "アプリ", "提案文を AI の文 v6 に",
-          ["アプリは「良くする軸」3つだけ決める", "中身は AI が一から考える", "プランA・B の選び方を中立に"]),
-         ("gear", "A", "不具合", "Android で数字が打てない",
-          ["キーボードの出入りで画面を描き直していた", "直して、毎日のアンケートでも試験した"]),
-         ("chart", "B", "分析", "主要な分析を見直した",
-          ["主要：群B の前後変化（WHO-5・PSS-J）", "副次：群B 対 群C の ANCOVA"])]
-cw, ch = (R - L - 0.3) / 2, 2.45
-for i, (ic, col, tag, head, body) in enumerate(items):
-    x, y = L + (i % 2) * (cw + 0.3), 1.55 + (i // 2) * (ch + 0.3)
-    d.box(s, x, y, cw, ch, fill="white", line="line", radius=0.12, shadow=True)
-    d.icon(s, ic, x + 0.2, y + 0.2, 0.62, bg=col)
-    d.pill(s, x + 0.98, y + 0.22, 0.85, 0.28, tag, fill=col, size=10.5)
-    d.text(s, x + 0.98, y + 0.52, cw - 1.1, 0.4, head, size=15, bold=True, color="navy", margin=(0, 0, 0, 0))
-    d.text(s, x + 0.25, y + 1.05, cw - 0.4, ch - 1.15, [dict(t=t, bullet=True, bcolor=col) for t in body],
-           size=12.5, margin=(0, 0, 0, 0), after=4)
-d.notes(s, "今週やったことは4つです。募集では、参加の入口を LINE にまとめました。アプリでは、提案文を AI の文 v6 にし、"
-           "プランの選び方を中立にしました。Android で数字が打てない不具合を直し、分析計画も見直しました。")
+# 2 ---------------------------------------------------------------- background 1
+s = d.slide("背景①　ストレスを和らげる手段としての推し活")
+d.bar(s, L, 1.5, 4.4, 4.0, ["平成14年", "平成29年"], [("患者数（万人）", [258, 419])], ["navy"], fmt="0", vmin=0,
+      vmax=500, major=100, point_colors=["8FA3B8", "pink"], title="精神疾患の患者数（万人）", gap=70, legend=False)
+caption(s, L, 5.55, 4.4, "出典：厚生労働省")
+stats = [("6割以上", "Z世代で推しをもった経験がある人"), ("約半数", "推し活の経験者で、生活費への影響を感じる人"),
+         ("+23.7%", "アイドル市場の前年度比")]
+for i, (v, lab) in enumerate(stats):
+    y = 1.5 + i * 1.38
+    d.box(s, 5.2, y, R - 5.2, 1.22, fill="white", line="line", radius=0.12, shadow=True)
+    d.text(s, 5.3, y, 1.75, 1.22, v, size=24, bold=True, color="pink", align="c", anchor="m", margin=(0, 0, 0, 0))
+    d.text(s, 7.1, y, R - 7.25, 1.22, lab, size=12.5, color="text", anchor="m", margin=(0, 0, 0, 0))
+d.box(s, L, 5.95, W, 0.8, fill="sky", radius=0.1,
+      text="メンタル不調が増える中、日常でストレスを和らげる手段の一つとして「推し活」が広がっている",
+      size=13, bold=True, color="navy", align="l", margin=(0.2, 0.03, 0.15, 0.03))
+d.notes(s, "精神疾患の患者数は、平成14年の約258万人から平成29年には約419万人に増えており、日常でストレスを和らげる手段が大切になっています。"
+           "その一つが趣味で、中でも推し活が広がっています。Z世代の6割以上が推しをもった経験があり、アイドル市場も伸びています。"
+           "一方で、推し活の経験者の約半数が生活費への影響を感じています。")
 
-# 3 ---------------------------------------------------------------- LINE account
-s = d.slide("募集①　LINE 公式アカウントを作った")
-rw, rh = shot(s, "2612_line_richmenu", L + 0.06, 1.62, w=5.5)
-caption(s, L, 1.62 + rh + 0.12, 5.62, "リッチメニュー（トーク画面の下に出る6つのボタン）")
-x0 = L + 5.62 + 0.35
-shot(s, "2612_line_icon", x0 + 0.06, 1.62, w=1.45)
-d.text(s, x0 + 1.75, 1.62, R - x0 - 1.75, 1.45, [dict(t="アイコン", size=13, bold=True, color="navy", after=2),
-       dict(t="赤いうちわに水色の「推」。ハートときらきらで推し活らしさを出した", size=11.5, color="text")],
-       margin=(0, 0, 0, 0), anchor="m")
-d.card(s, x0, 3.35, R - x0, 3.4, "用意したもの", [
-    dict(t="設定・あいさつ文・メニュー・アイコン・ステップ配信まで、すぐ公開できる形にした", bullet=True),
-    dict(t="お知らせは LINE から届くが、[[LINE と研究の回答は結びつけない]]", bullet=True, bcolor="pink"),
-], icon="comments", color="pink", bsize=12)
-d.box(s, L, 1.62 + rh + 0.55, 5.62, 6.75 - (1.62 + rh + 0.55), fill="pinkL", radius=0.1,
-      text="友だち追加のあいさつで、アプリの URL と参加コードを送る", size=12.5, bold=True, color="pink",
-      align="l", margin=(0.2, 0.05, 0.15, 0.05))
-d.notes(s, "LINE 公式アカウント「OshiFit（推し活の研究）」を作りました。設定、あいさつ文、リッチメニュー、アイコン、"
-           "ステップ配信まで用意してあり、すぐ公開できます。LINE ではお知らせを送るだけで、研究の回答とは結びつけません。")
-
-# 4 ---------------------------------------------------------------- flow
-s = d.slide("募集②　参加の流れを LINE からに変えた")
-steps = [("globe", "ポータルで\n募集を見る"), ("comments", "LINE で\n友だち追加"), ("send", "あいさつで\nURL と参加コード"),
-         ("book", "アプリで説明を\n読んで同意"), ("check", "参加コードを\n入れて登録")]
-sw = (R - L - 0.2 * 4) / 5
-for i, (ic, t) in enumerate(steps):
-    x = L + i * (sw + 0.2)
-    col = "pink" if i in (1, 2) else "blue"
-    d.box(s, x, 1.55, sw, 1.35, fill="white", line="line", radius=0.12, shadow=True)
-    d.icon(s, ic, x + (sw - 0.55) / 2, 1.65, 0.55, bg=col)
-    d.text(s, x, 2.25, sw, 0.6, t, size=11.5, bold=True, color="navy", align="c", margin=(0, 0, 0, 0), after=0)
-    if i < 4:
-        d.arrow(s, x + sw + 0.03, 2.1, 0.14, 0.24, fill="gray")
-shot(s, "2612_signup", L + 0.06, 3.2, h=3.3)
-caption(s, L, 6.6, 3.2, "登録の画面（参加コードと同意）")
-d.box(s, 4.25, 3.15, R - 4.25, 1.55, fill="panel", radius=0.1)
-d.text(s, 4.4, 3.2, R - 4.55, 1.45, [
-    dict(t="これまで", size=12, bold=True, color="muted", after=2),
-    dict(t="予約フォーム → 対面で説明 → 紙の同意書", size=13.5, color="text", after=8),
-    dict(t="これから", size=12, bold=True, color="pink", after=2),
-    dict(t="LINE → アプリの画面で同意して登録", size=13.5, bold=True, color="navy"),
+# 3 ---------------------------------------------------------------- background 2
+s = d.slide("背景②　推し活には便益と負担（推し疲れ）がある")
+cols = [("heart", "B", "BL", "便益", ["活力・生きがいになる", "つらいときの支えになる", "仲間ができる"]),
+        ("warn", "red", "pinkL", "負担（推し疲れ）", ["睡眠不足（夜ふかし）", "出費がかさむ", "「行かなきゃ」という義務感", "SNS でのほかのファンとの比較"])]
+cw = (W - 0.3) / 2
+for i, (ic, col, bg, head, body) in enumerate(cols):
+    x = L + i * (cw + 0.3)
+    d.box(s, x, 1.5, cw, 2.75, fill=bg, radius=0.12)
+    d.icon(s, ic, x + 0.25, 1.7, 0.62, bg=col)
+    d.text(s, x + 1.05, 1.7, cw - 1.2, 0.62, head, size=17, bold=True, color=col, anchor="m", margin=(0, 0, 0, 0))
+    d.text(s, x + 0.3, 2.5, cw - 0.5, 1.7, [dict(t=t, bullet=True, bcolor=col) for t in body], size=13.5,
+           margin=(0, 0, 0, 0), after=4)
+d.box(s, L, 4.5, W, 2.25, fill="white", line="line", radius=0.12, shadow=True)
+d.icon(s, "scale", L + 0.25, 4.75, 0.7, bg="navy")
+d.text(s, L + 1.2, 4.6, W - 1.4, 2.05, [
+    dict(t="便益と負担は、同じ行動から生まれる", size=16, bold=True, color="navy", after=4),
+    dict(t="例：ライブに行く → 元気が出る／出費と移動の疲れ", size=12.5, color="text", after=6),
+    dict(t="一律に「減らそう」と言うと、楽しさまで奪ってしまう", bullet=True, bcolor="pink", size=12.5),
+    dict(t="本人が選べる形で「何をどう変えるか」を示す支援が必要", bullet=True, bcolor="B", size=12.5, bold=True),
 ], margin=(0, 0, 0, 0), anchor="m")
-d.card(s, 4.25, 4.9, R - 4.25, 1.9, "決めたこと（12/3 大井先生と確認）", [
-    dict(t="参加は [[LINE からだけ]]（LINE を使わない人の案内は外した）", bullet=True),
-    dict(t="参加コードは一度なくしたが、残すことにした", bullet=True),
-    dict(t="先生への報告文・ポータルの掲載文も新しい流れに合わせた", bullet=True),
-], icon="handshake", color="navy", bsize=12)
-d.notes(s, "参加の流れを変えました。これまでは予約フォームから対面で説明し、紙の同意書をもらう形でした。"
-           "これからは、ポータルで募集を見て LINE で友だち追加すると、あいさつでアプリの URL と参加コードが届きます。"
-           "アプリで研究の説明を読んで同意し、参加コードを入れて登録します。参加は LINE からだけにし、参加コードは残すことを大井先生と確認しました。")
+d.notes(s, "推し活には、活力や支え、仲間といった便益がある一方で、睡眠不足や出費、義務感、SNS での比較といった負担、いわゆる推し疲れがあります。"
+           "大切なのは、便益と負担が同じ行動から生まれることです。そのため一律に減らすよう助言すると楽しさまで奪ってしまいます。"
+           "本人が選べる形で、何をどう変えるかを示す支援が必要だと考えました。")
 
-# 5 ---------------------------------------------------------------- consent text
-s = d.slide("募集③　画面で読む「研究の説明」")
-shot(s, "2612_consent", L + 0.06, 1.55, h=5.2)
-x0 = L + 0.06 + 5.2 * 780 / 1558 + 0.4
-d.card(s, x0, 1.55, R - x0, 2.35, "紙の同意書の項目を画面に移した", [
-    dict(t="AI に送る内容と、名前・メールは送らないこと", bullet=True),
-    dict(t="LINE と研究の回答は結びつけないこと", bullet=True),
-    dict(t="同意の撤回は研究用の番号をメールで（2027/2/1 まで）", bullet=True),
-], icon="clip", color="blue", bsize=12)
-d.card(s, x0, 4.1, R - x0, 2.65, "文の見直し", [
-    dict(t="見出しを「参加後、体験してもらうこと」に変えた", bullet=True),
-    dict(t="「参加は自由です」は一度消したが、[[倫理審査で求められる内容]]なので戻した", bullet=True, bcolor="pink"),
-], icon="pen", color="pink", bsize=12)
-d.notes(s, "登録の画面から開ける研究の説明です。紙の同意書にあった項目を、画面で読める形に移しました。"
-           "「参加は自由です」の欄は一度消しましたが、倫理審査で求められる内容なので戻しています。")
+# 4 ---------------------------------------------------------------- related work
+s = d.slide("背景③　先行研究の課題")
+gaps = [("1", "便益と負担を同時に扱う定量研究が少ない", "多くは便益か負担のどちらか一方だけを調べている"),
+        ("2", "個人差の扱いが記述にとどまる", "性格などで、どう支援を変えればよいかまでは示されていない"),
+        ("3", "個人を支援する仕組みがない", "記録を見せるだけでは、行動は変わりにくい（Li et al., 2010；Choe et al., 2014）")]
+for i, (n, h, b) in enumerate(gaps):
+    y = 1.5 + i * 1.3
+    d.box(s, L, y, W, 1.12, fill="white", line="line", radius=0.12, shadow=True)
+    d.circle(s, L + 0.25, y + 0.21, 0.7, "navy", text=n, size=22, bold=True, color="white", align="c", margin=(0, 0, 0, 0))
+    d.text(s, L + 1.2, y + 0.06, W - 1.4, 1.0, [dict(t=h, size=15, bold=True, color="navy", after=3),
+                                               dict(t=b, size=12, color="muted")], margin=(0, 0, 0, 0), anchor="m")
+d.box(s, L, 5.5, W, 1.25, fill="sky", radius=0.1)
+d.icon(s, "bulb", L + 0.25, 5.78, 0.7, bg="blue")
+d.text(s, L + 1.2, 5.55, W - 1.4, 1.15, [
+    dict(t="手がかり", size=12, bold=True, color="blue", after=2),
+    dict(t="将来の自分をアバターで見せると行動が変わる（Hershfield et al., 2011）", size=12.5, after=2),
+    dict(t="予測は、不確かさ（幅）とともに見せると正しく受け取られる（Kay et al., 2016）", size=12.5),
+], margin=(0, 0, 0, 0), anchor="m")
+d.notes(s, "先行研究には3つの課題があります。便益と負担を同時に扱った定量研究が少ないこと、個人差の扱いが記述にとどまること、"
+           "そして個人を支援する仕組みがないことです。手がかりとして、将来の自分をアバターで見せる研究と、予測を幅とともに見せる研究を使いました。")
 
-# 6 ---------------------------------------------------------------- AI v6
-s = d.slide("アプリ①　提案文を AI の文 v6 にした")
-cw_ = 4.95 * 740 / 1307
-_, chh = shot(s, "2612_ai_card", R - cw_ - 0.06, 1.55, h=4.95)
-caption(s, R - 3.4, 6.6, 3.4, "提案のカード（中身は AI の見本の文）")
-lw = R - cw_ - 0.5 - L
-# 型 → 軸3つ → AI
-flow = [("sliders", "navy", "アプリの式", "15の型から「良くする軸」を3つ決めるだけ"),
-        ("sparkles", "pink", "AI", "題名・やり方・合う理由・相性の悪い組み合わせを、型にとらわれず一から考える"),
-        ("shield", "B", "根拠欄", "「この形での効果はまだ確かめられていない」と書き、もとにした型の根拠はたたむ")]
-for i, (ic, col, h, t) in enumerate(flow):
-    y = 1.55 + i * 1.12
-    d.box(s, L, y, lw, 0.95, fill="white", line="line", radius=0.1, shadow=True)
-    d.icon(s, ic, L + 0.15, y + 0.2, 0.55, bg=col)
-    d.text(s, L + 0.85, y + 0.06, lw - 0.95, 0.85, [dict(t=h, size=13, bold=True, color="navy", after=1),
-                                                    dict(t=t, size=11.5, color="text")], margin=(0, 0, 0, 0), anchor="m")
-    if i < 2:
-        d.arrow(s, L + 0.3, y + 0.96, 0.25, 0.15, fill="gray", direction="d")
-d.box(s, L, 4.95, lw, 1.85, fill="panel", radius=0.1)
-d.text(s, L + 0.15, 5.0, lw - 0.3, 1.75, [
-    dict(t="そのほか", size=12.5, bold=True, color="navy", after=3),
-    dict(t="ほかのファンとつながる場は、URL ではなく探し方で示す", bullet=True),
-    dict(t="Gemini を先に使い、止まったら別のモデルで頼み直す（1回 22 秒・全体 60 秒まで。v6 は約 16 秒）", bullet=True),
+# 5 ---------------------------------------------------------------- purpose
+s = d.slide("研究の目的とリサーチクエスチョン")
+d.box(s, L, 1.5, W, 1.5, fill="navy", radius=0.12)
+d.text(s, L + 0.3, 1.55, W - 0.6, 1.4, [
+    dict(t="目的", size=12.5, bold=True, color="sky2", after=3),
+    dict(t="本人が選べる推し活の整え方と、「今のまま」と「整えた」場合の28日後の見込みを、アバターで見せる OshiFit を作り、有用性を確かめる",
+         size=15, bold=True, color="white"),
+], margin=(0, 0, 0, 0), anchor="m")
+rqs = [("RQ1", "blue", "性格と推し活の行動は、幸福度・推し疲れとどう関係し、どの程度予測できるか", "予備調査（215名）"),
+       ("RQ2", "pink", "約28日間使うと、幸福度と推し疲れはどう変わるか", "本実験（群A・B・C）"),
+       ("RQ3", "B", "推し疲れの原因に気づき、行動を変えた人は、システムを役に立つと評価するか", "本実験（最後の調査）")]
+for i, (rq, col, q, src) in enumerate(rqs):
+    y = 3.25 + i * 1.18
+    d.box(s, L, y, W, 1.0, fill="white", line="line", radius=0.12, shadow=True)
+    d.pill(s, L + 0.2, y + 0.3, 0.9, 0.4, rq, fill=col, size=14)
+    d.text(s, L + 1.3, y, 5.6, 1.0, q, size=13.5, bold=True, color="navy", anchor="m", margin=(0, 0, 0, 0))
+    d.text(s, L + 7.0, y, W - 7.1, 1.0, src, size=11.5, color="muted", anchor="m", margin=(0, 0, 0, 0))
+d.notes(s, "目的は、本人が選べる推し活の整え方と、今のままの場合と整えた場合の28日後の見込みをアバターで見せる OshiFit を作り、"
+           "有用性を確かめることです。リサーチクエスチョンは3つで、RQ1は予備調査、RQ2とRQ3は本実験で確かめます。")
+
+# 6 ---------------------------------------------------------------- system
+s = d.slide("システム：OshiFit の画面の流れ")
+screens = [("2611_avatar", "① アバターを作る", "写真は使わず部品で"), ("2611_analysis", "② 分析", "5つの要素と幸福度・ストレス"),
+           ("2612_future", "③ 2つの未来", "AI が推しに合わせた提案"), ("2611_home", "④ 約28日間の記録", "毎日と4日ごとの振り返り")]
+ph = 3.75
+for i, (n, t, sub) in enumerate(screens):
+    x = L + 0.12 + i * 2.3
+    w = phone(s, n, x, 1.5, ph)
+    d.text(s, x - 0.2, 5.35, w + 0.4, 0.3, t, size=12.5, bold=True, color="navy", align="c", margin=(0, 0, 0, 0))
+    d.text(s, x - 0.3, 5.65, w + 0.6, 0.3, sub, size=10.5, color="muted", align="c", margin=(0, 0, 0, 0))
+d.box(s, L, 6.05, W, 0.7, fill="panel", radius=0.1,
+      text="設計の決まり：「今のまま」を常に選べる／利点と負担を一緒に見せる／見込みは幅とともに示す",
+      size=11.5, bold=True, color="navy", align="l", margin=(0.2, 0.03, 0.15, 0.03))
+d.notes(s, "OshiFit はスマートフォンで動くウェブアプリです。アバターを作り、推し活の状態を5つの要素と幸福度・ストレスで見せたあと、"
+           "今のままのプランAと、提案を取り入れたプランBの28日後を並べて見せます。提案の文は AI がその人の推しに合わせて書きます。"
+           "選んだあとは約28日間、毎日のアンケートと4日ごとの振り返りで記録します。")
+
+# 7 ---------------------------------------------------------------- experiment: flow & groups
+s = d.slide("実験内容①　参加の流れと3つの群")
+flow = [("comments", "pink", "LINE で\n友だち追加"), ("book", "blue", "画面で説明を\n読んで同意"), ("list", "blue", "質問に答える\n（約12分）"),
+        ("user", "blue", "アバター→\n分析")]
+fw = 1.55
+for i, (ic, col, t) in enumerate(flow):
+    y = 1.5 + i * 1.32
+    d.box(s, L, y, fw + 0.55, 1.1, fill="white", line="line", radius=0.12, shadow=True)
+    d.icon(s, ic, L + 0.15, y + 0.27, 0.55, bg=col)
+    d.text(s, L + 0.8, y, fw - 0.15, 1.1, t, size=11.5, bold=True, color="navy", anchor="m", margin=(0, 0, 0, 0), after=0)
+    if i < 3:
+        d.arrow(s, L + 0.97, y + 1.12, 0.22, 0.18, fill="gray", direction="d")
+gx = L + fw + 0.95
+d.arrow(s, gx - 0.35, 3.3, 0.25, 0.4, fill="gray")
+groups = [("群A", "8FA3B8", "すでに良好", "提案はなし。記録だけ続ける"),
+          ("群B", "blue", "プランB を選んだ人", "提案を取り入れて推し活を整える"),
+          ("群C", "B", "プランA を選んだ人", "今のままの推し活を続ける")]
+gw = R - gx - 2.35
+for i, (g, col, h, b) in enumerate(groups):
+    y = 1.5 + i * 1.18
+    d.box(s, gx, y, gw, 1.02, fill="white", line="line", radius=0.12, shadow=True)
+    d.circle(s, gx + 0.15, y + 0.16, 0.7, col, text=g, size=13, bold=True, color="white", align="c", margin=(0, 0, 0, 0))
+    d.text(s, gx + 1.0, y + 0.05, gw - 1.1, 0.95, [dict(t=h, size=13, bold=True, color="navy", after=2),
+                                                   dict(t=b, size=11, color="muted")], margin=(0, 0, 0, 0), anchor="m")
+shot(s, "2612_choice", R - 2.15, 1.55, w=2.1)
+caption(s, R - 2.2, 1.55 + 2.1 * 566 / 780 + 0.12, 2.2, "選ぶボタン（同じ見た目）")
+d.box(s, gx, 5.15, R - gx, 1.6, fill="sky", radius=0.1)
+d.text(s, gx + 0.2, 5.2, R - gx - 0.4, 1.5, [
+    dict(t="群は本人が選ぶ（くじで割り付けない）", size=13, bold=True, color="navy", after=3),
+    dict(t="プランA・B のボタンは同じ見た目。並び順は人ごとにくじで決める", bullet=True),
+    dict(t="選んだ群は途中で変えられない", bullet=True),
 ], size=11.5, margin=(0, 0, 0, 0), anchor="m")
-d.notes(s, "提案文を AI の文 v6 にしました。アプリの式は、15の型から良くする軸を3つ決めるだけにし、"
-           "題名ややり方などの中身は、AI がその人と推しに合わせて一から考えます。"
-           "AI の案は効果がまだ確かめられていないので、根拠欄にそう書き、もとにした型の根拠はたたんで見せます。"
-           "右の画面の提案の文は、試験用の見本の文です。")
+d.notes(s, "参加者は LINE で友だち追加し、アプリで説明を読んで同意してから、約12分の質問に答えます。"
+           "すでに良好な人は群Aとして提案はなく、記録だけを続けます。それ以外の人は2つの未来を見て、プランBを選べば群B、プランAを選べば群Cになります。"
+           "群は本人が選ぶので、選び方が偏らないよう、2つのボタンを同じ見た目にし、並び順をくじで決めています。")
 
-# 7 ---------------------------------------------------------------- plan choice
-s = d.slide("アプリ②　プランA・B の選び方を中立にした")
-pw = 4.6
-_, ph = shot(s, "2612_choice", L + 0.06, 1.65, w=pw)
-caption(s, L, 1.65 + ph + 0.12, pw + 0.12, "2つの未来の画面の下にある選ぶボタン")
-x0 = L + pw + 0.5
-d.card(s, x0, 1.55, R - x0, 2.6, "変えたこと", [
-    dict(t="2つのボタンを[[同じ見た目]]にした", bullet=True),
-    dict(t="並び順は人ごとにくじで決めて記録する（choiceOrder）", bullet=True),
-    dict(t="「どちらを選んでも研究に役立ちます」と添えた", bullet=True),
-], icon="scale", color="blue", bsize=12)
-d.card(s, x0, 4.35, R - x0, 2.45, "ねらい", [
-    dict(t="ボタンの目立ち方や位置で、選ぶプランが偏らないようにする", bullet=True),
-    dict(t="並び順と選んだプランの表を分析の手順4に足した", bullet=True),
-], icon="target", color="navy", bsize=12)
-yb = 1.65 + ph + 0.55
-d.box(s, L, yb, pw + 0.12, 6.8 - yb, fill="BL", radius=0.1,
-      text="「今のままで続ける」も大切な選び方として、同じ重さで見せる", size=12.5, bold=True, color="B",
-      align="l", margin=(0.2, 0.05, 0.15, 0.05))
-d.notes(s, "プランA・B の選び方を中立にしました。2つのボタンを同じ見た目にし、並び順は人ごとにくじで決めて記録します。"
-           "ボタンの目立ち方や位置で選ぶプランが偏らないようにするためです。")
+# 8 ---------------------------------------------------------------- experiment: schedule & measures
+s = d.slide("実験内容②　約28日間の記録と測るもの")
+x0, x1, yb = L + 0.3, R - 0.3, 2.35
+d.line(s, x0, yb, x1, yb, color="navy", width=2.5)
+dx = (x1 - x0) / 28
+marks = [(0, "開始", "質問・アバター・群", "navy")] + [(4 * k, f"{k}回目", "WHO-5 も" if k == 3 else "", "blue") for k in range(1, 7)] + \
+        [(28, "最後の調査", "28日目から", "pink")]
+for day, lab, sub, col in marks:
+    x = x0 + day * dx
+    d.circle(s, x - 0.13, yb - 0.13, 0.26, col)
+    d.text(s, x - 0.6, 1.5, 1.2, 0.3, f"{day}日目", size=10.5, color="muted", align="c", margin=(0, 0, 0, 0))
+    d.text(s, x - 0.62, yb + 0.22, 1.24, 0.3, lab, size=11.5, bold=True, color=col, align="c", margin=(0, 0, 0, 0))
+    if sub:
+        d.text(s, x - 0.7, yb + 0.5, 1.4, 0.3, sub, size=10, color="muted", align="c", margin=(0, 0, 0, 0))
+d.pill(s, x0 + 4 * dx - 0.45, 1.82, 3 * 4 * dx + 0.9, 0.3, "振り返り：4日ごとに全6回（約1分）", fill="sky2", color="navy", size=11)
+d.box(s, L, 3.25, W, 0.5, fill="BL", radius=0.1,
+      text="毎日：今日のアンケート（約1分）— 気分・推し活に使ったお金と時間・負担・提案を行ったか", size=12, bold=True,
+      color="B", align="l", margin=(0.2, 0.03, 0.15, 0.03))
+d.table(s, L, 4.0, W, [
+    ["測るもの", "尺度", "いつ"],
+    ["幸福度", "WHO-5（6段階・5項目）", "開始・3回目の振り返り・最後"],
+    ["ストレス", "PSS-J（14項目）", "開始・最後"],
+    ["推し疲れ", "推し活の負担の質問（8項目）", "開始・振り返りごと・最後"],
+    ["性格", "TIPI-J（5件法）", "開始"],
+], colw=[1.6, 3.6, 3.9], rowh=0.5, size=12, first_col_bold=True)
+d.notes(s, "開始してから約28日間、毎日1分のアンケートに答えてもらい、4日ごとに6回振り返ります。3回目の振り返りでは WHO-5 も聞きます。"
+           "28日目からは最後の調査を開き、開始時と比べます。幸福度は WHO-5、ストレスは PSS-J で測ります。")
 
-# 8 ---------------------------------------------------------------- admin pilot
-s = d.slide("アプリ③　開発者ページでプレ実験の参加者を管理")
-_, ah = shot(s, "2612_admin_pilot", L + (R - L - 7.6) / 2, 1.6, w=7.6)
-caption(s, L, 1.6 + ah + 0.12, R - L, "開発者ページの参加者の表（見本のデータ）")
-y0 = 1.6 + ah + 0.5
-cw2 = (R - L - 0.3) / 2
-d.card(s, L, y0, cw2, 6.75 - y0, "できるようになったこと", [
-    dict(t="今いる参加者をまとめてプレ実験にする", bullet=True),
-    dict(t="表の「プレ実験」の欄で1人ずつ入れる・外す", bullet=True),
-], icon="userGroup", color="blue", bsize=12)
-d.card(s, L + cw2 + 0.3, y0, cw2, 6.75 - y0, "データの扱い", [
-    dict(t="プレ実験の人は分析から外す（pilot 列が 1）", bullet=True),
-    dict(t="一覧を読み書きできるのは研究者だけ", bullet=True),
-], icon="lock", color="navy", bsize=12)
-d.notes(s, "開発者ページから、プレ実験の参加者を入れたり外したりできるようにしました。プレ実験の人は CSV の pilot 列が1になり、"
-           "本実験の分析から外せます。画面の参加者は見本のデータです。")
+# 9 ---------------------------------------------------------------- experiment: analysis
+s = d.slide("実験内容③　分析の計画")
+rows = [("主要", "pink", "群B の前後変化", "WHO-5・PSS-J を開始と最後で比べる。効果量と信頼区間で報告"),
+        ("副次", "blue", "群B 対 群C", "開始時の値をそろえて比べる（共分散分析）"),
+        ("そのほか", "navy", "毎日の記録・見込みの当たり方", "途中までの人の記録も混合モデルで使う。28日後の見込みを実際の値と比べる")]
+for i, (tag, col, h, b) in enumerate(rows):
+    y = 1.5 + i * 1.2
+    d.box(s, L, y, W, 1.02, fill="white", line="line", radius=0.12, shadow=True)
+    d.pill(s, L + 0.2, y + 0.33, 1.1, 0.36, tag, fill=col, size=12)
+    d.text(s, L + 1.5, y + 0.05, W - 1.7, 0.95, [dict(t=h, size=14.5, bold=True, color="navy", after=2),
+                                                dict(t=b, size=11.5, color="muted")], margin=(0, 0, 0, 0), anchor="m")
+cw2 = (W - 0.3) / 2
+d.card(s, L, 5.2, cw2, 1.55, "群B を主要にした理由", [
+    dict(t="群C（今のまま）を選ぶ人は少ない見込み", bullet=True),
+    dict(t="実現可能性の研究として位置づける", bullet=True),
+], icon="question", color="A", bsize=11.5)
+d.card(s, L + cw2 + 0.3, 5.2, cw2, 1.55, "データの扱い", [
+    dict(t="プレ実験の人は本実験の分析から外す", bullet=True),
+    dict(t="外さない場合も感度分析として出す", bullet=True),
+], icon="db", color="navy", bsize=11.5)
+d.notes(s, "主要な分析は、群Bの開始時と最後の WHO-5・PSS-J の変化です。群Cを選ぶ人は少ない見込みなので、群B対群Cの比較は副次的な分析にし、"
+           "実現可能性の研究として効果量と信頼区間で報告します。プレ実験の参加者は本実験の分析から外します。")
 
-# 9 ---------------------------------------------------------------- Android bug
-s = d.slide("不具合　Android で数字が打てなかった")
-cols = [("warn", "red", "起きたこと", ["Pixel・Chrome・Gboard で、年齢の欄に数字が入らない", "12/3 に報告を受けた"]),
-        ("search", "A", "原因", ["キーボードが出入りすると画面の高さが変わる", "そのたびに画面を描き直し、入力中の欄が消えていた"]),
-        ("check", "B", "直したこと", ["高さが変わっても描き直さないようにした", "毎日のアンケートの「お金」の欄でも確かめた"])]
-cw3 = (R - L - 0.6) / 3
-for i, (ic, col, h, body) in enumerate(cols):
-    x = L + i * (cw3 + 0.3)
-    d.box(s, x, 1.6, cw3, 3.0, fill="white", line="line", radius=0.12, shadow=True)
-    d.icon(s, ic, x + (cw3 - 0.7) / 2, 1.8, 0.7, bg=col)
-    d.text(s, x, 2.62, cw3, 0.4, h, size=15, bold=True, color="navy", align="c", margin=(0, 0, 0, 0))
-    d.text(s, x + 0.2, 3.1, cw3 - 0.4, 1.45, [dict(t=t, bullet=True, bcolor=col) for t in body], size=12,
-           margin=(0, 0, 0, 0))
-    if i < 2:
-        d.arrow(s, x + cw3 + 0.06, 2.95, 0.18, 0.3, fill="gray")
-d.box(s, L, 4.85, R - L, 1.9, fill="panel", radius=0.1)
-d.icon(s, "code", L + 0.2, 5.4, 0.7, bg="navy")
-d.text(s, L + 1.1, 4.9, R - L - 1.3, 1.8, [
-    dict(t="自動試験に足した", size=14, bold=True, color="navy", after=4),
-    dict(t="スマートフォンの画面で、数字を打つたびに画面の高さを変えても、順に打てて Backspace で消せることを確かめる", bullet=True),
-    dict(t="年齢の欄（開始時の質問）と、お金の欄（毎日のアンケート）の2か所", bullet=True),
-], size=12, margin=(0, 0, 0, 0), anchor="m")
-d.notes(s, "Android で数字が打てない不具合がありました。キーボードが出入りするたびに画面を描き直していたのが原因です。"
-           "描き直さないように直し、年齢の欄と毎日のアンケートのお金の欄で、自動試験でも確かめるようにしました。")
-
-# 10 --------------------------------------------------------------- analysis plan
-s = d.slide("分析　主要な分析を見直した")
-d.table(s, L, 1.6, R - L, [
-    ["", "これまで", "これから"],
-    ["主要な分析", "群B 対 群C の比較（ANCOVA）", "群B の前後変化（WHO-5・PSS-J）"],
-    ["副次的な分析", "—", "群B 対 群C の ANCOVA"],
-    ["報告のしかた", "有意差の検定", "実現可能性の研究として、効果量と信頼区間"],
-], colw=[1.9, 3.3, 3.9], rowh=0.6, size=12.5, align=["l", "l", "l"], first_col_bold=True,
-    fills={(1, 2): "BL", (2, 2): "BL", (3, 2): "BL"})
-d.card(s, L, 4.3, (R - L - 0.3) / 2, 2.5, "見直した理由", [
-    dict(t="群C（プランA を選んだ人）は集まらない見込み", bullet=True),
-    dict(t="人数の少ない比較を主要にすると、結論が出しにくい", bullet=True),
-], icon="question", color="A", bsize=12)
-d.card(s, L + (R - L) / 2 + 0.15, 4.3, (R - L - 0.3) / 2, 2.5, "分析の手順に足したもの", [
-    dict(t="手順4：ボタンの並び順と選んだプランの表", bullet=True),
-    dict(t="手順7：軸ごとの効果のまとめ（s7_axis_effects.csv）", bullet=True),
-], icon="chart", color="B", bsize=12)
-d.notes(s, "分析計画を見直しました。群C は集まらない見込みのため、群B の前後変化を主要な分析にし、"
-           "群B 対 群C の ANCOVA は副次的な分析にします。実現可能性の研究として、効果量と信頼区間で報告します。")
-
-# 11 --------------------------------------------------------------- next
-s = d.slide("来週やること")
-nxt = [("rocket", "pink", "LINE 公式アカウントを公開し、募集を始める"),
-       ("flask", "blue", "プレ実験の参加者を登録して、登録から振り返りまで通しで確かめる"),
-       ("bell", "navy", "研究版を最新の仕様で公開する（倫理の変更届を確かめてから）")]
-for i, (ic, col, t) in enumerate(nxt):
-    y = 1.65 + i * 1.15
-    d.box(s, L, y, R - L, 0.95, fill="white", line="line", radius=0.12, shadow=True)
-    d.icon(s, ic, L + 0.2, y + 0.17, 0.62, bg=col)
-    d.text(s, L + 1.05, y, R - L - 1.2, 0.95, t, size=15, bold=True, color="navy", anchor="m", margin=(0, 0, 0, 0))
-d.box(s, L, 5.25, R - L, 1.5, fill="AL", radius=0.12)
-d.text(s, L + 0.25, 5.3, R - L - 0.5, 1.4, [
-    dict(t="相談したいこと", size=14, bold=True, color="A", after=4),
-    dict(t="募集を始める日と、プレ実験に入ってもらう人数", bullet=True, bcolor="A"),
-    dict(t="受付の締め切り（2027/1/20）までに必要な人数が集まるか", bullet=True, bcolor="A"),
-], size=12.5, margin=(0, 0, 0, 0), anchor="m")
-d.notes(s, "来週は、LINE 公式アカウントを公開して募集を始め、プレ実験の参加者で通しの確認をします。"
-           "募集を始める日とプレ実験の人数について相談させてください。")
+# 10 --------------------------------------------------------------- schedule
+s = d.slide("今後の予定")
+items = [("12月中旬", "pink", "募集を始める", "LINE 公式アカウントを公開し、ポータルで募集。プレ実験で通しの確認"),
+         ("12/15", "navy", "CHIIR 2027 の採否の通知", "Short Paper（投稿済み）"),
+         ("〜1/20", "pink", "参加の受付", "最後に始めた人の最後の調査は2月中旬〜下旬"),
+         ("1/29", "blue", "修士論文の提出", "結果と考察を書き足す（それまでに集まった分で分析）"),
+         ("2/1", "gray", "同意の撤回の期限", ""),
+         ("2/17", "blue", "口頭試問", "")]
+for i, (dt, col, h, b) in enumerate(items):
+    y = 1.5 + i * 0.86
+    d.pill(s, L, y + 0.2, 1.35, 0.38, dt, fill=col, size=12)
+    d.text(s, L + 1.55, y, 3.3, 0.78, h, size=14, bold=True, color="navy", anchor="m", margin=(0, 0, 0, 0))
+    d.text(s, L + 4.9, y, W - 4.9, 0.78, b, size=11.5, color="muted", anchor="m", margin=(0, 0, 0, 0))
+    if i < len(items) - 1:
+        d.line(s, L + 0.1, y + 0.82, R, y + 0.82, color="line", width=1)
+d.notes(s, "今後は、12月中旬に LINE 公式アカウントを公開して募集を始めます。参加の受付は1月20日までです。"
+           "修士論文は1月29日に提出し、それまでに集まった分で分析します。口頭試問は2月17日です。")
 
 d.save(OUT)
 print("saved", OUT)
