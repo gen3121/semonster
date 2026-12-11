@@ -58,26 +58,74 @@ const card = (x, y, label, sub, mood, col, vals, bar) => `
     <rect x="100" y="428" width="126" height="18" rx="9" fill="#EEF2F7"/><rect x="100" y="428" width="${126 * bar}" height="18" rx="9" fill="${col}"/>
   </g>`;
 
-// うちわを持つファン（横向きではなく正面）
-const fan = (x, y) => `
-  <g transform="translate(${x},${y})">
-    <!-- 体と腕 -->
-    <path d="M-110 330 Q-110 170 0 170 Q110 170 110 330 Z" fill="${C.mizu}"/>
-    <path d="M70 200 Q150 150 168 40" fill="none" stroke="${C.skin}" stroke-width="34" stroke-linecap="round"/>
-    <!-- うちわ -->
-    <rect x="158" y="-10" width="18" height="90" rx="9" fill="${C.red}"/>
-    <circle cx="167" cy="-80" r="92" fill="#fff"/>
-    <circle cx="167" cy="-80" r="84" fill="${C.red}"/>
-    ${heart(167, -78, 92, '#fff')}
-    ${star(110, -140, 30, C.mizu)}${star(232, -30, 22, '#fff')}
-    <circle cx="168" cy="40" r="22" fill="${C.skin}"/>
+// 推し活をしている人（陰影つき）：片手でうちわ、片手でペンライトを掲げて応援している
+const fan = (x, y, s = 1) => `
+  <defs>
+    <radialGradient id="fSkin" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#FCE3D3"/><stop offset=".7" stop-color="#F4CDB5"/><stop offset="1" stop-color="#E8B497"/></radialGradient>
+    <linearGradient id="fHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3129"/><stop offset="1" stop-color="#2A1B17"/></linearGradient>
+    <linearGradient id="fHood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6FD3F1"/><stop offset="1" stop-color="#2FA9D3"/></linearGradient>
+    <radialGradient id="fIris" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#8A5A3C"/><stop offset="1" stop-color="#3B2418"/></radialGradient>
+    <radialGradient id="fGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#BFF0FF" stop-opacity=".95"/><stop offset=".5" stop-color="#49C5EA" stop-opacity=".45"/><stop offset="1" stop-color="#49C5EA" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g transform="translate(${x},${y}) scale(${s})">
+    <!-- ペンライト（左手） -->
+    <ellipse cx="-168" cy="-150" rx="70" ry="150" fill="url(#fGlow)"/>
+    <rect x="-180" y="-270" width="26" height="210" rx="13" fill="#DFF7FF" stroke="#49C5EA" stroke-width="5"/>
+    <rect x="-184" y="-70" width="34" height="80" rx="10" fill="#2E3A48"/>
+    <!-- 後ろ髪 -->
+    <path d="M-96 -20 C-112 -130 -50 -150 0 -150 C50 -150 112 -130 96 -20 L100 70 C80 96 60 100 40 96 L-40 96 C-60 100 -80 96 -100 70Z" fill="url(#fHair)"/>
+    <!-- 体（パーカー） -->
+    <path d="M-170 340 C-172 220 -130 170 -48 150 L48 150 C130 170 172 220 170 340Z" fill="url(#fHood)"/>
+    <path d="M-60 148 C-40 190 40 190 60 148 C40 160 -40 160 -60 148Z" fill="#2595BE"/>
+    <path d="M-18 180 L-24 250 M18 180 L24 250" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-24" cy="254" r="6" fill="#fff"/><circle cx="24" cy="254" r="6" fill="#fff"/>
+    <!-- 首 -->
+    <path d="M-28 80 L-30 156 C-10 170 10 170 30 156 L28 80Z" fill="#EDBFA4"/>
+    <path d="M-28 110 C-10 124 10 124 28 110 L28 96 C10 110 -10 110 -28 96Z" fill="#D9A285" opacity=".6"/>
+    <!-- 左腕（ペンライト） -->
+    <path d="M-120 182 C-170 160 -196 90 -180 10" fill="none" stroke="url(#fHood)" stroke-width="58" stroke-linecap="round"/>
+    <path d="M-196 -10 C-206 -40 -150 -48 -146 -20 C-142 6 -150 26 -170 28 C-192 30 -196 14 -196 -10Z" fill="url(#fSkin)"/>
+    <path d="M-192 -18 C-176 -22 -160 -22 -148 -16 M-194 0 C-178 -4 -162 -4 -150 2" stroke="#D9A285" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- 右腕（うちわ） -->
+    <path d="M120 182 C170 160 200 100 190 20" fill="none" stroke="url(#fHood)" stroke-width="58" stroke-linecap="round"/>
+    <rect x="184" y="-80" width="18" height="110" rx="9" fill="${C.red}"/>
+    <g transform="rotate(8 193 -170)">
+      <circle cx="193" cy="-170" r="100" fill="#fff"/>
+      <circle cx="193" cy="-170" r="92" fill="${C.red}"/>
+      ${heart(193, -168, 96, '#fff')}
+      ${star(132, -232, 32, C.mizu)}${star(262, -112, 22, '#fff')}
+    </g>
+    <path d="M168 -6 C162 -34 222 -40 222 -12 C224 14 214 30 194 32 C172 32 166 18 168 -6Z" fill="url(#fSkin)"/>
+    <path d="M172 -14 C188 -18 204 -18 218 -12 M170 4 C186 0 202 0 216 6" stroke="#D9A285" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- 耳 -->
+    <ellipse cx="-88" cy="14" rx="14" ry="22" fill="#EDBFA4"/><ellipse cx="88" cy="14" rx="14" ry="22" fill="#EDBFA4"/>
     <!-- 顔 -->
-    <rect x="-20" y="120" width="40" height="56" fill="${C.skin}"/>
-    <ellipse cx="0" cy="60" rx="92" ry="100" fill="${C.skin}"/>
-    <path d="M-98 70 Q-104 -56 0 -54 Q104 -56 98 70 Q92 6 54 -6 Q10 24 -46 -4 Q-86 6 -98 70Z" fill="${C.hair}"/>
-    <path d="M-44 60 q12 -14 24 0 M20 60 q12 -14 24 0" fill="none" stroke="${C.ink}" stroke-width="7" stroke-linecap="round"/>
-    <ellipse cx="-56" cy="88" rx="14" ry="9" fill="#FF9DB5" opacity=".8"/><ellipse cx="56" cy="88" rx="14" ry="9" fill="#FF9DB5" opacity=".8"/>
-    <path d="M-22 100 Q0 124 22 100" fill="none" stroke="${C.ink}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M0 -112 C70 -112 92 -52 88 8 C84 70 46 108 0 112 C-46 108 -84 70 -88 8 C-92 -52 -70 -112 0 -112Z" fill="url(#fSkin)"/>
+    <!-- 眉 -->
+    <path d="M-62 -30 C-50 -40 -30 -42 -16 -36 M16 -36 C30 -42 50 -40 62 -30" fill="none" stroke="#3A241C" stroke-width="6" stroke-linecap="round"/>
+    <!-- 目 -->
+    <g>
+      <path d="M-66 0 C-56 -22 -24 -22 -14 0 C-24 12 -56 12 -66 0Z" fill="#fff"/>
+      <circle cx="-40" cy="-2" r="14" fill="url(#fIris)"/><circle cx="-40" cy="-2" r="6" fill="#1B110C"/>
+      <circle cx="-35" cy="-8" r="5" fill="#fff"/><circle cx="-45" cy="4" r="2.5" fill="#fff" opacity=".8"/>
+      <path d="M-68 0 C-56 -24 -24 -24 -12 -2" fill="none" stroke="#1B110C" stroke-width="5" stroke-linecap="round"/>
+      <path d="M14 0 C24 -22 56 -22 66 0 C56 12 24 12 14 0Z" fill="#fff"/>
+      <circle cx="40" cy="-2" r="14" fill="url(#fIris)"/><circle cx="40" cy="-2" r="6" fill="#1B110C"/>
+      <circle cx="45" cy="-8" r="5" fill="#fff"/><circle cx="35" cy="4" r="2.5" fill="#fff" opacity=".8"/>
+      <path d="M12 -2 C24 -24 56 -24 68 0" fill="none" stroke="#1B110C" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <!-- 鼻・ほお・口（応援して笑っている） -->
+    <path d="M2 18 C6 30 4 38 -6 40" fill="none" stroke="#D49A7C" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="-56" cy="34" rx="16" ry="9" fill="#FF9DB5" opacity=".55"/><ellipse cx="56" cy="34" rx="16" ry="9" fill="#FF9DB5" opacity=".55"/>
+    <path d="M-28 58 C-18 84 18 84 28 58 C10 64 -10 64 -28 58Z" fill="#8E2A32"/>
+    <path d="M-22 60 C-8 64 8 64 22 60 L20 66 C6 69 -6 69 -20 66Z" fill="#fff"/>
+    <path d="M-12 76 C-4 82 4 82 12 76 C6 72 -6 72 -12 76Z" fill="#E86C7A"/>
+    <!-- 前髪（毛の流れを重ねる） -->
+    <path d="M-92 4 C-100 -96 -40 -132 8 -128 C64 -126 104 -88 92 4 C86 -30 70 -54 50 -64 C44 -40 24 -30 4 -28 C16 -42 20 -56 18 -66 C0 -46 -30 -34 -56 -36 C-44 -46 -38 -58 -38 -66 C-60 -54 -80 -30 -92 4Z" fill="url(#fHair)"/>
+    <path d="M-60 -96 C-30 -116 30 -118 60 -96" fill="none" stroke="#6B4A3E" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+    <path d="M30 -112 C50 -100 66 -84 74 -60" fill="none" stroke="#6B4A3E" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+    <!-- ヘアピン（推し色） -->
+    <rect x="52" y="-74" width="30" height="10" rx="5" fill="${C.red}" transform="rotate(-24 67 -69)"/>
   </g>`;
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
@@ -90,7 +138,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" 
   <circle cx="1650" cy="160" r="220" fill="${C.mizu}" opacity=".12"/>
   <circle cx="1180" cy="980" r="260" fill="${C.red}" opacity=".07"/>
   <circle cx="120" cy="1000" r="180" fill="${C.mizu}" opacity=".1"/>
-  ${star(1010, 170, 60, C.mizu)}${heart(1830, 470, 56, C.red)}${star(1840, 900, 44, C.mizu)}${heart(940, 900, 40, C.mizu)}${star(760, 140, 34, C.red)}
+  ${star(1010, 170, 60, C.mizu)}${heart(1830, 470, 56, C.red)}${star(1840, 900, 44, C.mizu)}${heart(860, 330, 40, C.mizu)}${star(760, 140, 34, C.red)}
 
   <!-- 左：アイコンと名前 -->
   <g filter="url(#sh)"><circle cx="300" cy="400" r="190" fill="#fff"/></g>
@@ -115,7 +163,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" 
   <g transform="translate(1320,626)"><circle r="30" fill="#fff" stroke="${C.mizu}" stroke-width="5"/><path d="M-10 -12 L6 0 L-10 12" fill="none" stroke="${C.mizu}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
 
   <!-- うちわを持つファン（スマホの左下） -->
-  ${fan(820, 760)}
+  ${fan(865, 810, .84)}
 </svg>`;
 
 (async () => {
