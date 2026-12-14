@@ -79,7 +79,7 @@
     if (!au.currentUser) throw new Error("not_signed_in");
     uid = au.currentUser.uid; email = au.currentUser.email; ref = fs.doc(db, "participants", uid);
     await fs.setDoc(ref, { pid: S.id, mode: "study", appVersion: window.OSHIFIT_APP_VERSION || null, qset: window.OSHIFIT_QSET || "short", consentedAt: fs.serverTimestamp(), createdAt: fs.serverTimestamp(), answers: { Q2: S.answers.Q2 }, joinRoute: S.joinRoute || "", baselineDone: false });
-    saveEmail().catch((e) => console.error("[OshiFit 連絡先]", e));
+    saveEmail(true).catch((e) => console.error("[OshiFit 連絡先]", e));   // 新しく登録した人は、お知らせメールを「受け取る」から始める（2026-12-14。マイページで止められる）
   }
   const upd = (data) => { if (!ref) return Promise.reject(new Error("not_started")); return fb.fs.updateDoc(ref, data).catch(report); };
 
@@ -108,13 +108,13 @@
   function final(S, answers, day, totals) { return upd({ final: { answers: { ...answers }, scores: S.final.sc, day, totals: totals || null, at: fb.fs.serverTimestamp() } }); }
   // 毎日のアンケート（文書IDは端末の日付 YYYY-MM-DD。1日1回）
   // メールアドレスを contacts/{uid} に残す（回答とは別。2026-12-11）。ログインのアドレスと同じときだけ書ける（ルール）。変わっていなければ書かない
-  async function saveEmail() {
+  async function saveEmail(isNew) {
     if (!fb || !uid || !email || savedEmail === email) return;
-    const { fs, db } = fb;
-    await fs.setDoc(fs.doc(db, "contacts", uid), { email, emailAt: fs.serverTimestamp() }, { merge: true });
-    savedEmail = email;
+    const { fs, db } = fb, on = isNew && notify === null;
+    await fs.setDoc(fs.doc(db, "contacts", uid), { email, emailAt: fs.serverTimestamp(), ...(on ? { notify: true, updatedAt: fs.serverTimestamp() } : {}) }, { merge: true });
+    savedEmail = email; if (on) notify = true;
   }
-  // 振り返りのお知らせメールを受け取るか（任意）。送るときのアドレスは、サーバーが Authentication から読む
+  // 振り返りのお知らせメールを受け取るか。新しく登録した人は受け取る（true）から始まり、マイページで止められる
   async function setNotify(on) {
     const { fs, db } = fb;
     await fs.setDoc(fs.doc(db, "contacts", uid), { notify: !!on, updatedAt: fs.serverTimestamp() }, { merge: true });   // merge：サーバーが書いた送った記録を消さない
