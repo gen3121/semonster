@@ -28,7 +28,7 @@ window.OSHIFIT_EMULATOR={auth:"http://127.0.0.1:9099",firestore:["127.0.0.1",808
   // 書き出しの確認用：2人分の記録（群B と群C、毎日のアンケートは日付をずらす）
   await read(async (db) => {
     const T = (d) => Timestamp.fromDate(new Date(d));
-    await setDoc(doc(db, "participants", "u1"), { pid: "AAAA-1111", mode: "study", group: "B", planIds: ["sns23"], baselineDone: true, answers: { Q1: 21, Q4: "VTuber・配信者", Q5: "1年〜3年未満", Q5b: "1人・1組", Q6: "1万円〜3万円未満", Q17: 5, Q18: 4, Q19: 1 }, scores: { wb: 40 }, createdAt: T("2026-11-23T01:00:00Z"), decidedAt: Timestamp.fromMillis(Date.now() - 6 * 86400e3) });
+    await setDoc(doc(db, "participants", "u1"), { pid: "AAAA-1111", mode: "study", group: "B", planIds: ["sns23"], joinRoute: "sns", plansOffered: [{ id: "sns23", title: "SNS は1日2〜3回だけ見る", axis: "sleep", ai: { title: "試験の AI の題名", how: "試験のやり方", fit: "試験の合う理由", avoid: [{ with: "mute", why: "試験のぶつかり" }], model: "mock", v: "ai-v6" } }, { id: "mute", title: "ミュート", axis: "compare" }], baselineDone: true, answers: { Q1: 21, Q4: "VTuber・配信者", Q5: "1年〜3年未満", Q5b: "1人・1組", Q6: "1万円〜3万円未満", Q17: 5, Q18: 4, Q19: 1 }, scores: { wb: 40, who5raw: 10 }, createdAt: T("2026-11-23T01:00:00Z"), decidedAt: Timestamp.fromMillis(Date.now() - 6 * 86400e3) });
     await setDoc(doc(db, "participants", "u2"), { pid: "BBBB-2222", mode: "study", group: "C", planIds: ["mute"], baselineDone: true, answers: { Q1: 22, Q4: "声優", Q17: 1, Q18: 2, Q19: 5 }, scores: { wb: 50 }, createdAt: T("2026-11-24T01:00:00Z"), decidedAt: T("2026-11-24T01:20:00Z") });
     for (const [u, d] of [["u1", "2026-11-24"], ["u1", "2026-11-25"], ["u1", "2026-11-26"], ["u2", "2026-11-25"], ["u2", "2026-11-27"]])
       await setDoc(doc(db, "participants", u, "daily", d), { date: d, day: 1, mood: 5, yen: 1000, minutes: 60, joy: 5, at: T(d + "T12:00:00Z") });
@@ -61,6 +61,27 @@ window.OSHIFIT_EMULATOR={auth:"http://127.0.0.1:9099",firestore:["127.0.0.1",808
   await pop.locator("#sign-in").click();
   await page.locator("#manage").waitFor({ timeout: 20000 });
   step("開発者（admins に登録した Google アカウント）でログインすると、「設定と管理」が出る");
+
+  // ---------- 全体のようす（グラフ。2026-12-14）
+  for (const id of ["d-flow", "d-group", "d-reg", "d-daily", "d-prog", "d-who5", "d-plans"]) assert.equal(await page.locator(`#${id} svg`).count(), 1, id + " のグラフがある");
+  assert.ok((await page.locator("#d-flow").innerText()).includes("群が決まった") , "参加の流れ");
+  assert.ok((await page.locator("#d-reg").innerText()).includes("SNS 1人"), "経路ごとの人数（除外した人は数えない）");
+  assert.equal(await page.locator("#d-prog [data-tip*='AAAA-1111']").count(), 6, "振り返りの進み具合：1人6つ");
+  assert.equal(await page.locator("#d-prog [data-tip*='BBBB-2222']").count(), 0, "除外した人は出さない");
+  await page.locator("#d-prog circle").first().hover(); await page.waitForTimeout(150);
+  assert.ok((await page.locator("#tip").innerText()).includes("AAAA-1111　1回目"), "重ねると値が出る");
+  await page.locator("#dash-all").check(); assert.equal(await page.locator("#d-prog [data-tip*='BBBB-2222']").count(), 6, "含めると出る");
+  assert.ok((await page.locator("#d-plans").innerText()).includes("AI の文が出た提案 1／2"));
+  assert.equal(await page.locator("#alerts details").count() > 0, true, "確認が必要は種類ごとにまとめる");
+  await page.locator("#dash-wrap").screenshot({ path: path.join(OUT, "11_dashboard.png") });
+  step("全体のようす：参加の流れ・群・登録の推移・毎日の記録・振り返りの進み具合・WHO-5・提案をグラフで見られる");
+  {
+    const t = await page.evaluate(() => window.__oshifitTables());
+    const ap = t.ai_plans.replace(/^\uFEFF/, "").split("\r\n");
+    assert.ok(ap[0].startsWith("pid,group,pilot,exclude,decided_at,rank,plan_id,plan_title,axis,chosen,ai,ai_model,ai_version,ai_title,ai_how,ai_fit,ai_avoid"));
+    assert.ok(ap.some((l) => l.includes("AAAA-1111") && l.includes("sns23") && l.includes("試験の AI の題名") && l.includes("試験のやり方") && l.includes("mute：試験のぶつかり")), "AI の提案の中身を1行ずつ書き出す");
+    step("AI が出した提案を ai_plans.csv（型・選んだか・AI の題名・やり方・合う理由・相性の悪い組み合わせ）で書き出せる");
+  }
 
   // ---------- データを選んで書き出す
   await page.locator("#ex-kind").selectOption("daily");

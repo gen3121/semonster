@@ -95,7 +95,7 @@ async function answerAll(page, stop) {
     // 紙の同意書にあった項目が画面の説明にある（2026-12-02：LINE から参加して画面で同意する流れに変更）
     const ci = await page.getByRole("dialog").innerText();
     for (const t of ["AI（OpenAI または Google）があなたと推しに合わせて考えます", "名前やメールアドレスは送りません", "効果がまだ確かめられていない新しい案", "AI の学習には使われません", "振り返りのお知らせ（マイページでいつでも止められます）", "同意の撤回", "研究用の番号を m1m02530106@oit.ac.jp に送ってください", "2027年2月1日まで",
-      "研究者の LINE 公式アカウントから届きます", "LINE と研究の回答は結びつけません",
+      "研究者の LINE 公式アカウント（友だち追加した方）か、メール", "LINE と研究の回答は結びつけません",
       "参加は自由です", "成績などの不利益はありません", "同意を取り消さない限り、それまでの回答は研究に使います"])
       assert.ok(ci.includes(t), `研究の説明に「${t}」がある`);
     assert.ok(!/研究室|同意書|対面/.test(ci), "研究の説明に紙の同意書・対面の言い方が残っていない");
@@ -350,7 +350,7 @@ async function answerAll(page, stop) {
   step("開発者ページの「設定と管理」に、設定・提案・お知らせ・メモの説明と一覧が出る");
   const zbuf = Buffer.from(zb64, "base64"); assert.equal(zbuf.readUInt32LE(0), 0x04034b50, "ZIP の形");
   fs.writeFileSync(path.join(OUT, "export_test.zip"), zbuf);
-  for (const f of ["baseline.csv", "weekly.csv", "daily.csv", "trial.csv", "free.csv", "README_export.txt"]) assert.ok(zbuf.includes(Buffer.from(f)), "ZIP に " + f);
+  for (const f of ["baseline.csv", "weekly.csv", "daily.csv", "trial.csv", "free.csv", "ai_plans.csv", "README_export.txt"]) assert.ok(zbuf.includes(Buffer.from(f)), "ZIP に " + f);
   await ap.close();
   step("開発者ページの「分析用にまとめて書き出す（ZIP）」で、5つの CSV と書き出しの記録が1つのファイルになる");
   step("開発者ページの CSV（baseline / weekly）が DATA_SCHEMA の列で書き出せる");

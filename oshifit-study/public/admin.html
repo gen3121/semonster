@@ -19,12 +19,21 @@ h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 8px}
 .tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px;font-size:13px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 th{background:var(--low);color:var(--muted);font-size:12px}.mono{font-family:ui-monospace,Menlo,monospace}.muted{color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;min-width:260px;background:var(--card);color:var(--fg)}
+.viz{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s0:#a3a3a3;--crit:#dc3c3d;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--done:#257de0;--todo:#cfe0f7}
+@media (prefers-color-scheme:dark){.viz{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s0:#6b6b6b;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--todo:#22324d}}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}.dash .card{padding:14px 16px}.dash h2{margin:0}.dash .sub{font-size:12px;color:var(--muted);margin:2px 0 10px}
+.viz svg{display:block;width:100%;height:auto;overflow:visible}.viz text{font:12px "BIZ UDPGothic",sans-serif;fill:var(--fg)}.viz .t2{fill:var(--ink2)}
+.viz [data-tip]{cursor:default}.viz [data-tip]:hover{opacity:.8}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;padding:6px 9px;border-radius:8px;white-space:pre;z-index:9;display:none;box-shadow:0 2px 8px #0003}
+.kpi small{display:block;font-size:11px;color:var(--muted)}
+nav.jump{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}nav.jump a{color:var(--primary);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--card)}
 </style>
 <script src="config.js"></script>
 <script src="settings.js"></script>
 <script src="plans.js"></script>
 <script src="reminder_rule.js"></script>
-</head><body><main id="app"><p class="muted">読み込んでいます…</p></main>
+</head><body><div id="tip" role="tooltip"></div><main id="app"><p class="muted">読み込んでいます…</p></main>
 <script type="module">
 // 開発者ページ（閲覧のみ）。admins/{メールアドレス} に登録した大学アカウントだけが全件を読める（firestore.rules）。
 // CSV の形は DATA_SCHEMA_ja.md。参加者の実データをリポジトリに入れないこと。
@@ -97,13 +106,13 @@ function alerts(P) {
     if (dec && !p.withdrawn && (p.group === "B" || p.group === "C") && !p.final && p.cks.length < CFG.nChecks) {
       const last = p.cks.length ? Math.max(...p.cks.map((c) => ms(c.at) || 0)) : dec;
       const gap = Math.floor((now - last) / DAY);
-      if (gap >= CFG.alerts.noCheckDays) out.push(["bad", `${p.pid}：振り返りが${CFG.alerts.noCheckDays}日以上ない（${gap}日。開始から${Math.floor((now - dec) / DAY)}日目・${p.cks.length}回済み）`]);
+      if (gap >= CFG.alerts.noCheckDays) out.push(["bad", `${p.pid}：振り返りが${CFG.alerts.noCheckDays}日以上ない（${gap}日。開始から${Math.floor((now - dec) / DAY)}日目・${p.cks.length}回済み）`, "振り返りが止まっている"]);
     }
-    if (dec && !p.withdrawn && !p.final) { const lastD = p.daily.length ? Math.max(...p.daily.map((x) => ms(x.at) || 0)) : dec; const gapD = Math.floor((now - lastD) / DAY); if (gapD >= CFG.alerts.noDailyDays) out.push(["w", `${p.pid}：毎日のアンケートが${gapD}日ない（記録 ${p.daily.length}日）`]); }
-    const w0 = p.scores && p.scores.who5raw; if (w0 != null && w0 <= CFG.alerts.who5Max) out.push(["bad", `${p.pid}：開始時のWHO-5が${w0}点（${CFG.alerts.who5Max}点以下）`]);
-    const c3 = p.cks.find((c) => c.week === 3); if (c3 && c3.W1 != null) { const r = ["W1", "W2", "W3", "W4", "W5"].reduce((a, k) => a + (c3[k] ?? 0), 0); if (r <= CFG.alerts.who5Max) out.push(["bad", `${p.pid}：3回目のWHO-5が${r}点（${CFG.alerts.who5Max}点以下）`]); }
-    const wf = p.final && p.final.scores && p.final.scores.who5raw; if (wf != null && wf <= CFG.alerts.who5Max) out.push(["bad", `${p.pid}：最後の調査のWHO-5が${wf}点（${CFG.alerts.who5Max}点以下）`]);
-    if (p.answers && p.answers.Q42 != null && p.answers.Q42 !== 2) out.push(["w", `${p.pid}：注意確認（Q42）の誤答`]);
+    if (dec && !p.withdrawn && !p.final) { const lastD = p.daily.length ? Math.max(...p.daily.map((x) => ms(x.at) || 0)) : dec; const gapD = Math.floor((now - lastD) / DAY); if (gapD >= CFG.alerts.noDailyDays) out.push(["w", `${p.pid}：毎日のアンケートが${gapD}日ない（記録 ${p.daily.length}日）`, "毎日のアンケートが止まっている"]); }
+    const w0 = p.scores && p.scores.who5raw; if (w0 != null && w0 <= CFG.alerts.who5Max) out.push(["bad", `${p.pid}：開始時のWHO-5が${w0}点（${CFG.alerts.who5Max}点以下）`, "WHO-5 が基準以下"]);
+    const c3 = p.cks.find((c) => c.week === 3); if (c3 && c3.W1 != null) { const r = ["W1", "W2", "W3", "W4", "W5"].reduce((a, k) => a + (c3[k] ?? 0), 0); if (r <= CFG.alerts.who5Max) out.push(["bad", `${p.pid}：3回目のWHO-5が${r}点（${CFG.alerts.who5Max}点以下）`, "WHO-5 が基準以下"]); }
+    const wf = p.final && p.final.scores && p.final.scores.who5raw; if (wf != null && wf <= CFG.alerts.who5Max) out.push(["bad", `${p.pid}：最後の調査のWHO-5が${wf}点（${CFG.alerts.who5Max}点以下）`, "WHO-5 が基準以下"]);
+    if (p.answers && p.answers.Q42 != null && p.answers.Q42 !== 2) out.push(["w", `${p.pid}：注意確認（Q42）の誤答`, "注意確認の誤答"]);
   }
   return out;
 }
@@ -141,17 +150,126 @@ function oshiHTML(P, withAll) {
     <div class="bars">${actRows}</div></section>`;
 }
 
+// ---------- 全体のようす（グラフ。2026-12-14）：参加の流れ・登録の推移・群の内訳・振り返りの進み具合・WHO-5・毎日の記録・AI の提案
+// 色：1つの量は青。群・経路は決まった順の3色（A／LINE＝青、B／SNS＝橙、C／なし＝緑か灰）。基準より低い WHO-5 は赤。値はマウスを重ねると出る（表は下の「データを選んで書き出す」）
+const jst = (t) => (t ? new Date(t + 9 * 3600e3).toISOString().slice(0, 10) : "");
+const W = 560;
+function svgWrap(h, body, label) { return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`; }
+// 横棒（1行＝1つ。segs は積み上げ）
+function hbars(rows, { lw = 160, rw = 92, rh = 26, max, label }) {
+  const pw = W - lw - rw, m = max || Math.max(1, ...rows.map((r) => r.segs.reduce((a, x) => a + x.v, 0)));
+  const body = rows.map((r, i) => {
+    const y = i * rh; let x = lw;
+    const bars = r.segs.filter((sg) => sg.v > 0).map((sg) => { const w = Math.max(2, (sg.v / m) * pw - 2); const b = `<rect x="${x}" y="${y + 6}" width="${w}" height="${rh - 12}" rx="3" fill="${sg.c}" data-tip="${esc(sg.tip)}"></rect>`; x += w + 2; return b; }).join("");
+    return `<text x="${lw - 8}" y="${y + rh / 2 + 4}" text-anchor="end">${esc(r.label)}</text><rect x="${lw}" y="${y + rh - 1}" width="${pw}" height="1" fill="var(--grid)"></rect>${bars}<text x="${W - rw + 8}" y="${y + rh / 2 + 4}" class="t2">${esc(r.right ?? "")}</text>`;
+  }).join("");
+  return svgWrap(rows.length * rh + 4, body, label);
+}
+// 縦棒（x は日付や点数。segs は積み上げ）。ticks：目盛りを出す x の番号
+function vbars(cols, { h = 150, ticks, label, mark }) {
+  const L = 28, B = 22, TOP = mark ? 24 : 8, pw = W - L - 6, ph = h - B - TOP, m = Math.max(1, ...cols.map((c) => c.segs.reduce((a, x) => a + x.v, 0)));
+  const step = m <= 5 ? 1 : Math.ceil(m / 4), bw = pw / cols.length;
+  let g = "";
+  for (let v = 0; v <= m; v += step) { const y = TOP + ph - (v / m) * ph; g += `<rect x="${L}" y="${y}" width="${pw}" height="1" fill="${v ? "var(--grid)" : "var(--axis)"}"></rect><text x="${L - 6}" y="${y + 4}" text-anchor="end" class="t2">${v}</text>`; }
+  const body = cols.map((c, i) => {
+    let y = TOP + ph; const x = L + i * bw + Math.max(1, bw * 0.12), w = Math.max(2, bw * 0.76);
+    const bars = c.segs.filter((sg) => sg.v > 0).map((sg) => { const hh = (sg.v / m) * ph; y -= hh; return `<rect x="${x}" y="${y + 1}" width="${w}" height="${Math.max(1, hh - 1)}" rx="2" fill="${sg.c}" data-tip="${esc(sg.tip)}"></rect>`; }).join("");
+    const hit = `<rect x="${L + i * bw}" y="${TOP}" width="${bw}" height="${ph}" fill="transparent" data-tip="${esc(c.tip)}"></rect>`;
+    const tk = ticks.includes(i) ? `<text x="${L + i * bw + bw / 2}" y="${h - 6}" text-anchor="middle" class="t2">${esc(c.x)}</text>` : "";
+    return hit + bars + tk;
+  }).join("");
+  const mk = mark ? (() => { const x = L + mark.at * bw; return `<rect x="${x}" y="${TOP - 6}" width="1.5" height="${ph + 6}" fill="var(--crit)"></rect><text x="${x - 4}" y="12" text-anchor="end" style="fill:var(--crit)">${esc(mark.text)} ←</text>`; })() : "";
+  return svgWrap(h, g + body + mk, label);
+}
+const legend = (xs) => `<div class="legend">${xs.map(([c, t]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join("")}</div>`;
+const card = (id, title, sub, inner) => `<section class="card viz" id="${id}"><h2>${title}</h2><p class="sub">${sub}</p>${inner}</section>`;
+
+function dashHTML(P0, withAll) {
+  const P = P0.filter((p) => withAll || (!p.pilot && !p.note?.exclude)), now = Date.now(), n = P.length || 1, pc = (k) => Math.round((k / n) * 100) + "%";
+  const BC = P.filter((p) => p.group === "B" || p.group === "C");
+  // 1 参加の流れ
+  const steps = [["登録した", P.length], ["質問紙を終えた", P.filter((p) => p.baselineDone).length], ["群が決まった", P.filter((p) => p.group).length],
+    ["振り返り 1回以上", BC.filter((p) => p.cks.length >= 1).length], ["振り返り 3回以上", BC.filter((p) => p.cks.length >= 3).length], ["振り返り 6回", BC.filter((p) => p.cks.length >= CFG.nChecks).length], ["最後の調査まで", P.filter((p) => p.final).length]];
+  const flow = hbars(steps.map(([l, v]) => ({ label: l, right: `${v}人（${pc(v)}）`, segs: [{ v, c: "var(--s1)", tip: `${l}：${v}人（登録した人の${pc(v)}）` }] })), { max: P.length, label: "参加の流れ" });
+  // 2 登録の推移（日ごと・来た経路で積み上げ）
+  const t0 = Math.min(now, ...P.map((p) => ms(p.createdAt) || now)), days = [];
+  for (let t = Date.parse(jst(t0) + "T00:00:00+09:00"); t <= now; t += DAY) days.push(jst(t));
+  const R = [["line", "LINE", "var(--s1)"], ["sns", "SNS", "var(--s2)"], ["", "経路なし", "var(--s0)"]];
+  const byDay = days.map((d) => { const ps = P.filter((p) => jst(ms(p.createdAt)) === d); const segs = R.map(([r, t, c]) => ({ v: ps.filter((p) => (p.joinRoute || "") === r).length, c, tip: `${d}　${t}：${ps.filter((p) => (p.joinRoute || "") === r).length}人` }));
+    return { x: d.slice(5).replace("-", "/"), segs, tip: `${d}：${ps.length}人` }; });
+  const tk = days.map((_, i) => i).filter((i) => i === 0 || i === days.length - 1 || (i % 7 === 0 && days.length - 1 - i > 3));
+  const last7 = P.filter((p) => now - (ms(p.createdAt) || 0) < 7 * DAY).length;
+  const reg = P.length ? vbars(byDay, { ticks: tk, label: "日ごとの登録" }) + legend(R.map(([r, t, c]) => [c, `${t} ${P.filter((p) => (p.joinRoute || "") === r).length}人`])) : '<p class="muted">まだいません</p>';
+  // 3 群の内訳
+  const G = [["A", "群A（順調）", "var(--s1)"], ["B", "群B（プランB）", "var(--s2)"], ["C", "群C（プランA）", "var(--s3)"], ["", "未決定", "var(--s0)"]];
+  const gseg = G.map(([g, t, c]) => { const v = P.filter((p) => (p.group || "") === g).length; return { v, c, tip: `${t}：${v}人（${pc(v)}）` }; });
+  const grp = hbars([{ label: "全員", right: `${P.length}人`, segs: gseg }], { lw: 50, rh: 40, label: "群の内訳" }) + legend(G.map(([, t, c], i) => [c, `${t} ${gseg[i].v}人`]));
+  // 4 振り返りの進み具合（群B・C。1行＝1人。●済み・赤い枠＝できる日を過ぎたのにまだ・薄い＝まだ先）
+  const rows = BC.slice().sort((a, b) => (ms(a.decidedAt) || 0) - (ms(b.decidedAt) || 0));
+  const rh = 22, lw = 96, cw = 30;
+  const prog = rows.length ? svgWrap(rows.length * rh + 26, rows.map((p, i) => {
+    const day = Math.floor((now - (ms(p.decidedAt) || now)) / DAY), done = p.cks.length, due = p.withdrawn || p.final ? done : Math.min(CFG.nChecks, Math.floor(day / CFG.gapDays)), y = i * rh + 20;
+    const cells = Array.from({ length: CFG.nChecks }, (_, k) => { const st = k < done ? "done" : k < due ? "late" : "todo", cx = lw + k * cw + cw / 2;
+      const tip = `${p.pid}　${k + 1}回目：${st === "done" ? "済み" : st === "late" ? "できる日を過ぎたが、まだ" : "まだ先"}`;
+      return st === "done" ? `<circle cx="${cx}" cy="${y}" r="8" fill="var(--done)" data-tip="${esc(tip)}"></circle>` : st === "late" ? `<circle cx="${cx}" cy="${y}" r="7" fill="var(--card)" stroke="var(--crit)" stroke-width="2" data-tip="${esc(tip)}"></circle>` : `<circle cx="${cx}" cy="${y}" r="7" fill="var(--todo)" data-tip="${esc(tip)}"></circle>`; }).join("");
+    const note = p.withdrawn ? "やめた" : p.final ? "最後の調査済み" : `${day}日目・群${p.group}${due > done ? `・${due - done}回遅れ` : ""}`;
+    return `<text x="${lw - 10}" y="${y + 4}" text-anchor="end" class="mono" style="font-family:ui-monospace,monospace">${esc(p.pid)}</text>${cells}<text x="${lw + CFG.nChecks * cw + 10}" y="${y + 4}" class="t2"${due > done ? ' style="fill:var(--crit)"' : ""}>${esc(note)}</text>`;
+  }).join("") + Array.from({ length: CFG.nChecks }, (_, k) => `<text x="${lw + k * cw + cw / 2}" y="8" text-anchor="middle" class="t2">${k + 1}</text>`).join(""), "振り返りの進み具合")
+    + legend([["var(--done)", "済み"], ["var(--crit)", "できる日を過ぎたが、まだ（赤い枠）"], ["var(--todo)", "まだ先"]]) : '<p class="muted">群B・C の人はまだいません</p>';
+  // 5 開始時の WHO-5（素点 0〜25）
+  const w = P.map((p) => p.scores?.who5raw).filter((v) => typeof v === "number"), cut = CFG.alerts.who5Max;
+  const wcols = Array.from({ length: 26 }, (_, v) => { const k = w.filter((x) => x === v).length; return { x: String(v), segs: [{ v: k, c: v <= cut ? "var(--crit)" : "var(--s1)", tip: `${v}点：${k}人${v <= cut ? "（確認が必要）" : ""}` }], tip: `${v}点：${k}人` }; });
+  const wf = P.filter((p) => p.final?.scores?.who5raw != null);
+  const who = w.length ? vbars(wcols, { ticks: [0, 5, 10, 13, 15, 20, 25], label: "開始時の WHO-5", mark: { at: cut + 1, text: `${cut}点以下＝確認が必要` } })
+    + `<p class="sub" style="margin-top:6px">平均 ${(w.reduce((a, b) => a + b, 0) / w.length).toFixed(1)}点・${cut}点以下 ${w.filter((x) => x <= cut).length}人／${w.length}人${wf.length ? `。最後の調査の平均 ${(wf.reduce((a, p) => a + p.final.scores.who5raw, 0) / wf.length).toFixed(1)}点（${wf.length}人）` : ""}</p>` : '<p class="muted">まだいません</p>';
+  // 6 毎日のアンケート（日ごとの件数）
+  const dl = P.flatMap((p) => p.daily.map((x) => x.date || jst(ms(x.at))));
+  const dcols = days.map((d) => { const k = dl.filter((x) => x === d).length; return { x: d.slice(5).replace("-", "/"), segs: [{ v: k, c: "var(--s1)", tip: `${d}：${k}件` }], tip: `${d}：${k}件` }; });
+  const daily = dl.length ? vbars(dcols, { ticks: tk, label: "毎日のアンケート" }) : '<p class="muted">まだありません</p>';
+  // 7 AI の提案（示した型ごとに、示した回数と選ばれた回数）
+  const off = {}; let aiN = 0, allN = 0;
+  P.forEach((p) => (p.plansOffered || []).forEach((x) => { const o = (off[x.id] ||= { id: x.id, title: x.title || x.id, n: 0, ch: 0 }); o.n++; allN++; if (x.ai) aiN++; if ((p.planIds || []).includes(x.id)) o.ch++; }));
+  const T = Object.values(off).sort((a, b) => b.n - a.n || b.ch - a.ch);
+  const plans = T.length ? hbars(T.map((o) => ({ label: o.title.length > 15 ? o.title.slice(0, 14) + "…" : o.title, right: `${o.ch}／${o.n}回`, segs: [{ v: o.ch, c: "var(--done)", tip: `${o.title}\n選ばれた ${o.ch}回／示した ${o.n}回` }, { v: o.n - o.ch, c: "var(--todo)", tip: `${o.title}\n選ばれなかった ${o.n - o.ch}回` }] })), { lw: 210, rh: 22, label: "AI の提案" })
+    + legend([["var(--done)", "選ばれた"], ["var(--todo)", "示したが選ばれなかった"]]) + `<p class="sub" style="margin-top:6px">AI の文が出た提案 ${aiN}／${allN}（${allN ? Math.round((aiN / allN) * 100) : 0}%）。AI が書いた題名・やり方は「データを選んで書き出す」の「AI が出した提案」か ai_plans.csv で見られます。</p>` : '<p class="muted">まだありません</p>';
+  return `<div class="row" style="justify-content:space-between"><h2 style="margin:0">全体のようす（${P.length}人）</h2><label class="row" style="font-size:13px"><input type="checkbox" id="dash-all" ${withAll ? "checked" : ""} style="min-width:0"> プレ実験・分析から除外した人も含める</label></div>
+   <div class="dash">
+    ${card("d-flow", "参加の流れ", "登録した人を100%として、どこまで進んだか（振り返りは群B・C だけ）", flow)}
+    ${card("d-group", "群の内訳", "群A＝すでに良好／群B＝プランB「最適化された推し活」／群C＝プランA「現在のままの推し活」", grp)}
+    ${card("d-reg", "日ごとの登録", `どこから来たか（URL の ?from=）で色分け。この7日で ${last7}人`, reg)}
+    ${card("d-daily", "毎日のアンケート（日ごとの件数）", `全部で ${dl.length}件`, daily)}
+    ${card("d-prog", "振り返りの進み具合（群B・C、1行＝1人）", `${CFG.gapDays}日ごとに1回、${CFG.nChecks}回まで。赤い枠は、できる日を過ぎたのにまだの回（お知らせメールで呼び戻す）`, prog)}
+    ${card("d-who5", "開始時の WHO-5（素点 0〜25）", "赤い棒は「確認が必要」の基準以下。基準は「設定と管理」で変えられます", who)}
+    ${card("d-plans", "提案（型ごとに、示した回数と選ばれた回数）", "1人に3つ示し、群B は複数、群C は1つ選ぶ", plans)}
+   </div>`;
+}
+function wireTip() {
+  const tip = $("#tip"); if (!tip || tip.dataset.on) return; tip.dataset.on = 1;
+  document.addEventListener("pointermove", (e) => { const t = e.target.closest && e.target.closest("[data-tip]"); if (!t) { tip.style.display = "none"; return; }
+    tip.textContent = t.dataset.tip; tip.style.display = "block"; const r = tip.getBoundingClientRect();
+    tip.style.left = Math.min(innerWidth - r.width - 8, e.clientX + 12) + "px"; tip.style.top = Math.max(8, e.clientY - r.height - 10) + "px"; });
+}
+
+// 確認が必要を種類ごとにまとめる（赤＝早めに、黄＝様子を見る）。各行は「研究用の番号：内容」
+const ALERT_HELP = { "WHO-5 が基準以下": "アプリが相談先を出しています。参加はそのまま続けられます", "振り返りが止まっている": "お知らせメールで呼び戻す", "毎日のアンケートが止まっている": "様子を見る", "注意確認の誤答": "分析で外すかの判断材料（メモで除外できる）" };
+function alertGroups(al) {
+  const kinds = [...new Set(al.map((a) => a[2]))];
+  return kinds.map((k) => { const xs = al.filter((a) => a[2] === k), c = xs[0][0];
+    return `<details class="alert ${c}" ${c === "bad" ? "open" : ""}><summary><b>${esc(k)}：${xs.length}件</b>　<span class="muted" style="font-size:12px">${esc(ALERT_HELP[k] || "")}</span></summary><ul style="margin:4px 0 0;padding-left:20px">${xs.map((a) => `<li>${esc(a[1])}</li>`).join("")}</ul></details>`; }).join("");
+}
 function render(u, P) {
   const al = alerts(P), cnt = (f) => P.filter(f).length, d = (t) => (ms(t) ? new Date(ms(t)).toLocaleDateString("ja-JP") : "–");
   const k = [["同意して開始", P.length], ["質問紙を完了", cnt((p) => p.baselineDone)], ["群A（順調）", cnt((p) => p.group === "A")], ["群B（プランB）", cnt((p) => p.group === "B")], ["群C（プランA）", cnt((p) => p.group === "C")], ["最後の調査まで完了", cnt((p) => p.final)], ["注意確認の誤答", cnt((p) => p.answers && p.answers.Q42 != null && p.answers.Q42 !== 2)], ["プレ実験の参加者", cnt((p) => p.pilot)], ["参加をやめた人", cnt((p) => p.withdrawn)]];
   el.innerHTML = `<div class="row" style="justify-content:space-between"><div><h1>開発者ページ</h1><p class="muted">${esc(u.email)} でログイン中。参加者の回答は閲覧のみ（書き換え・削除はできません）。実験の条件・提案・運用の値・お知らせ・メモは下の「設定と管理」で管理します</p></div><button class="btn" id="out">ログアウト</button></div>
+   <nav class="jump" aria-label="ページ内の移動"><a href="#alerts">確認が必要</a><a href="#d-flow">全体のようす</a><a href="#d-prog">振り返りの進み具合</a><a href="#oshi">推し活のようす</a><a href="#extract">データを選んで書き出す</a><a href="#plist">参加者の一覧・書き出し</a><a href="#manage">設定と管理</a></nav>
    <section class="kpis">${k.map(([l, v]) => `<div class="card kpi"><span>${l}</span><b>${v}</b></div>`).join("")}</section>
-   <section class="card"><h2>確認が必要（${al.length}件）</h2>${al.length ? al.map(([c, t]) => `<div class="alert ${c}">${esc(t)}</div>`).join("") : '<p class="muted">ありません</p>'}
+   <section class="card" id="alerts"><h2>確認が必要（${al.length}件）</h2>${al.length ? alertGroups(al) : '<p class="muted">ありません</p>'}
     <p class="muted" style="font-size:12px">相談先の表示は、アプリが参加者の画面で自動で行います。</p></section>
+   <div id="dash-wrap">${dashHTML(P, false)}</div>
    <div id="oshi-wrap">${oshiHTML(P, false)}</div>
    ${extractHTML(P)}
-   <section class="card"><div class="row" style="justify-content:space-between"><h2>参加者（${P.length}人）</h2><div class="row">
-     <button class="btn primary" id="zip-all">分析用にまとめて書き出す（ZIP）</button><button class="btn" data-csv="baseline">開始時（baseline.csv）</button><button class="btn" data-csv="weekly">振り返りごと（weekly.csv）</button><button class="btn" data-csv="trial">最後の調査まで（trial.csv）</button><button class="btn" data-csv="daily">毎日（daily.csv）</button><button class="btn" data-csv="free">自由記述（free.csv）</button></div></div>
+   <section class="card" id="plist"><div class="row" style="justify-content:space-between"><h2>参加者（${P.length}人）</h2><div class="row">
+     <button class="btn primary" id="zip-all">分析用にまとめて書き出す（ZIP）</button><button class="btn" data-csv="baseline">開始時（baseline.csv）</button><button class="btn" data-csv="weekly">振り返りごと（weekly.csv）</button><button class="btn" data-csv="trial">最後の調査まで（trial.csv）</button><button class="btn" data-csv="daily">毎日（daily.csv）</button><button class="btn" data-csv="free">自由記述（free.csv）</button><button class="btn" data-csv="ai_plans">AI の提案（ai_plans.csv）</button></div></div>
     <p class="row" style="margin:6px 0"><button class="btn" id="pilot-all">今いる参加者をすべてプレ実験にする（${P.filter((p) => !p.pilot).length}人）</button><span class="muted" style="font-size:12px">プレ実験の人は本実験の分析から外れます（CSV の pilot 列が 1）。表の「プレ実験」の欄で1人ずつ切り替えることもできます。</span></p>
     <div class="tablewrap"><table><thead><tr><th>参加ID</th><th>開始日</th><th>群</th><th>提案</th><th>振り返り</th><th>毎日の記録</th><th>最後の毎日の記録</th><th>開始からの日数</th><th>WHO-5 開始→最後</th><th>プレ実験</th><th>設定の版</th><th>メモ</th></tr></thead><tbody>
     ${P.map((p) => { const dec = ms(p.decidedAt); return `<tr><td class="mono">${esc(p.pid)}</td><td>${d(p.createdAt)}</td><td>${p.group ? "群" + p.group : "未決定"}${p.withdrawn ? "（やめた）" : ""}</td><td>${esc((p.planIds || []).join("・") || "–")}</td><td>${p.group === "A" ? "–" : p.cks.length + " / " + CFG.nChecks}</td><td>${p.daily.length ? p.daily.length + "日" : "–"}</td><td>${lastDaily(p)}</td><td>${dec ? Math.floor((Date.now() - dec) / DAY) + "日目" : "–"}</td><td>${p.scores?.who5raw ?? "–"} → ${p.final?.scores?.who5raw ?? "–"}</td><td>${p.pilot ? "<b>はい</b> " : ""}<button class="btn" data-pilot="${esc(p.pid)}" data-on="${p.pilot ? 0 : 1}" style="padding:2px 8px">${p.pilot ? "外す" : "プレ実験にする"}</button></td><td>${p.cfgVersion ?? "–"}</td><td>${p.note?.exclude ? '<b style="color:#b3261e">分析から除外</b> ' : ""}${esc(p.note?.text || "")} <button class="btn" data-note="${esc(p.pid)}" style="padding:2px 8px">メモ</button></td></tr>`; }).join("")}
@@ -171,10 +289,12 @@ function render(u, P) {
   wireExtract(P);
   const wireOshi = () => { $("#oshi-all").onchange = (e) => { $("#oshi-wrap").innerHTML = oshiHTML(P, e.target.checked); wireOshi(); }; };
   wireOshi();
+  const wireDash = () => { $("#dash-all").onchange = (e) => { $("#dash-wrap").innerHTML = dashHTML(P, e.target.checked); wireDash(); }; };
+  wireDash(); wireTip();
 }
 
 // ---------- データを選んで書き出す（種類・期間・参加者・群・除外を選び、表示中の行だけを CSV に保存）
-const KINDS = { daily: "毎日のアンケート（daily）", weekly: "振り返り（weekly）", baseline: "開始時（baseline）", trial: "最後の調査（trial）", free: "自由記述（free）" };
+const KINDS = { daily: "毎日のアンケート（daily）", weekly: "振り返り（weekly）", baseline: "開始時（baseline）", trial: "最後の調査（trial）", free: "自由記述（free）", ai_plans: "AI が出した提案（ai_plans）" };
 // 行の日付（日本時間の YYYY-MM-DD）。毎日のアンケートは端末の日付（date）、ほかは記録の時刻から
 const jstDay = (isoStr) => { if (!isoStr) return ""; const t = Date.parse(isoStr); return isNaN(t) ? "" : new Date(t + 9 * 3600e3).toISOString().slice(0, 10); };
 const jstTime = (isoStr) => { if (!isoStr) return ""; const t = Date.parse(isoStr); return isNaN(t) ? "" : new Date(t + 9 * 3600e3).toISOString().slice(0, 19).replace("T", " "); };
@@ -217,7 +337,7 @@ function readExtract() {
   return { kind: $("#ex-kind").value, from: $("#ex-from").value, to: $("#ex-to").value, pid: $("#ex-pid").value, group: $("#ex-group").value, excluded: $("#ex-excl").checked };
 }
 const PREVIEW_COLS = { daily: ["pid", "group", "date", "day", "mood", "yen", "minutes", "joy", "Q44", "Q45", "Q47", "Q48"], weekly: ["pid", "group", "week", "day", "at", "stress", "happy", "dBurn", "dMood", "dExec", "sumYen", "sumMin", "W1"],
-  baseline: ["pid", "group", "exclude", "created_at", "decided_at", "plans_chosen", "wb", "burnout", "pss", "cfg_version"], trial: ["pid", "group", "final_day", "final_at", "wb_post", "burnout_post", "pss_post", "exec_rate", "total_yen"], free: ["pid", "where", "text"] };
+  baseline: ["pid", "group", "exclude", "created_at", "decided_at", "plans_chosen", "wb", "burnout", "pss", "cfg_version"], trial: ["pid", "group", "final_day", "final_at", "wb_post", "burnout_post", "pss_post", "exec_rate", "total_yen"], free: ["pid", "where", "text"], ai_plans: ["pid", "group", "plan_title", "chosen", "ai_title", "ai_how"] };
 let EX = null;
 function wireExtract(P) {
   if (!$("#ex-show")) return;
@@ -453,7 +573,12 @@ export function tables(P) {
   const dCols = ["pid", "group", "date", "day", "at", "mood", "yen", "minutes", "joy", "Q44", "Q45", "Q47", "Q48", ...PLANS.map((x) => "did_" + x)];
   const daily = P.flatMap((p) => (p.daily || []).map((c) => ({ ...c, pid: p.pid, group: p.group, at: iso(c.at) })));
   const free = P.flatMap((p) => [p.answers?.Q4b ? { pid: p.pid, where: "baseline_Q4b", text: p.answers.Q4b } : null, ...(p.plansOffered || []).filter((x) => x.ai).map((x) => ({ pid: p.pid, where: "ai_plan_" + x.id, text: x.ai.title + "／" + x.ai.how + (x.ai.fit ? "／" + x.ai.fit : "") })), p.answers?.Q62 ? { pid: p.pid, where: "baseline_Q62", text: p.answers.Q62 } : null, p.final?.answers?.how ? { pid: p.pid, where: "final_how", text: p.final.answers.how } : null].filter(Boolean));
-  return { daily: [daily, dCols], baseline: [baseline, baseCols], weekly: [weekly, wkCols], trial: [trial, trCols], free: [free, ["pid", "where", "text"]] };
+  // AI が出した提案（2026-12-14）：1行＝1人に示した提案1つ。承認済みの型（plan_id・plan_title）と、AI の文（題名・やり方・合う理由・相性の悪い組み合わせ）、選んだか
+  const apCols = ["pid", "group", "pilot", "exclude", "decided_at", "rank", "plan_id", "plan_title", "axis", "chosen", "ai", "ai_model", "ai_version", "ai_title", "ai_how", "ai_fit", "ai_avoid"];
+  const aiPlans = P.flatMap((p) => (p.plansOffered || []).map((x, i) => ({ pid: p.pid, group: p.group || "", pilot: p.pilot, exclude: p.note?.exclude ? 1 : 0, decided_at: iso(p.decidedAt), rank: i + 1, plan_id: x.id, plan_title: x.title || "", axis: x.axis || "",
+    chosen: (p.planIds || []).includes(x.id) ? 1 : 0, ai: x.ai ? 1 : 0, ai_model: x.ai?.model || "", ai_version: x.ai?.v || "", ai_title: x.ai?.title || "", ai_how: x.ai?.how || "", ai_fit: x.ai?.fit || "",
+    ai_avoid: (x.ai?.avoid || []).map((v) => v.with + "：" + (v.why || "")).join("；") })));
+  return { daily: [daily, dCols], baseline: [baseline, baseCols], weekly: [weekly, wkCols], trial: [trial, trCols], free: [free, ["pid", "where", "text"]], ai_plans: [aiPlans, apCols] };
 }
 function download(name, P) {
   const [rows, cols] = tables(P)[name];
@@ -482,13 +607,13 @@ function zipStore(files) {
 }
 function exportFiles(P) {
   const t = tables(P), now = new Date();
-  const files = ["baseline", "weekly", "daily", "trial", "free"].map((k) => [`${k}.csv`, csv(...t[k])]);
+  const files = ["baseline", "weekly", "daily", "trial", "free", "ai_plans"].map((k) => [`${k}.csv`, csv(...t[k])]);
   const n = (k) => t[k][0].length;
   const info = [
     "OshiFit 研究版 データの書き出し（分析用）",
     `書き出した日時：${now.toISOString()}（${now.toLocaleString("ja-JP")}）`,
     `参加者：${P.length}人（開始時の質問を終えた人 ${n("baseline")}人）`,
-    `baseline.csv ${n("baseline")}行／weekly.csv ${n("weekly")}行／daily.csv ${n("daily")}行／trial.csv ${n("trial")}行／free.csv ${n("free")}行。config.json（使った設定）・plans.json（提案の一覧）`,
+    `baseline.csv ${n("baseline")}行／weekly.csv ${n("weekly")}行／daily.csv ${n("daily")}行／trial.csv ${n("trial")}行／free.csv ${n("free")}行／ai_plans.csv ${n("ai_plans")}行（AI が出した提案の文）。config.json（使った設定）・plans.json（提案の一覧）`,
     `分析から除外（notes の exclude）：${P.filter((p) => p.note?.exclude).length}人`,
     "列の意味：oshifit-study/DATA_SCHEMA_ja.md",
     "分析：python -m analysis.run --data <この ZIP> --out <結果のフォルダ>（ZIP のまま渡せる）",

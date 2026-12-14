@@ -113,3 +113,8 @@ weekly.csv には `sumYen, sumMin, nDaily, adjBurn, adjBurnHw, adjWb, adjWbHw, a
 - `pred_B_*`：群Bは選んだ提案の見込み、群Cは「示した提案（先頭1つ）を試した場合」の見込み。群Aは空
 - `trial.csv` は最後の調査に答えた人だけ。`exec_rate` は群Bの全振り返り・全提案の平均
 - `pilot` は `pilots/{参加ID}` があれば 1（baseline と trial で同じ値）
+
+
+## ai_plans.csv（AI が出した提案。2026-12-14 から）
+
+1行＝1人に示した提案1つ。`pid, group, pilot, exclude, decided_at, rank（示した順）, plan_id（承認済みの型）, plan_title（型の題名）, axis（良くする軸）, chosen（選んだら1）, ai（AI の文なら1）, ai_model, ai_version, ai_title, ai_how, ai_fit（合う理由）, ai_avoid（相性の悪い組み合わせ：相手の id：理由；…）`。AI の文は自由記述と同じく、個人が特定される内容がないか確かめてから使う。
