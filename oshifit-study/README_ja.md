@@ -31,33 +31,34 @@
 4. プレ実験の参加者は、Firestore の `pilots/{参加ID}` に文書を作る（アプリの外で管理する案B）。CSV の `pilot` 列が 1 になる
 5. 公開：`npx firebase-tools deploy --only "hosting,firestore:rules"`（PowerShell では引用符が必要）
 
-## 振り返りのお知らせメール（2026-12-11 から）
+## 振り返りのお知らせメール（2026-12-11 から。12-14 に Outlook で送る形に）
 
-群B・C の参加者がマイページで「振り返りの日をメールで知らせる」を選ぶと（任意）、振り返りができる日の22時ごろに、ログインのメールアドレスへ1通届く（送るアドレスは送るときに Authentication から読む）。本文に点数・群・回答は書かない。同じ回は二度送らない。
+群B・C の参加者がマイページで「振り返りの日をメールで知らせる」を選ぶと（任意）、振り返りができる日に、研究者（大学のアドレス）からお知らせが届く。大学では SMTP 認証（プログラムから送る方法）が使えないため、**サーバーからは送らず、今井が Outlook から送る**。
 
-**動かすまでの手順（今井が行う）**
-1. 大学の情報センターに、大学のアカウント（m1m02530106@oit.ac.jp）から**プログラムでメールを送れるか**（SMTP 送信：`smtp.office365.com` の 587 番、STARTTLS）を確かめる。二段階認証のときは「アプリパスワード」が要る。大学の設定で SMTP 送信が止められていることも多い
-2. 送るためのパスワードを登録する（聞かれたら貼る。チャットやリポジトリには書かない）：`npx firebase-tools functions:secrets:set MAIL_PASSWORD`
-3. Functions も含めて公開する（提案文の ChatGPT の鍵 `OPENAI_API_KEY` も登録してあること）：`npx firebase-tools deploy --only "hosting,firestore:rules,functions"`
-4. 開発者ページの「③ 振り返りのお知らせメール」→「自分にテストメールを送る」で、自分に届くか確かめる。届かなければ、画面に出る理由（SMTP の返事）を見る
-5. 大学のアカウントで送れないときは、研究用の Gmail に切り替えられる：`functions/.env` に `MAIL_HOST=smtp.gmail.com`・`MAIL_PORT=465`・`MAIL_SECURE=ssl`・`MAIL_USER=<Gmail>`・`MAIL_FROM=OshiFit（推し活の研究） <Gmail>` と書き、`MAIL_PASSWORD` に Gmail のアプリパスワードを登録し直して、functions を公開し直す（`functions/.env` はコミットしない）
+**毎日の手順（今井）**
+1. 開発者ページ →「③ 振り返りのお知らせメール」の「今日お知らせする人」を見る（振り返りができる日で、希望していて、その回をまだ送っていない人）
+2. 「Outlook で作る（BCC ◯人）」を押す → 宛先（To）が自分、参加者が全員 BCC、件名と本文が入った新しいメールが開く。**参加者を To や CC に入れない**（ほかの参加者にアドレスが見えてしまう）
+   - 開かないとき（ブラウザの Outlook など）は「BCC のアドレスをコピー」「件名と本文をコピー」で貼る
+   - 22時ごろに届けたいときは、Outlook の「スケジュール送信（送信日時の指定）」を使う
+3. 送ったら「送った印を付ける」を押す → 同じ回は一覧に出なくなる（印を付け忘れると、次の日も同じ人が出る）
 
-- メールアドレスは、参加者がアプリを開いたときに `contacts/{uid}` の `email` に残る（回答の participants とは別。お知らせを選ばない人も）。開発者ページの「連絡先を書き出す（contacts.csv）」で研究用の番号と一緒に書き出せる。**分析の ZIP・CSV には入らない**。contacts.csv はリポジトリに置かず、チャットにも貼らない
-- 送る時刻は22時（`functions/index.js` の `schedule: "0 22 * * *"`。変えたら functions を公開し直す）
-- 毎日22時の実行の結果は、開発者ページの同じ欄（前回の実行・送った通数・失敗）と、CSV の `mail_notify`（選んだか）・`mail_sent`（送った通数）で見られる
-- 送れなかった人には記録を付けないので、次の日にもう一度送る
+- 本文に点数・群・回答は書かない。何回目かも書かない（全員に同じ文を BCC で送るため）
+- メールアドレスは、参加者がアプリを開いたとき・登録したときに `contacts/{uid}` の `email` に残る（回答の participants とは別。お知らせを選ばない人も）。開発者ページの「連絡先を書き出す（contacts.csv）」で研究用の番号と一緒に書き出せる。**分析の ZIP・CSV には入らない**。contacts.csv はリポジトリに置かず、チャットにも貼らない
+- 選んだかと送った通数は、分析の CSV の `mail_notify`・`mail_sent` で見られる（アドレスは出ない）
+- サーバー（Functions）・パスワードの登録は要らない。公開は hosting と firestore:rules だけでよい
 
 ## 試験（この環境で実行済み）
 
 ```bash
 cd tests && npm install
-npx firebase emulators:exec --project demo-oshifit --only auth,firestore,hosting --config ../firebase.json "node --test rules.test.js && node e2e_study.js && node admin_check.js && node reminder_check.js"
-node functions_check.js       # 提案文の ChatGPT とテストメール（偽の OpenAI・偽の SMTP）
+npx firebase emulators:exec --project demo-oshifit --only auth,firestore,hosting --config ../firebase.json "node --test rules.test.js && node e2e_study.js && node admin_check.js"
+node reminder_check.js        # お知らせメールの決まり（エミュレーター不要）
+node functions_check.js       # 提案文の ChatGPT（偽の OpenAI）
 node --test questionnaire_sync.test.js
 node demo_check.js            # 展示用が通信せずに動くか
 node personalization_check.js # 性格だけが違う2人に違う提案が出るか・組み合わせ・群A
 ```
-- `reminder_check.js`：振り返りのお知らせメールを、だれに・いつ・何回送るか（偽の送信で。本物のメールは送らない）
+- `reminder_check.js`：振り返りのお知らせメールを、だれに・いつ知らせるか、メールの文、Outlook を開くリンク（宛先は自分・参加者は BCC）
 - `rules.test.js`：ルール8件（自分の記録だけ・群は変えられない・回答は確定後に変えられない・振り返りは一度だけ・開発者は閲覧のみ など）
 - `admin_check.js`：開発者ページの「設定と管理」を、エミュレーターの Google ログインで実際に操作して確認（条件を作る・変える・理由がないと保存しない・範囲外を断る・固定・提案を出さない・運用の基準・コンソールでの直接変更への警告・固定を外す）
 - `e2e_study.js`：エミュレーター上で、新規登録 → 途中でログアウトして再開 → 短縮版の質問 → アバター → 群B → 毎日のアンケート → 4日後の振り返り（前回からのまとめ） → CSV と ZIP の書き出し → マイページに「参加をやめる」がないこと、まで実際のブラウザで確認
@@ -190,3 +191,4 @@ python -m pytest analysis/tests -q                   # 22件
 | 2026-12-10 | 解析計画の第4節：プレ実験の人を「11/15〜20 に始めて群を決めた6人」に直した（今井が確認。印は開発者ページの「プレ実験にする」で付ける）。アプリ・分析のプログラムは変えていない | なし（説明書） |
 | 2026-12-11 | 振り返りのお知らせメール（任意）を追加（今井の依頼。倫理委員会への届けは不要と確認済み）。群B・C がマイページで選ぶと、振り返りができる日の20時ごろに、ログインのアドレスへ大学のアカウントから1通送る（Functions の `reminders`、毎日20時）。メールアドレスは Firestore に入れない（`contacts/{uid}` は notify と送った記録だけ）。ホームに、まだ選んでいない人向けの案内を1行。研究の説明・マイページの「データの扱い」の「メールアドレスはログインのためだけに使い」を「ログインと、希望した人への振り返りのお知らせ（任意）だけに使い」に。開発者ページに受け取る人数・送った通数・前回の実行と「自分にテストメールを送る」、CSV に `mail_notify`・`mail_sent`。分析の実現可能性の表に、選んだ人数と、選んだ人・選ばない人の振り返りの回数（効果とは書かない）。テスト：rules（15件）・e2e_study・admin_check・functions_check（偽の SMTP）・reminder_check.js（新規）・analysis/tests（22件） | 研究の説明（同意）・ホーム・マイページ・開発者ページ |
 | 2026-12-11 | メールアドレスを Firestore に残すように（今井の依頼：名前はなくてもメールアドレスは残す）。アプリを開いたとき・登録したときに `contacts/{uid}` の `email`・`emailAt` に書く（ログインのアドレスと同じものだけ。ルールで確かめる。回答の participants には入れない）。開発者ページに「メールアドレスの記録：N人」と「連絡先を書き出す（contacts.csv）」。分析の ZIP・CSV には入れない。お知らせメールの時刻を20時から22時に。撤回の手順に contacts を追加。テスト：rules・e2e_study・admin_check・reminder_check | マイページ（お知らせの時刻の文）・開発者ページ |
+| 2026-12-14 | 振り返りのお知らせメールを、サーバー（Functions・SMTP）から送る形から、**今井が Outlook で大学のアドレスから BCC で送る形**に変更（大学で SMTP 認証が使えないため）。開発者ページの「③ 振り返りのお知らせメール」に「今日お知らせする人」（研究用の番号・何回目）と「Outlook で作る（BCC）」「BCC のアドレスをコピー」「件名と本文をコピー」「送った印を付ける」。決まりは `public/reminder_rule.js`（アプリの canCheck と同じ）。Functions の reminders・mailtest、nodemailer、`/api/mailtest`、`MAIL_PASSWORD` は取りやめ。ルール：開発者は contacts の sent・sentCount だけ書ける。マイページの説明を「研究者（m1m02530106@oit.ac.jp）から…ほかの参加者にアドレスが見えないように送ります」に。テスト：rules・e2e_study・admin_check・reminder_check（エミュレーター不要に）・functions_check | マイページ・開発者ページ |

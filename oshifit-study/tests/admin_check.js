@@ -28,13 +28,13 @@ window.OSHIFIT_EMULATOR={auth:"http://127.0.0.1:9099",firestore:["127.0.0.1",808
   // 書き出しの確認用：2人分の記録（群B と群C、毎日のアンケートは日付をずらす）
   await read(async (db) => {
     const T = (d) => Timestamp.fromDate(new Date(d));
-    await setDoc(doc(db, "participants", "u1"), { pid: "AAAA-1111", mode: "study", group: "B", planIds: ["sns23"], baselineDone: true, answers: { Q1: 21, Q4: "VTuber・配信者", Q5: "1年〜3年未満", Q5b: "1人・1組", Q6: "1万円〜3万円未満", Q17: 5, Q18: 4, Q19: 1 }, scores: { wb: 40 }, createdAt: T("2026-11-23T01:00:00Z"), decidedAt: T("2026-11-23T01:20:00Z") });
+    await setDoc(doc(db, "participants", "u1"), { pid: "AAAA-1111", mode: "study", group: "B", planIds: ["sns23"], baselineDone: true, answers: { Q1: 21, Q4: "VTuber・配信者", Q5: "1年〜3年未満", Q5b: "1人・1組", Q6: "1万円〜3万円未満", Q17: 5, Q18: 4, Q19: 1 }, scores: { wb: 40 }, createdAt: T("2026-11-23T01:00:00Z"), decidedAt: Timestamp.fromMillis(Date.now() - 6 * 86400e3) });
     await setDoc(doc(db, "participants", "u2"), { pid: "BBBB-2222", mode: "study", group: "C", planIds: ["mute"], baselineDone: true, answers: { Q1: 22, Q4: "声優", Q17: 1, Q18: 2, Q19: 5 }, scores: { wb: 50 }, createdAt: T("2026-11-24T01:00:00Z"), decidedAt: T("2026-11-24T01:20:00Z") });
     for (const [u, d] of [["u1", "2026-11-24"], ["u1", "2026-11-25"], ["u1", "2026-11-26"], ["u2", "2026-11-25"], ["u2", "2026-11-27"]])
       await setDoc(doc(db, "participants", u, "daily", d), { date: d, day: 1, mood: 5, yen: 1000, minutes: 60, joy: 5, at: T(d + "T12:00:00Z") });
     await setDoc(doc(db, "notes", "BBBB-2222"), { text: "デバッグ参加", exclude: true });
     await setDoc(doc(db, "contacts", "u2"), { email: "u2@example.com", emailAt: T("2026-11-24T01:00:00Z") });
-    await setDoc(doc(db, "contacts", "u1"), { email: "u1@example.com", emailAt: T("2026-11-24T00:30:00Z"), notify: true, updatedAt: T("2026-11-24T02:00:00Z"), sent: { c1: T("2026-11-28T11:00:00Z") }, sentCount: 1 });   // お知らせメールを選んだ人（2026-12-11）
+    await setDoc(doc(db, "contacts", "u1"), { email: "u1@example.com", emailAt: T("2026-11-24T00:30:00Z"), notify: true, updatedAt: T("2026-11-24T02:00:00Z") });   // 群を決めて6日目・振り返り0回 → 1回目のお知らせの対象   // お知らせメールを選んだ人（2026-12-11）
   });
 
   const browser = await chromium.launch();
@@ -171,25 +171,34 @@ window.OSHIFIT_EMULATOR={auth:"http://127.0.0.1:9099",firestore:["127.0.0.1",808
   step("「推し活のようす」に、ジャンル・期間・金額の人数と、推し活の中身の平均が出る（プレ実験・除外した人を含めるかを選べる）");
 
   // ---------- 参加者の表：毎日の記録の日数と、最後の記録日（2026-12-10）
-  { const row = await page.locator("tr", { hasText: "AAAA-1111" }).innerText();
+  { const row = await page.locator("tr", { hasText: "AAAA-1111" }).first().innerText();
     assert.match(row, /\t3日\t/, "毎日の記録の日数"); assert.match(row, /11\/26（\d+日前）/, "最後の毎日の記録の日付と、何日前か");
-    assert.match(await page.locator("tr", { hasText: "BBBB-2222" }).innerText(), /\t2日\t11\/27（\d+日前）/); }
+    assert.match(await page.locator("tr", { hasText: "BBBB-2222" }).first().innerText(), /\t2日\t11\/27（\d+日前）/); }
   step("参加者の表に、毎日の記録の日数と最後の記録日（何日前か）が出る");
 
-  // ---------- 振り返りのお知らせメール（2026-12-11）：受け取る人数・送った通数と、CSV の列。テストメールは Functions がないと「まだ使えません」
-  { const mt = await page.locator("#manage").innerText();
-    assert.match(mt, /振り返りのお知らせメール（contacts）　受け取る 1人・送った 1通/);
+  // ---------- 振り返りのお知らせメール（2026-12-11、12-14 に Outlook で送る形に）：今日お知らせする人・BCC のリンク・送った印。分析の CSV にメールアドレスは出さない
+  { let mt = await page.locator("#manage").innerText();
+    assert.match(mt, /振り返りのお知らせメール（contacts）　受け取る 1人・送った 0通/);
+    assert.match(mt, /今日お知らせする人：1人/); assert.match(await page.locator("#due-table").innerText(), /AAAA-1111\t1回目/);
+    const href = await page.locator("#mail-open").getAttribute("href");
+    assert.ok(href.startsWith("mailto:m1m02530106%40oit.ac.jp?bcc=u1%40example.com&subject="), "宛先は自分、参加者は BCC：" + href.slice(0, 80));
+    assert.ok(!href.includes("u2%40"), "希望していない人は入らない");
+    assert.match(decodeURIComponent(href), /振り返りができるようになりました/);
     const T = await page.evaluate(() => window.__oshifitTables());
     const head = T.baseline.replace(/^\uFEFF/, "").split("\r\n")[0].split(","), i = head.indexOf("mail_notify");
     assert.ok(i > 0 && head[i + 1] === "mail_sent", "baseline.csv に mail_notify・mail_sent の列");
-    const row = T.baseline.split("\r\n").find((l) => l.startsWith("AAAA-1111")).split(","); assert.equal(row[i], "1"); assert.equal(row[i + 1], "1");
+    const row = T.baseline.split("\r\n").find((l) => l.startsWith("AAAA-1111")).split(","); assert.equal(row[i], "1"); assert.equal(row[i + 1], "0");
     const row2 = T.baseline.split("\r\n").find((l) => l.startsWith("BBBB-2222")).split(","); assert.equal(row2[i], ""); assert.equal(row2[i + 1], "0");
     assert.ok(!Object.values(T).some((x) => x.includes("@example.com")), "分析の CSV にはメールアドレスを出さない");
     assert.match(mt, /メールアドレスの記録：2人/);
     const cc = await page.evaluate(() => window.__oshifitContacts()); const cl = cc.replace(/^\uFEFF/, "").split("\r\n");
-    assert.equal(cl[0], "pid,email,mail_notify,mail_sent,email_at"); assert.ok(cl.some((l) => l.startsWith("AAAA-1111,u1@example.com,1,1,")) && cl.some((l) => l.startsWith("BBBB-2222,u2@example.com,,0,")), "連絡先は別の CSV に");
-    await page.locator("#mail-test").click(); await page.locator("#mail-test-out", { hasText: /まだ使えません|送れませんでした/ }).waitFor(); }
-  step("「振り返りのお知らせメール」：受け取る人数・送った通数・メールアドレスの記録の人数。分析の CSV には mail_notify・mail_sent だけで、連絡先は contacts.csv に別に書き出す");
+    assert.equal(cl[0], "pid,email,mail_notify,mail_sent,email_at"); assert.ok(cl.some((l) => l.startsWith("AAAA-1111,u1@example.com,1,0,")) && cl.some((l) => l.startsWith("BBBB-2222,u2@example.com,,0,")), "連絡先は別の CSV に");
+    await act(() => page.locator("#mail-mark").click());
+    const c1 = (await read((db) => getDoc(doc(db, "contacts", "u1")))).data();
+    assert.ok(c1.sent && c1.sent.c1, "送った回の印"); assert.equal(c1.sentCount, 1); assert.equal(c1.email, "u1@example.com", "メールアドレスは変えない");
+    mt = await page.locator("#manage").innerText();
+    assert.match(mt, /今日お知らせする人：0人/); assert.match(mt, /送った 1通/); }
+  step("「振り返りのお知らせメール」：今日お知らせする人が出て、Outlook で開くリンクは宛先が自分・参加者は BCC。送った印を付けると同じ回は出ない。分析の CSV にメールアドレスは出さず、連絡先は contacts.csv に別に書き出す");
 
   // ---------- プレ実験：今いる参加者をまとめて入れる・1人ずつ外す（2026-12-03）
   await act(() => page.locator("#pilot-all").click());

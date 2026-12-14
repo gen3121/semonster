@@ -64,9 +64,8 @@ contacts/{uid}                     … 連絡先（2026-12-11 から。回答の
   emailAt        サーバー時刻（email を書いた時）
   notify         振り返りのお知らせメール（任意。群B・C がマイページで選ぶ）。true＝受け取る・false＝止めた・なし＝選んでいない
   updatedAt      サーバー時刻（選んだ・止めた時）
-  sent           {c1: 時刻, c2: …}（何回目の振り返りのお知らせを送ったか。Functions の reminders だけが書く）
+  sent           {c1: 時刻, c2: …}（何回目の振り返りのお知らせを送ったか。開発者ページの「送った印を付ける」で開発者だけが書く）
   sentCount      送った通数
-ops/mailRuns                       … お知らせメールを前回送った結果（last: {checked, sent, skipped, errors, at}）。Functions が書く
 ```
 
 ## 書き出す CSV（開発者ページ）

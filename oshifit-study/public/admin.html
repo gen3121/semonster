@@ -23,6 +23,7 @@ th{background:var(--low);color:var(--muted);font-size:12px}.mono{font-family:ui-
 <script src="config.js"></script>
 <script src="settings.js"></script>
 <script src="plans.js"></script>
+<script src="reminder_rule.js"></script>
 </head><body><main id="app"><p class="muted">読み込んでいます…</p></main>
 <script type="module">
 // 開発者ページ（閲覧のみ）。admins/{メールアドレス} に登録した大学アカウントだけが全件を読める（firestore.rules）。
@@ -70,10 +71,10 @@ A.onAuthStateChanged(auth, async (u) => {
   el.innerHTML = `<p class="muted">データを読み込んでいます…</p>`;
   const [ps, cks, pil, dly, cf, pl, nt, nn] = await Promise.all([F.getDocs(F.collection(db, "participants")), F.getDocs(F.collectionGroup(db, "checkins")), F.getDocs(F.collection(db, "pilots")), F.getDocs(F.collectionGroup(db, "daily")),
     F.getDoc(F.doc(db, "study", "protocol")), F.getDocs(F.collection(db, "plans")), F.getDocs(F.collection(db, "notices")), F.getDocs(F.collection(db, "notes"))]);
-  const [hs, ev, op, jn, ct, mr] = await Promise.all([F.getDocs(F.collection(db, "study", "protocol", "history")), F.getDocs(F.collection(db, "study", "protocol", "events")), F.getDoc(F.doc(db, "ops", "alerts")), F.getDoc(F.doc(db, "ops", "join")),
-    F.getDocs(F.collection(db, "contacts")).catch(() => null), F.getDoc(F.doc(db, "ops", "mailRuns")).catch(() => null)]);
+  const [hs, ev, op, jn, ct] = await Promise.all([F.getDocs(F.collection(db, "study", "protocol", "history")), F.getDocs(F.collection(db, "study", "protocol", "events")), F.getDoc(F.doc(db, "ops", "alerts")), F.getDoc(F.doc(db, "ops", "join")),
+    F.getDocs(F.collection(db, "contacts")).catch(() => null)]);
   MG.proto = cf.exists() ? cf.data() : null; MG.ops = op.exists() ? op.data() : null; MG.join = jn.exists() ? jn.data() : null;
-  MG.contacts = ct ? Object.fromEntries(ct.docs.map((d) => [d.id, d.data()])) : {}; MG.mailRuns = mr && mr.exists() ? mr.data() : null;   // 振り返りのお知らせメール（2026-12-11）
+  MG.contacts = ct ? Object.fromEntries(ct.docs.map((d) => [d.id, d.data()])) : {};   // 連絡先・振り返りのお知らせメール（2026-12-11）
   MG.history = hs.docs.map((d) => d.data()).sort((a, b) => a.version - b.version); MG.events = ev.docs.map((d) => d.data()).sort((a, b) => (ms(a.at) || 0) - (ms(b.at) || 0));
   const ap = ST.apply(MG.proto || {}, MG.ops || {}); CFG = ap.cfg; MG.cfgRejected = ap.rejected; MG.planDocs = new Set(pl.docs.map((d) => d.id));
   const mp = ST.mergePlans(window.OSHIFIT_PLANS, pl.docs.map((d) => ({ ...d.data(), id: d.id }))); MG.plans = mp.plans; MG.planRejected = mp.rejected; PLANS = MG.plans.map((p) => p.id);
@@ -83,6 +84,9 @@ A.onAuthStateChanged(auth, async (u) => {
   const P = ps.docs.map((d) => ({ uid: d.id, ...d.data() }));
   const byUid = {}; cks.docs.forEach((c) => { const uid = c.ref.parent.parent.id; (byUid[uid] = byUid[uid] || []).push(c.data()); });
   P.forEach((p) => { p.cks = (byUid[p.uid] || []).sort((a, b) => a.week - b.week); p.daily = (dByUid[p.uid] || []).sort((a, b) => a.day - b.day); p.pilot = pilots.has(p.pid) ? 1 : 0; p.note = MG.notes[p.pid] || null; p.mail = MG.contacts[p.uid] || null; });
+  // 今日お知らせする人（振り返りができる日で、希望していて、まだ印のない人。reminder_rule.js）
+  const RM = window.OSHIFIT_REMINDER;
+  MG.due = RM.dueList(P.map((p) => ({ uid: p.uid, pid: p.pid, p, cks: p.cks, contact: p.mail })), RM.protocolOf(CFG), Date.now());
   render(u, P);
 });
 
@@ -160,7 +164,7 @@ function render(u, P) {
   el.querySelectorAll("[data-seed]").forEach((b) => (b.onclick = () => seed(b.dataset.seed, u)));
   el.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => togglePlan(b.dataset.plan, u)));
   const on = (id, f) => { const x = $("#" + id); if (x) x.onclick = f; };
-  on("pr-create", () => saveProto(u, true)); on("pr-save", () => saveProto(u, false)); on("pr-lock", () => lockProto(u, true)); on("pr-unlock", () => lockProto(u, false)); on("op-save", () => saveOps(u)); on("jn-save", () => saveJoin(u)); on("mail-test", () => mailTest(u)); on("contacts-csv", () => downloadContacts(P));
+  on("pr-create", () => saveProto(u, true)); on("pr-save", () => saveProto(u, false)); on("pr-lock", () => lockProto(u, true)); on("pr-unlock", () => lockProto(u, false)); on("op-save", () => saveOps(u)); on("jn-save", () => saveJoin(u)); on("mail-copy-bcc", () => copyText((MG.due || []).map((x) => x.email).join(", "), "BCC のアドレス")); on("mail-copy-body", () => { const m = window.OSHIFIT_REMINDER.mailText(APP_URL); copyText("件名：" + m.subject + "\n\n" + m.text, "件名と本文"); }); on("mail-mark", () => markSent(u)); on("contacts-csv", () => downloadContacts(P));
   el.querySelectorAll("[data-csv]").forEach((b) => (b.onclick = () => download(b.dataset.csv, P)));
   window.__oshifitLastP = P;   // 試験用：今の参加者の一覧（__oshifitTables を引数なしで呼んだときに使う）
   $("#zip-all").onclick = () => downloadZip(P);
@@ -294,12 +298,16 @@ function manageHTML() {
    <p class="muted" style="font-size:12px">LINE 公式アカウントの友だち追加のあいさつで渡すコードです（参加は LINE からだけ）。アプリの研究の説明を読んで同意した人が登録します。登録の画面で入力し、同じでないと登録できません（Firestore のルールで確かめます）。変えると、それ以降の登録は新しいコードが必要です。英数字4〜12文字（大文字で保存）。</p>
    <div class="row"><input id="jn-code" value="${esc((MG.join && MG.join.code) || "")}" style="width:140px;font-family:monospace" placeholder="例：AB12CD"><button class="btn" id="jn-save">保存</button></div>
 
-   ${(() => { const C = Object.values(MG.contacts || {}), on = C.filter((c) => c.notify).length, sent = C.reduce((a, c) => a + (c.sentCount || 0), 0), L = MG.mailRuns?.last;
+   ${(() => { const C = Object.values(MG.contacts || {}), on = C.filter((c) => c.notify).length, sent = C.reduce((a, c) => a + (c.sentCount || 0), 0), D = MG.due || [];
+     const RM = window.OSHIFIT_REMINDER, link = D.length ? RM.mailtoLink(MAIL_SELF, D.map((x) => x.email), APP_URL) : "";
      return `<h3>③ 振り返りのお知らせメール（contacts）　受け取る ${on}人・送った ${sent}通</h3>
-   <p class="muted" style="font-size:12px">参加者がマイページで選びます（任意。群B・C）。毎日22時に、振り返りができる日になった人へ、ログインのメールアドレスで1通送ります（Firebase Functions の reminders）。メールアドレスは contacts に残し（回答とは別）、分析の CSV には出しません。${L ? `前回の実行：${L.at ? new Date(ms(L.at)).toLocaleString("ja-JP") : ""}（送った ${L.sent}通・失敗 ${L.errors}件）` : "まだ実行されていません（Functions を公開すると毎日動きます）"}</p>
+   <p class="muted" style="font-size:12px">参加者がマイページで選びます（任意。群B・C）。振り返りができる日になった人がここに出ます。<b>大学のアドレス（${esc(MAIL_SELF)}）から Outlook で、参加者は全員 BCC にして</b>送ってください（参加者どうしにアドレスが見えないように）。22時ごろに届くよう、Outlook の「スケジュール送信（送信日時の指定）」を使えます。送ったら「送った印を付ける」を押すと、同じ回は二度出ません。</p>
+   <h4 style="margin:6px 0">今日お知らせする人：${D.length}人</h4>
+   ${D.length ? `<div class="tablewrap"><table id="due-table"><thead><tr><th>研究用の番号</th><th>何回目の振り返り</th></tr></thead><tbody>${D.map((x) => `<tr><td class="mono">${esc(x.pid)}</td><td>${x.k}回目</td></tr>`).join("")}</tbody></table></div>
+   <div class="row"><a class="btn primary" id="mail-open" href="${esc(link)}">Outlook で作る（BCC ${D.length}人）</a><button class="btn" id="mail-copy-bcc">BCC のアドレスをコピー</button><button class="btn" id="mail-copy-body">件名と本文をコピー</button><button class="btn" id="mail-mark">送った印を付ける（${D.length}人）</button></div>
+   <p class="muted" style="font-size:12px">「Outlook で作る」で開かないとき（ブラウザの Outlook など）は、アドレスと本文をコピーして新しいメールに貼ってください。宛先（To）は自分、参加者は BCC です。</p>` : `<p class="muted" style="font-size:12px">今日はいません。</p>`}
    <p class="muted" style="font-size:12px">メールアドレスの記録：${C.filter((c) => c.email).length}人（アプリを開いたときに残します。それ以前に登録して、まだ開いていない人の分は Firebase コンソールの Authentication で見られます）。連絡先は分析の ZIP には入れず、別に書き出します。</p>
-   <div class="row"><button class="btn" id="contacts-csv">連絡先を書き出す（contacts.csv：研究用の番号・メールアドレス）</button></div>
-   <div class="row"><button class="btn" id="mail-test">自分にテストメールを送る</button><span class="muted" style="font-size:12px" id="mail-test-out">送り元の設定（大学のアカウント）を確かめます。ログイン中のアドレスに1通届きます</span></div>`; })()}
+   <div class="row"><button class="btn" id="contacts-csv">連絡先を書き出す（contacts.csv：研究用の番号・メールアドレス）</button></div>`; })()}
 
    <h3>③ お知らせ（notices）　${MG.notices.length}件</h3>
    ${MG.notices.length ? `<div class="tablewrap"><table><thead><tr><th>id</th><th>文</th><th>出す</th><th>期間</th><th>対象</th><th>種類</th></tr></thead><tbody>${MG.notices.map((n) => `<tr><td class="mono">${esc(n.id)}</td><td>${esc(n.text)}</td><td>${n.active === true && (!n.from || n.from <= today) && (!n.to || today <= n.to) ? "<b>表示中</b>" : "出さない"}</td><td>${esc(n.from || "")}〜${esc(n.to || "")}</td><td>${esc(n.target || "all")}</td><td>${esc(n.level || "info")}</td></tr>`).join("")}</tbody></table></div>` : '<p class="muted">ありません</p>'}
@@ -362,13 +370,18 @@ function downloadContacts(P) {
   a.download = `contacts_${new Date().toISOString().slice(0, 10)}.csv`; document.body.append(a); a.click(); a.remove();
 }
 window.__oshifitContacts = () => { const [r, c] = contactsTable(window.__oshifitLastP); return csv(r, c); };   // 試験用
-async function mailTest(u) {
-  const out = document.getElementById("mail-test-out"); out.textContent = "送っています…";
+const MAIL_SELF = "m1m02530106@oit.ac.jp", APP_URL = "https://oshifit-34941.web.app";   // お知らせメールの送り元（大学のアドレス）と、本文に入れるアプリの URL
+function copyText(t, what) {
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => alert(what + "をコピーしました")).catch(() => prompt(what + "（選んでコピーしてください）", t));
+}
+// Outlook で送ったあと：今日お知らせする人に「送った」印（contacts/{uid}.sent.c{回}）を付ける。同じ回は二度出ない
+async function markSent(u) {
+  const D = MG.due || [];
+  if (!D.length || !confirm(`Outlook で送り終えましたか？\n${D.length}人に「送った」印を付けます（同じ回は、もう一覧に出ません）。`)) return;
   try {
-    const r = await fetch("/api/mailtest", { method: "POST", headers: { Authorization: "Bearer " + (await u.getIdToken()) } });
-    const j = await r.json().catch(() => ({}));
-    out.textContent = r.ok ? `送りました（${j.to} あて）。届いたか確かめてください` : (r.status === 404 ? "まだ使えません（Functions を公開してください）" : j.error || "送れませんでした（" + r.status + "）");
-  } catch (e) { out.textContent = "送れませんでした：" + (e.message || e); }
+    for (const x of D) await F.updateDoc(F.doc(db, "contacts", x.uid), { ["sent.c" + x.k]: F.serverTimestamp(), sentCount: F.increment(1) });
+    location.reload();
+  } catch (e) { alert("印を付けられませんでした：" + (e.code || e.message)); }
 }
 async function saveJoin(u) {
   const code = document.getElementById("jn-code").value.trim().toUpperCase();

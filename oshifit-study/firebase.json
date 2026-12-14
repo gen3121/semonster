@@ -26,13 +26,6 @@
         }
       },
       {
-        "source": "/api/mailtest",
-        "function": {
-          "functionId": "mailtest",
-          "region": "asia-northeast1"
-        }
-      },
-      {
         "source": "/editor",
         "destination": "/index.html"
       }

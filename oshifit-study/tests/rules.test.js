@@ -198,7 +198,10 @@ test("連絡先（contacts）：本人だけが、自分のログインのアド
   await assertSucceeds(setDoc(r, { notify: true, updatedAt: serverTimestamp() }, { merge: true }));
   await assertSucceeds(updateDoc(r, { notify: false, updatedAt: serverTimestamp() }));
   await assertFails(updateDoc(r, { email: "x@example.com", emailAt: serverTimestamp() }));
-  await assertFails(updateDoc(r, { sent: { c1: true } }));                                              // 送った記録はサーバーだけ
+  await assertFails(updateDoc(r, { sent: { c1: true } }));                                              // 送った印は本人には付けられない
+  await assertSucceeds(updateDoc(doc(admin(), "contacts", "u1"), { "sent.c1": serverTimestamp(), sentCount: 1 }));   // 開発者が Outlook で送ったあとに印を付ける
+  await assertFails(updateDoc(doc(admin(), "contacts", "u1"), { email: "x@example.com" }));               // 開発者もアドレスや希望は変えられない
+  await assertFails(updateDoc(doc(admin(), "contacts", "u1"), { notify: true }));
   await assertFails(setDoc(doc(other(), "contacts", "u1"), { notify: false, updatedAt: serverTimestamp() }));
   await assertFails(getDoc(doc(other(), "contacts", "u1")));
   const got = await getDocs(collection(admin(), "contacts")); assert.equal(got.docs[0].data().email, "u1@example.com", "開発者は読める");
