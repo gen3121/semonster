@@ -1,12 +1,12 @@
 // OshiFit の保存（研究版のみ）。Firebase の匿名認証と Cloud Firestore を使う。
-// ログイン：メールアドレスとパスワード（Firebase Authentication）。メールアドレスは Authentication だけにあり、Firestore には入れない。
+// ログイン：メールアドレスとパスワード（Firebase Authentication）。メールアドレスは回答（participants）には入れず、contacts/{uid} に別に残す（2026-12-11）。
 // 保存先：participants/{uid}（開始時の回答・得点・群・見込み・最後の調査）と participants/{uid}/checkins/{回}（振り返り）。
 // 写真と顔の特徴点は保存しない（アバターは色や形の番号だけ）。データの形は DATA_SCHEMA_ja.md。
 (function () {
   "use strict";
   const V = "10.14.1";
   const CDN = (m) => `https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
-  let fb = null, uid = null, email = null, ref = null, debounceT = null, failed = 0;
+  let fb = null, uid = null, email = null, ref = null, debounceT = null, failed = 0, notify = null, savedEmail = null;
 
   async function load() {
     if (fb) return fb;
@@ -37,6 +37,10 @@
     const d = snap.data();
     const cks = await fs.getDocs(fs.query(fs.collection(ref, "checkins"), fs.orderBy("week")));
     const dly = await fs.getDocs(fs.collection(ref, "daily"));
+    // 振り返りのお知らせメールを希望しているか（contacts/{uid}。まだ選んでいなければ null）
+    const ct = await fs.getDoc(fs.doc(db, "contacts", uid)).then((c) => (c.exists() ? c.data() : {})).catch(() => ({}));
+    notify = "notify" in ct ? !!ct.notify : null; savedEmail = ct.email || null;
+    saveEmail().catch((e) => console.error("[OshiFit 連絡先]", e));
     return {
       id: d.pid, consented: true, answers: d.answers || {}, baselineDone: !!d.baselineDone, avatar: d.avatar || null, avatarDone: !!d.avatarDone,
       sc: d.scores || null, plans: d.plansOffered || null, group: d.group || null, decidedAt: ms(d.decidedAt),
@@ -66,7 +70,7 @@
     const cred = await auth.signInWithPopup(au, p);
     return loadMine(cred.user);
   }
-  async function logout() { if (fb) await fb.auth.signOut(fb.au); uid = null; email = null; ref = null; }
+  async function logout() { if (fb) await fb.auth.signOut(fb.au); uid = null; email = null; ref = null; notify = null; savedEmail = null; }
   async function resetPassword(mail) { const { auth, au } = await load(); await auth.sendPasswordResetEmail(au, mail); }
 
   // 同意して始める：ログイン中のアカウントで、参加者の記録を作る（性別 Q2 は登録画面で聞く）
@@ -74,7 +78,8 @@
     const { fs, db, au } = await load();
     if (!au.currentUser) throw new Error("not_signed_in");
     uid = au.currentUser.uid; email = au.currentUser.email; ref = fs.doc(db, "participants", uid);
-    await fs.setDoc(ref, { pid: S.id, mode: "study", appVersion: window.OSHIFIT_APP_VERSION || null, qset: window.OSHIFIT_QSET || "short", consentedAt: fs.serverTimestamp(), createdAt: fs.serverTimestamp(), answers: { Q2: S.answers.Q2 }, joinCode: String(S.joinCode || "").trim(), baselineDone: false });
+    await fs.setDoc(ref, { pid: S.id, mode: "study", appVersion: window.OSHIFIT_APP_VERSION || null, qset: window.OSHIFIT_QSET || "short", consentedAt: fs.serverTimestamp(), createdAt: fs.serverTimestamp(), answers: { Q2: S.answers.Q2 }, joinRoute: S.joinRoute || "", baselineDone: false });
+    saveEmail(true).catch((e) => console.error("[OshiFit 連絡先]", e));   // 新しく登録した人は、お知らせメールを「受け取る」から始める（2026-12-14。マイページで止められる）
   }
   const upd = (data) => { if (!ref) return Promise.reject(new Error("not_started")); return fb.fs.updateDoc(ref, data).catch(report); };
 
@@ -102,6 +107,19 @@
   }
   function final(S, answers, day, totals) { return upd({ final: { answers: { ...answers }, scores: S.final.sc, day, totals: totals || null, at: fb.fs.serverTimestamp() } }); }
   // 毎日のアンケート（文書IDは端末の日付 YYYY-MM-DD。1日1回）
+  // メールアドレスを contacts/{uid} に残す（回答とは別。2026-12-11）。ログインのアドレスと同じときだけ書ける（ルール）。変わっていなければ書かない
+  async function saveEmail(isNew) {
+    if (!fb || !uid || !email || savedEmail === email) return;
+    const { fs, db } = fb, on = isNew && notify === null;
+    await fs.setDoc(fs.doc(db, "contacts", uid), { email, emailAt: fs.serverTimestamp(), ...(on ? { notify: true, updatedAt: fs.serverTimestamp() } : {}) }, { merge: true });
+    savedEmail = email; if (on) notify = true;
+  }
+  // 振り返りのお知らせメールを受け取るか。新しく登録した人は受け取る（true）から始まり、マイページで止められる
+  async function setNotify(on) {
+    const { fs, db } = fb;
+    await fs.setDoc(fs.doc(db, "contacts", uid), { notify: !!on, updatedAt: fs.serverTimestamp() }, { merge: true });   // merge：サーバーが書いた送った記録を消さない
+    notify = !!on;
+  }
   function daily(rec) { const { fs } = fb; return fs.setDoc(fs.doc(ref, "daily", rec.date), { ...rec, at: fs.serverTimestamp() }).catch(report); }
 
 
@@ -111,5 +129,5 @@
     const [c, p, n] = await Promise.all([fs.getDoc(fs.doc(db, "study", "protocol")), fs.getDocs(fs.collection(db, "plans")), fs.getDocs(fs.collection(db, "notices"))]);
     return { protocol: c.exists() ? c.data() : null, plans: p.docs.map((d) => ({ ...d.data(), id: d.id })), notices: n.docs.map((d) => ({ ...d.data(), id: d.id })) };
   }
-  window.OFStore = { settings, init, signup, login, social, logout, resetPassword, begin, draft, baseline, reopen, offer, avatar, decide, checkin, final, daily, get failed() { return failed; }, get uid() { return uid; }, get email() { return email; } };
+  window.OFStore = { settings, init, signup, login, social, logout, resetPassword, begin, draft, baseline, reopen, offer, avatar, decide, checkin, final, daily, setNotify, get notify() { return notify; }, get failed() { return failed; }, get uid() { return uid; }, get email() { return email; } };
 })();
