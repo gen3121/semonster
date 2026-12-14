@@ -80,7 +80,7 @@ async function answerAll(page, stop) {
   step("Firestore の notices のお知らせ（active:true だけ）が、はじめにの画面に出る");
 
   // ---------- 同意 → 開始時の質問
-  await page.goto(BASE);
+  await page.goto(BASE + "?from=sns");   // SNS の投稿の URL から来た人（参加コードはなし）
   assert.equal(await page.locator("#ed-sel").count(), 0, "研究版では編集者モードを出さない");
   await page.goto(BASE + "#analysis");
   await page.waitForFunction(() => location.hash === "#start");
@@ -108,17 +108,9 @@ async function answerAll(page, stop) {
   await page.locator("[data-g='男性']").click();
   assert.equal(await page.locator("#su-go").isDisabled(), true, "同意しないと登録できない");
   await page.locator("#agree").check();
-  assert.equal(await page.locator("#su-go").isDisabled(), true, "参加コードがないと登録できない");
-  // 参加コード：研究者が ops/join に設定したコードと違うと、記録を作れない。直してもう一度押すと登録できる
-  await read((db) => setDoc(doc(db, "ops", "join"), { code: "OSHI42" }));
-  await page.locator("#su-code").fill("wrong1");
-  await page.locator("#su-go").click();
-  await page.getByText("参加コードが違います").waitFor({ timeout: 10000 });
-  assert.ok((await page.locator("#su-msg").innerText()).includes("LINE で届いた参加コードを確かめてください"), "コードが違うときは LINE で届いたコードを確かめるよう出る");
-  assert.ok((await page.locator("label:has(#su-code)").innerText()).includes("友だち追加のあいさつでお送りします"), "参加コードの説明が LINE の流れになっている");
-  assert.ok(!(await page.locator("label:has(#su-code)").innerText()).includes("LINE を使わない"), "参加は LINE からだけ（メールでの案内は書かない）");
-  await page.locator("#su-code").fill("oshi42");
-  step("参加コードが違うと登録できず、そのことが出る（LINE のあいさつかメールで参加コードを受け取った人だけが登録できる）");
+  assert.equal(await page.locator("#su-code").count(), 0, "参加コードの欄はない（2026-12-14）");
+  assert.equal(await page.locator("#su-go").isDisabled(), false, "同意して性別を選べば、コードなしで登録できる");
+  step("参加コードなしで登録できる（LINE・SNS のどちらから来ても）");
   await page.screenshot({ path: path.join(OUT, "00_signup.png") });
   await page.locator("#su-go").click();
   await page.locator(".qid").waitFor();
@@ -126,6 +118,7 @@ async function answerAll(page, stop) {
   assert.ok(uid, "メールアドレスで登録した");
   let d = await read((db) => getDoc(doc(db, "participants", uid)));
   assert.equal(d.data().mode, "study"); assert.equal(d.data().answers.Q2, "男性"); assert.equal(d.data().email, undefined, "メールは Firestore に入れない");
+  assert.equal(d.data().joinRoute, "sns", "?from=sns で来たことを記録する"); assert.equal(d.data().joinCode, undefined);
   assert.equal(await page.locator(".qid").getAttribute("data-qid"), "Q1");
   step("新規登録（メール・パスワード・性別・同意）→ participants/{uid} が作られ、質問へ進む（性別は質問で聞き直さない）");
 
@@ -370,7 +363,7 @@ async function answerAll(page, stop) {
   assert.equal(await page.getByText("参加をやめますか").count(), 0);
   step("マイページに「参加をやめる」の欄がない");
 
-  assert.deepEqual(errors.filter((e) => !/auth\/|Firestore|offline|unavailable/i.test(e) && !(/PERMISSION_DENIED/.test(e) && /for 'create' @ L21/.test(e))), [],   // 参加コードの確かめで、わざと断られた1回は除く
+  assert.deepEqual(errors.filter((e) => !/auth\/|Firestore|offline|unavailable/i.test(e)), [],
     "ページのエラー: " + errors.join(" / "));
   await browser.close(); await env.cleanup();
   console.log("OK");

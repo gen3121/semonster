@@ -175,15 +175,12 @@ test("プレ実験の参加ID（pilots）は研究者だけが読み書きでき
   await assertFails(getDoc(doc(me(), "pilots", "AAAA-1111")));
   await assertSucceeds(deleteDoc(doc(admin(), "pilots", "AAAA-1111")));
 });
-test("参加コード：ops/join があると、同じコードでないと参加者の記録を作れない。コードは研究者だけが読み書きできる", async () => {
-  await assertSucceeds(setDoc(doc(other(), "participants", "u2"), base));              // 設定前は誰でも
-  await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), "ops", "join"), { code: "OSHI42" }); });
-  await assertFails(setDoc(doc(me(), "participants", "u1"), base));
-  await assertFails(setDoc(doc(me(), "participants", "u1"), { ...base, joinCode: "WRONG" }));
-  await assertSucceeds(setDoc(doc(me(), "participants", "u1"), { ...base, joinCode: "OSHI42" }));
-  await assertFails(getDoc(doc(me(), "ops", "join")));                                  // 参加者はコードを読めない
-  await assertSucceeds(getDoc(doc(admin(), "ops", "join")));
-  await assertSucceeds(setDoc(doc(admin(), "ops", "join"), { code: "NEW123" }));
+test("どこから来たか（joinRoute）：line・sns・空だけ。あとから変えられない。参加コードは要らない", async () => {
+  await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), "ops", "join"), { code: "OSHI42" }); });   // 昔の設定が残っていても関係ない
+  await assertFails(setDoc(doc(me(), "participants", "u1"), { ...base, joinRoute: "spam" }));
+  await assertSucceeds(setDoc(doc(me(), "participants", "u1"), { ...base, joinRoute: "sns" }));
+  await assertSucceeds(setDoc(doc(other(), "participants", "u2"), base));
+  await assertFails(updateDoc(doc(me(), "participants", "u1"), { joinRoute: "line" }));
 });
 test("連絡先（contacts）：本人だけが、自分のログインのアドレスと notify を書ける。送った記録は書けない。開発者は読める", async () => {
   const mine = () => env.authenticatedContext("u1", { email: "u1@example.com" }).firestore();

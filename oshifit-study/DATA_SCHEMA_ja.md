@@ -73,7 +73,7 @@ contacts/{uid}                     … 連絡先（2026-12-11 から。回答の
 すべて UTF-8（BOM 付き、Excel で開ける）。1行目は列名。
 
 ### baseline.csv（1行1人）
-`pid, uid, pilot(0/1), exclude(0/1：notes で除外), note（研究者のメモ）, cfg_version, qset, withdrawn(0/1), withdrawn_at, created_at, decided_at, group, plans_offered(;区切り), plans_chosen(;区切り), choice_order（AB＝プランAのボタンが上／BA＝プランBが上。2026-12-03 から。空＝それより前）, plans_ai（;区切り。提案ごとに AI の文なら1）, ai_model, ai_version（AI の文の版。ai-v4〜v6）, app_version（登録したときのアプリの版）, app_version_decided（群を決めたときのアプリの版。2026-12-06 から）, avatar_source, mail_notify（お知らせメール：1＝受け取る・0＝止めた・空＝選んでいない。2026-12-11 から）, mail_sent（送った通数）,`
+`pid, uid, pilot(0/1), exclude(0/1：notes で除外), note（研究者のメモ）, cfg_version, qset, withdrawn(0/1), withdrawn_at, created_at, decided_at, group, plans_offered(;区切り), plans_chosen(;区切り), choice_order（AB＝プランAのボタンが上／BA＝プランBが上。2026-12-03 から。空＝それより前）, plans_ai（;区切り。提案ごとに AI の文なら1）, ai_model, ai_version（AI の文の版。ai-v4〜v6）, app_version（登録したときのアプリの版）, app_version_decided（群を決めたときのアプリの版。2026-12-06 から）, avatar_source, join_route（どこから来たか：line＝LINE のあいさつの URL（?from=line）・sns＝SNS の投稿の URL（?from=sns）・空＝付いていない URL か 2026-12-14 より前）, mail_notify（お知らせメール：1＝受け取る・0＝止めた・空＝選んでいない。2026-12-11 から）, mail_sent（送った通数）,`
 開始時の全項目 `Q1 … Q61, W1 … W5, H1 … H4, P1 … P14`（Q4b 推しの名前と Q62 の自由記述は free.csv に分ける）、
 得点 `wb, joy, sleep, money, duty, compare, burnout, who5raw, shs, pss`、
 見込み `pred_B_wb, pred_B_joy, pred_B_sleep, pred_B_money, pred_B_duty, pred_B_compare, pred_B_burnout, pred_B_pss, pred_hw, pred_hwWb`
