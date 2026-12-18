@@ -44,7 +44,7 @@
 Tools such as screen-time limits assume that less is better, but in fan activities the behaviours that cause burden are often the same ones that bring joy.
 In a survey of 215 fans, activity frequency was associated with both higher well-being ($\beta=.43$) and higher burnout ($\beta=.29$).
 Building on this, we present OshiFit, a smartphone web system that visualises a fan's activities on six 0--100 axes, offers up to three personalised proposals instead of blanket reduction, and lets users compare two futures after 28 days---keeping current habits or adopting proposals---on a self-resembling avatar with honest uncertainty intervals.
-We describe the design and an ongoing 28-day field study\TODO{if data are available by the deadline, add one sentence of preliminary findings with N}.
+We describe the design and an ongoing 28-day field study; in its first weeks, 15 of 18 participants who were offered proposals chose to try them after seeing the two futures, while sustaining daily self-tracking emerged as the main challenge\TODO{1/8 の書き出しで人数を更新}.
 At the conference, attendees can try OshiFit with their own fan activities.
 \end{abstract}
 
@@ -133,7 +133,7 @@ OshiFit runs in a smartphone browser without installation (Fig.~\ref{fig:screens
 \begin{enumerate}
   \item \textbf{Baseline questionnaire} (about 15 minutes): personality (TIPI-J), the share of 12 fan activities, feelings and daily life through fan activities, WHO-5, SHS, and PSS-J. The user also builds a self-resembling avatar from parts; no photo is stored or sent.
   \item \textbf{Analysis}: six axes on a 0--100 scale (well-being, enjoyment, sleep and daily life, money, obligation and relationships, social media and comparison), with each formula viewable.
-  \item \textbf{Proposals}: users with at least five axes $\geq 60$ and a WHO-5 raw score $\geq 13$ are told they are doing well and receive no proposal. Others receive up to three of fifteen proposals targeting their lowest axes, ranked with personality fit and activity share. Each proposal shows its evidence level (three stars) and references. A large language model writes the explanation for the user's own \textit{oshi} and habits\TODO{モデル名と、AI に送る情報（名前・メールは送らない）を正確に書く}.
+  \item \textbf{Proposals}: users with at least five axes $\geq 60$ and a WHO-5 raw score $\geq 13$ are told they are doing well and receive no proposal. Others receive up to three of fifteen proposals targeting their lowest axes, ranked with personality fit and activity share. Each proposal shows its evidence level (three stars) and references. The proposal type is chosen by a fixed rule; a large language model (GPT-4o, with Gemini as a fallback) only rewrites its title and instructions to fit the user's own \textit{oshi} and habits. The model receives scores, personality, activity shares, and the \textit{oshi}'s name, but never the user's name or e-mail address.
   \item \textbf{Two futures}: Plan A (current fan activities) and Plan B (with chosen proposals) are shown after 28 days on the avatar, a radar chart, and bars for well-being and stress, with 80\% intervals; the avatar's expression reflects the predicted difference (Fig.~\ref{fig:teaser}).
   \item \textbf{28 days}: a one-minute daily survey and six check-ins at four-day intervals; predictions are gradually corrected with the user's own records. LINE notifications are optional and not linked to research data.
 \end{enumerate}
@@ -141,7 +141,7 @@ OshiFit runs in a smartphone browser without installation (Fig.~\ref{fig:screens
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/fig4_screens.png}
-  \caption{OshiFit screens: analysis on six axes, personalised proposals, and avatar creation.\TODO{修論の図4の中身に合わせて説明を直す}}
+  \caption{OshiFit screens: (a) baseline questionnaire, (b) analysis on the axes with well-being, (c) two futures with up to three proposals and their evidence level, and (d) home screen with the daily survey and six check-ins.\TODO{画面の文字は日本語のまま。英語の注記を図に足すか検討}}
   \Description{Smartphone screens of the OshiFit web app.}
   \label{fig:screens}
 \end{figure}
@@ -150,24 +150,29 @@ OshiFit runs in a smartphone browser without installation (Fig.~\ref{fig:screens
 \section{Field Study}
 % 目安：0.6ページ。データが締切に間に合えば「途中経過」を足す。間に合わなければ設計と状況だけ書く。
 \paragraph{Design.}
-After approval by the institutional ethics committee\TODO{承認番号}, we are running a 28-day field study (recruitment until 20 January 2027) with participants recruited via the university portal, posters, and social media; consent is given in the app.
+After approval by the institutional ethics committee (approval no.\ 2026-7-7)\TODO{匿名の審査なら、承認番号は採択後に入れる}, we are running a 28-day field study (recruitment until 20 January 2027) with adult fans recruited via the university portal, posters, and social media. Each participant receives an in-person explanation, signs a consent form, and is then given a participation code required for registration.
 Groups are set by baseline state (A: doing well) and the user's own choice (B: adopts Plan B; C: keeps Plan A) rather than randomisation, because imposing changes on a hobby would contradict D1.
 
 \paragraph{Measures and analysis.}
-Primary outcomes are WHO-5 and overall burnout.
-We compare baseline and final surveys within groups, compare B and C by ANCOVA adjusting for baseline with propensity-score weighting as a sensitivity analysis, analyse daily records with linear mixed models, examine dose--response within B, and evaluate prediction accuracy\TODO{修論 第5章の分析計画と食い違いがないか確認}.
+Primary outcomes are WHO-5 and PSS-J; secondary outcomes are SHS, overall burnout, and the five fan-activity axes.
+We compare baseline and final surveys within groups, compare B and C by ANCOVA adjusting for baseline with propensity-score weighting as a sensitivity analysis, analyse daily records with linear mixed models, examine dose--response within B, and evaluate prediction accuracy by the mean absolute error and the coverage of the 80\% intervals, for both the initial and the personally corrected predictions. The two primary tests are Holm-corrected.
 
 \paragraph{Status and preliminary results.}
-\TODO{締切の時点の参加者数（登録・開始・継続中）と、群A/B/Cの人数。}
-\TODO{データが十分なら：群Bの WHO-5 の変化（平均と95\%信頼区間）を1文。関連として書き、因果は断定しない。}
-\TODO{振り返りの「気づき」の自由記述から、代表的な声を1〜2つ（同意の範囲で）。}
+% 2026-12-11 の書き出し（実データ）から、research-materials/src/deck_m1.py と oshifit-study の analysis.run で出した値。
+% TODO：2027-01-08 ごろに書き出し直し、同じ手順で数値を更新する。最後の調査がそろえば前後の変化を足す。
+% TODO：18歳未満と答えた1人（群B）が数値に入っている。扱い（除外など）を大井先生と決めたら出し直す。
+As of 11 December 2026, 41 people had registered and 30 had completed the baseline questionnaire; after excluding two who failed the attention check and two who had not yet chosen, 26 were assigned to groups (A: 8, B: 15, C: 3).
+Of the 18 participants who were offered proposals, 15 (83\%) chose Plan B; their predicted WHO-5 gain averaged 7.6 points (range 3--12) on the 0--100 scale.
+At baseline, WHO-5 was negatively correlated with PSS-J ($r=-.53$, 95\% CI $[-.76, -.20]$) and positively with fan-activity enjoyment ($r=.51$, $[.17, .74]$; $n=28$).
+Adherence was low: only 15\% of the expected daily surveys (35 of 228) and 3 of 38 due check-ins had been completed, with most participants answering only on the first day.
+No participant had yet reached the final survey, so changes over time cannot be reported here.
 
 % ============================================================
 \section{Demo at AHs 2027}
 % 目安：0.2ページ。ポスター＋机でのデモを選ぶ場合
 Attendees can use OshiFit on our smartphones or their own (no installation).
 They answer a short version of the questionnaire with their own fan activities, see their six axes, receive proposals, and compare Plan A and Plan B on their avatar.
-No data from demo sessions are stored\TODO{デモ用の設定（保存しないモード）を用意できるか B のチャットに確認}.
+The demo uses a separate mode of the same app that stores no data.
 
 % ============================================================
 \section{Discussion and Limitations}
@@ -175,7 +180,10 @@ No data from demo sessions are stored\TODO{デモ用の設定（保存しない�
 OshiFit illustrates an alternative to ``do less'' support: augmenting reflection so that people can keep an enjoyable activity while easing its burden.
 This approach may extend to other hobbies and entertainment in which enjoyment and burden are intertwined.
 Limitations include self-selection into groups, self-report, the short period of 28 days, a sample centred on young people, and the high uncertainty of individual predictions.
-\TODO{結果が出たら、何が言えて何が言えないかを2〜3文。}
+The early data suggest two design issues.
+First, almost everyone offered the two futures chose to try proposals, which supports the appeal of a self-resembling future but leaves few participants keeping Plan A; comparisons between B and C may therefore rely on dose--response within B rather than on group differences.
+Second, sustaining daily self-tracking was harder than choosing a plan, so lightweight reminders and very short check-ins are as important as the proposals themselves.
+\TODO{最後の調査がそろったら、何が言えて何が言えないかを2〜3文。}
 
 % ============================================================
 \section{Conclusion}
