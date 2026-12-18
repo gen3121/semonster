@@ -7,7 +7,7 @@
 %  - 数値は実データから出したものだけ。予備調査（N=215）の数値は修論 第3章（chap3_survey.tex）からそのまま。
 %  - 本実験の結果は \TODO{} のまま。架空の数値は書かない。
 %  - 群は本人の選択による（無作為ではない）。因果を断定しない（"associated with" と書く）。
-%  - 確かめていない文献は \CITE{説明} のまま。bib に架空の文献を足さない。
+%  - 文献は refs.bib の確かめたものだけ（2026-12-18 に \CITE をすべて置き換えた）。bib に架空の文献を足さない。
 %  - 投稿の前に、AHs 2027 の公式の投稿案内で、テンプレート・匿名化の要否・ページ数を必ず確かめる。
 % ============================================================
 % TODO(投稿前に確認)：AHs 2027 が指定する acmart の形式。下は SIGCHI の1段組の審査用の例。
@@ -76,10 +76,10 @@ At the conference, attendees can try OshiFit with their own fan activities.
 % ============================================================
 \section{Introduction}
 % 目安：0.6ページ。①推し活の広がりと良さ → ②推し疲れ → ③「減らす」支援の問題 → ④本研究 → ⑤貢献
-\textit{Oshi-katsu} (fan activities) has become widespread, especially among Generation Z in Japan\CITE{推し活の広がりの統計・先行研究}.
-It provides a reason to live, self-expression, and social connection, but it can also lead to what fans call burnout: lost sleep, overspending, a sense of obligation to follow everything, and low mood from comparing oneself with other fans on social media\CITE{推し疲れの先行研究}.
+\textit{Oshi-katsu} (fan activities) has become widespread, especially among Generation Z in Japan~\cite{mery2023,yano2026}.
+It provides a reason to live, self-expression, and social connection, and is associated with happiness~\cite{ueda2023}, but it can also lead to what fans call burnout: lost sleep, overspending, a sense of obligation to follow everything, and low mood from comparing oneself with other fans on social media (Section~\ref{sec:survey}). We use ``burnout'' in this everyday sense, not as the occupational syndrome~\cite{maslach1981}.
 
-Existing digital well-being tools, such as screen-time limits and budgeting apps, generally assume that less is better\CITE{digital well-being / screen-time tools}.
+Existing digital well-being tools, such as screen-time limits and budgeting apps, generally assume that less is better~\cite{lyngs2019,hiniker2016}.
 In fan activities, however, the practices that cause burden are often the same ones that make life meaningful, so blanket advice to cut down may also remove the enjoyment.
 Moreover, fans rarely notice which of their own habits lead to burnout.
 
@@ -95,22 +95,22 @@ This paper contributes:
 \section{Related Work}
 % 目安：0.5ページ。4つの段落。各段落の最後に「本研究との違い」を1文。
 \paragraph{Fandom and well-being.}
-Prior work has described fans' motives and psychology\CITE{ファン心理の研究}, but few studies examine benefits and burdens together quantitatively, and none supports individuals in adjusting how they engage.
+Prior work has described fans' motives and psychology~\cite{sandvoss2005,koshiro2018,inoue2023}, but few studies examine benefits and burdens together quantitatively, and none supports individuals in adjusting how they engage.
 
 \paragraph{Digital well-being and personal informatics.}
-Personal informatics systems help people reflect on their data\CITE{Li et al. 2010 stage-based model など}; digital well-being tools often target reduction\CITE{}. OshiFit instead treats ``as is'' as a valid option and proposes re-arrangement rather than reduction.
+Personal informatics systems help people reflect on their data~\cite{li2010,choe2014}; digital well-being tools often target reduction, for example by blocking or limiting use~\cite{lyngs2019,hiniker2016}. OshiFit instead treats ``as is'' as a valid option and proposes re-arrangement rather than reduction.
 
 \paragraph{Future self and avatars.}
-Seeing a vivid future self can change present decisions\CITE{Hershfield らの future self-continuity}, and self-resembling avatars can influence behaviour\CITE{Proteus effect / self-avatar studies}. We apply this to fan activities by showing two futures side by side.
+Seeing a vivid future self can change present decisions~\cite{hershfield2011}, and self-resembling avatars can influence behaviour~\cite{yee2007,fox2009}. We apply this to fan activities by showing two futures side by side.
 
 \paragraph{Communicating uncertainty.}
-Showing uncertainty can support appropriate trust in predictions\CITE{uncertainty visualisation in HCI}. Because individual predictions in our survey were highly uncertain, OshiFit always shows intervals.
+Showing uncertainty can help people make decisions with predictions~\cite{kay2016}. Because individual predictions in our survey were highly uncertain, OshiFit always shows intervals.
 
 % ============================================================
-\section{Formative Survey}
+\section{Formative Survey}\label{sec:survey}
 % 目安：0.5ページ。数値は修論 第3章（chap3_survey.tex）から。ここは実データ。
 We surveyed Japanese fans online (234 responses; 215 analysed after excluding 17 non-fans and 2 who failed an attention check; 113 men, 94 women, 8 other or undisclosed; median age 19).
-We measured personality (TIPI-J), activity frequency, immersion, triggers for fan activity, well-being, and burnout.
+We measured personality (TIPI-J~\cite{gosling2003,oshio2012}), activity frequency, immersion, triggers for fan activity, well-being, and burnout.
 
 While 79\% said their \textit{oshi} gives them a reason to live, 40\% reported money worries and 33\% sleep disruption, and well-being and burnout were positively correlated ($r=.24$).
 In an observed-variable path model, activity frequency was associated with both higher well-being ($\beta=.43$) and higher burnout ($\beta=.29$), as was immersion ($\beta=.20$ and $.23$; all $p<.001$): \emph{benefits and burdens share the same sources}.
@@ -131,7 +131,7 @@ From the survey we derived four principles:
 \subsection{System}
 OshiFit runs in a smartphone browser without installation (Fig.~\ref{fig:screens}).
 \begin{enumerate}
-  \item \textbf{Baseline questionnaire} (about 15 minutes): personality (TIPI-J), the share of 12 fan activities, feelings and daily life through fan activities, WHO-5, SHS, and PSS-J. The user also builds a self-resembling avatar from parts; no photo is stored or sent.
+  \item \textbf{Baseline questionnaire} (about 15 minutes): personality (TIPI-J~\cite{oshio2012}), the share of 12 fan activities, feelings and daily life through fan activities, WHO-5~\cite{topp2015}, SHS~\cite{shimai2004}, and PSS-J~\cite{mimura2008}. The user also builds a self-resembling avatar from parts; no photo is stored or sent.
   \item \textbf{Analysis}: six axes on a 0--100 scale (well-being, enjoyment, sleep and daily life, money, obligation and relationships, social media and comparison), with each formula viewable.
   \item \textbf{Proposals}: users with at least five axes $\geq 60$ and a WHO-5 raw score $\geq 13$ are told they are doing well and receive no proposal. Others receive up to three of fifteen proposals targeting their lowest axes, ranked with personality fit and activity share. Each proposal shows its evidence level (three stars) and references. The proposal type is chosen by a fixed rule; a large language model (GPT-4o, with Gemini as a fallback) only rewrites its title and instructions to fit the user's own \textit{oshi} and habits. The model receives scores, personality, activity shares, and the \textit{oshi}'s name, but never the user's name or e-mail address.
   \item \textbf{Two futures}: Plan A (current fan activities) and Plan B (with chosen proposals) are shown after 28 days on the avatar, a radar chart, and bars for well-being and stress, with 80\% intervals; the avatar's expression reflects the predicted difference (Fig.~\ref{fig:teaser}).
@@ -155,7 +155,7 @@ Groups are set by baseline state (A: doing well) and the user's own choice (B: a
 
 \paragraph{Measures and analysis.}
 Primary outcomes are WHO-5 and PSS-J; secondary outcomes are SHS, overall burnout, and the five fan-activity axes.
-We compare baseline and final surveys within groups, compare B and C by ANCOVA adjusting for baseline with propensity-score weighting as a sensitivity analysis, analyse daily records with linear mixed models, examine dose--response within B, and evaluate prediction accuracy by the mean absolute error and the coverage of the 80\% intervals, for both the initial and the personally corrected predictions. The two primary tests are Holm-corrected.
+We compare baseline and final surveys within groups, compare B and C by ANCOVA adjusting for baseline~\cite{vickers2001} with propensity-score weighting~\cite{rosenbaum1983} as a sensitivity analysis, analyse daily records with linear mixed models~\cite{laird1982}, examine dose--response within B, and evaluate prediction accuracy by the mean absolute error and the coverage of the 80\% intervals, for both the initial and the personally corrected predictions. The two primary tests are Holm-corrected~\cite{holm1979}.
 
 \paragraph{Status and preliminary results.}
 % 2026-12-11 の書き出し（実データ）から、research-materials/src/deck_m1.py と oshifit-study の analysis.run で出した値。

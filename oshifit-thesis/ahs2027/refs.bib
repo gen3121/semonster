@@ -1,4 +1,223 @@
-% AHs 2027 用の参考文献。
-% 確かめた文献だけを入れる（DOI か出版社のページで書誌を確認してから）。架空の文献は入れない。
-% 本文の \CITE{...} を、ここに入れた文献の \cite{key} に置き換えていく。
-% 候補は oshifit-thesis/oshifit_spec.md 第9節と、修論 第2章（chap2_related.tex）の文献。
+% AHs 2027 用の参考文献（2026-12-18 更新）。
+% 確かめた文献だけを入れる。架空の文献は入れない。
+% (1) 英語の文献：修論の references.bib（今井が確認済み）からそのまま写したもの。
+% (2) lyngs2019・hiniker2016：2026-12-18 に DOI と出版元の記録で書誌を確認して追加。
+% (3) 日本語の文献：pdfLaTeX で日本語が出せないため、著者名をローマ字に、題名を英訳にした。
+%     題名の英訳は訳した文で、原題は各項目の上のコメントに残す。投稿前に、J-STAGE などに
+%     英語の題名・ローマ字の著者名があれば、それに合わせる（TODO）。
+
+@article{maslach1981,
+  author  = {Maslach, Christina and Jackson, Susan E.},
+  title   = {The Measurement of Experienced Burnout},
+  journal = {Journal of Occupational Behaviour},
+  volume  = {2},
+  number  = {2},
+  pages   = {99--113},
+  year    = {1981}
+}
+@book{sandvoss2005,
+  author    = {Sandvoss, Cornel},
+  title     = {Fans: The Mirror of Consumption},
+  publisher = {Polity Press},
+  year      = {2005}
+}
+@article{gosling2003,
+  author  = {Gosling, Samuel D. and Rentfrow, Peter J. and Swann, William B., Jr.},
+  title   = {A Very Brief Measure of the Big-Five Personality Domains},
+  journal = {Journal of Research in Personality},
+  volume  = {37},
+  number  = {6},
+  pages   = {504--528},
+  year    = {2003}
+}
+@article{topp2015,
+  author  = {Topp, Christian W. and {\O}stergaard, S{\o}ren D. and S{\o}ndergaard, Susan and Bech, Per},
+  title   = {The WHO-5 Well-Being Index: A Systematic Review of the Literature},
+  journal = {Psychotherapy and Psychosomatics},
+  volume  = {84},
+  number  = {3},
+  pages   = {167--176},
+  year    = {2015}
+}
+@inproceedings{li2010,
+  author    = {Li, Ian and Dey, Anind and Forlizzi, Jodi},
+  title     = {A Stage-Based Model of Personal Informatics Systems},
+  booktitle = {Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI '10)},
+  pages     = {557--566},
+  year      = {2010}
+}
+@inproceedings{choe2014,
+  author    = {Choe, Eun Kyoung and Lee, Nicole B. and Lee, Bongshin and Pratt, Wanda and Kientz, Julie A.},
+  title     = {Understanding Quantified-Selfers' Practices in Collecting and Exploring Personal Data},
+  booktitle = {Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI '14)},
+  pages     = {1143--1152},
+  year      = {2014}
+}
+@article{yee2007,
+  author  = {Yee, Nick and Bailenson, Jeremy},
+  title   = {The Proteus Effect: The Effect of Transformed Self-Representation on Behavior},
+  journal = {Human Communication Research},
+  volume  = {33},
+  number  = {3},
+  pages   = {271--290},
+  year    = {2007}
+}
+@article{fox2009,
+  author  = {Fox, Jesse and Bailenson, Jeremy N.},
+  title   = {Virtual Self-Modeling: The Effects of Vicarious Reinforcement and Identification on Exercise Behaviors},
+  journal = {Media Psychology},
+  volume  = {12},
+  number  = {1},
+  pages   = {1--25},
+  year    = {2009}
+}
+@article{hershfield2011,
+  author  = {Hershfield, Hal E. and Goldstein, Daniel G. and Sharpe, William F. and Fox, Jesse and Yeykelis, Leo and Carstensen, Laura L. and Bailenson, Jeremy N.},
+  title   = {Increasing Saving Behavior Through Age-Progressed Renderings of the Future Self},
+  journal = {Journal of Marketing Research},
+  volume  = {48},
+  number  = {SPL},
+  pages   = {S23--S37},
+  year    = {2011}
+}
+@inproceedings{kay2016,
+  author    = {Kay, Matthew and Kola, Tara and Hullman, Jessica R. and Munson, Sean A.},
+  title     = {When (ish) is My Bus? User-centered Visualizations of Uncertainty in Everyday, Mobile Predictive Systems},
+  booktitle = {Proceedings of the 2016 CHI Conference on Human Factors in Computing Systems (CHI '16)},
+  pages     = {5092--5103},
+  year      = {2016}
+}
+@article{mimura2008,
+  author  = {Mimura, Chizuru and Griffiths, Peter},
+  title   = {A Japanese Version of the Perceived Stress Scale: Cross-Cultural Translation and Equivalence Assessment},
+  journal = {BMC Psychiatry},
+  volume  = {8},
+  pages   = {85},
+  year    = {2008}
+}
+@article{laird1982,
+  author  = {Laird, Nan M. and Ware, James H.},
+  title   = {Random-Effects Models for Longitudinal Data},
+  journal = {Biometrics},
+  volume  = {38},
+  number  = {4},
+  pages   = {963--974},
+  year    = {1982}
+}
+@article{vickers2001,
+  author  = {Vickers, Andrew J. and Altman, Douglas G.},
+  title   = {Analysing Controlled Trials with Baseline and Follow up Measurements},
+  journal = {BMJ},
+  volume  = {323},
+  pages   = {1123--1124},
+  year    = {2001}
+}
+@article{holm1979,
+  author  = {Holm, Sture},
+  title   = {A Simple Sequentially Rejective Multiple Test Procedure},
+  journal = {Scandinavian Journal of Statistics},
+  volume  = {6},
+  number  = {2},
+  pages   = {65--70},
+  year    = {1979}
+}
+@article{rosenbaum1983,
+  author  = {Rosenbaum, Paul R. and Rubin, Donald B.},
+  title   = {The Central Role of the Propensity Score in Observational Studies for Causal Effects},
+  journal = {Biometrika},
+  volume  = {70},
+  number  = {1},
+  pages   = {41--55},
+  year    = {1983}
+}
+
+@inproceedings{lyngs2019,
+  author    = {Lyngs, Ulrik and Lukoff, Kai and Slov{\'a}k, Petr and Binns, Reuben and Slack, Adam and Inzlicht, Michael and Van Kleek, Max and Shadbolt, Nigel},
+  title     = {Self-Control in Cyberspace: Applying Dual Systems Theory to a Review of Digital Self-Control Tools},
+  booktitle = {Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems (CHI '19)},
+  pages     = {131:1--131:18},
+  year      = {2019},
+  doi       = {10.1145/3290605.3300361}
+}
+@inproceedings{hiniker2016,
+  author    = {Hiniker, Alexis and Hong, Sungsoo (Ray) and Kohno, Tadayoshi and Kientz, Julie A.},
+  title     = {MyTime: Designing and Evaluating an Intervention for Smartphone Non-Use},
+  booktitle = {Proceedings of the 2016 CHI Conference on Human Factors in Computing Systems (CHI '16)},
+  pages     = {4746--4757},
+  year      = {2016},
+  doi       = {10.1145/2858036.2858403}
+}
+
+% 原題：【MERY Z世代研究所 推し活調査】Z世代の6割以上が「推し」経験済み！推し活の意義は，「毎日を楽しくするもの」が第1位に（PR TIMES）
+@misc{mery2023,
+  author       = {{MERY Inc.}},
+  title        = {{MERY Gen Z Lab} Survey on Oshi-katsu: More Than 60\% of Generation Z Have Had an Oshi},
+  howpublished = {Press release, PR TIMES. \url{https://prtimes.jp/main/html/rd/p/000000113.000029212.html}},
+  note         = {In Japanese. Accessed 31 October 2026},
+  year         = {2023}
+}
+% 原題：「オタク」市場に関する調査を実施（2025年）（矢野経済研究所 プレスリリース No.3985）
+@misc{yano2026,
+  author       = {{Yano Research Institute Ltd.}},
+  title        = {Survey on the ``Otaku'' Market (2025)},
+  howpublished = {Press release No.~3985. \url{https://www.yano.co.jp/press-release/show/press_id/3985}},
+  note         = {In Japanese. Accessed 31 October 2026},
+  year         = {2026}
+}
+% 原題：上田泰・井上淳子「推し活意識が幸福感に及ぼす影響：推しの心理的所有感の媒介的作用」成蹊大学経済経営論集
+@article{ueda2023,
+  author  = {Ueda, Yasushi and Inoue, Junko},
+  title   = {The Effect of Oshi-katsu Consciousness on Happiness: The Mediating Role of Psychological Ownership of the Oshi},
+  journal = {Seikei University Journal of Economics and Business},
+  volume  = {54},
+  number  = {1},
+  pages   = {47--64},
+  year    = {2023},
+  note    = {In Japanese}
+}
+% 原題：井上淳子・上田泰「アイドルに対するファンの心理的所有感とその影響について」マーケティングジャーナル
+@article{inoue2023,
+  author  = {Inoue, Junko and Ueda, Yasushi},
+  title   = {Fans' Psychological Ownership of Idols and Its Effects},
+  journal = {Japan Marketing Journal},
+  volume  = {43},
+  number  = {1},
+  pages   = {18--28},
+  year    = {2023},
+  doi     = {10.7222/marketing.2023.034},
+  note    = {In Japanese}
+}
+% 原題：小城英子「ファン心理尺度の再考」聖心女子大学論叢
+@article{koshiro2018,
+  author  = {Koshiro, Eiko},
+  title   = {Reconsidering the Fan Psychology Scale},
+  journal = {Seishin Studies},
+  volume  = {132},
+  pages   = {182--224},
+  year    = {2018},
+  note    = {In Japanese}
+}
+% 原題：小塩真司・阿部晋吾・カトローニ ピノ「日本語版Ten Item Personality Inventory（TIPI-J）作成の試み」パーソナリティ研究
+@article{oshio2012,
+  author  = {Oshio, Atsushi and Abe, Shingo and Cutrone, Pino},
+  title   = {Development, Reliability, and Validity of the {Japanese} Version of {Ten Item Personality Inventory (TIPI-J)}},
+  journal = {Japanese Journal of Personality},
+  volume  = {21},
+  number  = {1},
+  pages   = {40--52},
+  year    = {2012},
+  doi     = {10.2132/personality.21.40},
+  note    = {In Japanese}
+}
+% 原題：島井哲志・大竹恵子・宇津木成介・池見陽・Lyubomirsky「日本版主観的幸福感尺度（SHS）の信頼性と妥当性の検討」日本公衆衛生雑誌
+@article{shimai2004,
+  author  = {Shimai, Satoshi and Otake, Keiko and Utsuki, Narusuke and Ikemi, Akira and Lyubomirsky, Sonja},
+  title   = {Development of a {Japanese} Version of the {Subjective Happiness Scale (SHS)}, and Examination of Its Validity and Reliability},
+  journal = {Japanese Journal of Public Health},
+  volume  = {51},
+  number  = {10},
+  pages   = {845--853},
+  year    = {2004},
+  doi     = {10.11236/jph.51.10_845},
+  note    = {In Japanese}
+}
