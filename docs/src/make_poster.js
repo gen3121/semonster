@@ -19,150 +19,92 @@ const shot = f => 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, '..
 const C = { red:'#E60023', mizu:'#49C5EA', navy:'#0B3C6E', ink:'#24303F', sub:'#5A6676', bg:'#FFF5F7', line:'#F3C6CF' };
 const FONT = "'BIZ UDPGothic','BIZ UDPゴシック',sans-serif";
 
-// 本文（ここを直せば文言が変わる）
+// 本文（ここを直せば文言が変わる）。募集に必要な最低限だけを、遠くから読める大きさで載せる。
 const T = {
   catch1: '推し疲れ、',
   catch2: 'してない？',
-  lead: '推し活を「やめる」のではなく、「長く楽しく続ける」ためのアプリ',
+  lead: '推し活を長く楽しく続けるアプリ',
   badge: '研究参加者募集',
-  merits: [
-    ['分かる', '強みと<br>疲れやすさ', '2611_analysis.png'],
-    ['見つかる', '推しと性格に<br>合う工夫', '2611_future.png'],
-    ['見比べる', 'アバターで<br>2つの未来', '2611_avatar.png'],
-  ],
-  steps: [
-    ['LINE で友だち追加', '右の QR コードから'],
-    ['URL と参加コードが届く', ''],
-    ['アプリで登録', ''],
-  ],
-  todo: [
-    ['', '最初の質問', '約15分'],
-    ['', '毎日のアンケート', '約1分'],
-    ['', '4日ごと振り返り', '約1分'],
-    ['', '最後のまとめ', '約10分'],
-  ],
-  easy: 'スマホだけで参加できます（来校不要）',
-  target: '18歳以上で、推しがいる方<br>ジャンルは問いません',
+  shots: [['分かる', '2611_analysis.png'], ['見つかる', '2611_future.png'], ['見比べる', '2611_avatar.png']],
+  points: ['スマホだけ', '毎日1分'],
+  target: '18歳以上で<br>推しがいる方',
   period: '1月20日（水）まで',
-  periodSub: '期間中ならいつでも始められます',
-  notes: [
-    '名前は集めません。回答は研究用の番号で管理し、研究の目的以外には使いません。',
-    '参加は自由で、途中でやめても不利益はありません。謝礼はありません。',
-    'LINE を使っていない方は、下のメールアドレスにご連絡ください。参加コードをお送りします。',
-  ],
-  lab: '大阪工業大学大学院 情報科学研究科 メディアインタラクション研究室',
+  notes: '名前は集めません。参加は自由で、途中でやめても不利益はありません。謝礼はありません。LINE がない方はメールでご連絡ください。',
+  lab: '大阪工業大学大学院 メディアインタラクション研究室',
   who: '今井 元（指導教員：大井 翔 先生）',
   mail: 'm1m02530106@oit.ac.jp',
-  lineName: 'OshiFit（推し活の研究）',
 };
 
 const star = (s, c) => `<svg viewBox="-52 -52 104 104" width="${s}" height="${s}"><path d="M0 -52C8 -16 16 -8 52 0 16 8 8 16 0 52 -8 16 -16 8 -52 0 -16 -8 -8 -16 0 -52Z" fill="${c}"/></svg>`;
 const heart = (s, c) => `<svg viewBox="-42 -32 84 64" width="${s}" height="${s * 64 / 84}"><path d="M0 28C-30 6 -40 -8 -30 -20 -22 -29 -8 -26 0 -14 8 -26 22 -29 30 -20 40 -8 30 6 0 28Z" fill="${c}"/></svg>`;
-
 
 const html = `<!doctype html><meta charset="utf-8"><style>
 @page{size:A4;margin:0}
 *{box-sizing:border-box;margin:0;padding:0;font-family:${FONT}}
 html,body{width:210mm;height:297mm;background:#fff;color:${C.ink}}
 .page{width:210mm;height:297mm;position:relative;overflow:hidden;display:flex;flex-direction:column}
-/* 上：キャッチ */
-.top{background:${C.red};color:#fff;padding:6mm 10mm 3mm;position:relative}
-.top .row{display:flex;align-items:center;gap:7mm}
-.top .icon{width:31mm;height:31mm;flex:none;background:#fff;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.top .icon img{width:29mm;height:29mm}
-.catch{font-weight:700;font-size:16mm;line-height:1.1;letter-spacing:.5mm}
+.top{background:${C.red};color:#fff;padding:6mm 10mm 5mm;position:relative}
+.badge{display:inline-block;background:#fff;color:${C.red};font-weight:700;font-size:10mm;padding:1.5mm 7mm;border-radius:20mm;transform:rotate(-2deg);margin-bottom:2mm}
+.row{display:flex;align-items:center;gap:6mm}
+.icon{width:36mm;height:36mm;flex:none;background:#fff;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.icon img{width:34mm;height:34mm}
+.catch{font-weight:700;font-size:19.5mm;line-height:1.08}
 .catch span{display:block}
-.catch .b{color:#fff;text-shadow:1.2mm 1.2mm 0 ${C.mizu}}
-.lead{font-size:5.4mm;font-weight:700;margin-top:2.5mm;line-height:1.4}
-.lead b{font-size:8mm;letter-spacing:.3mm}
-.badge{position:absolute;right:8mm;top:3.5mm;background:#fff;color:${C.red};font-weight:700;font-size:6.5mm;padding:2mm 4.5mm;border-radius:20mm;transform:rotate(4deg)}
+.catch .b{text-shadow:1.4mm 1.4mm 0 ${C.mizu}}
+.lead{font-size:7.5mm;font-weight:700;margin-top:3mm}
+.lead b{font-size:11mm;display:block;margin-top:1mm;letter-spacing:.3mm}
 .deco{position:absolute}
-/* 中 */
-.mid{flex:1;padding:3mm 10mm 2.5mm;display:flex;flex-direction:column;gap:1.5mm}
-h2{font-size:7mm;font-weight:700;color:${C.navy};display:flex;align-items:center;gap:2.5mm}
-h2::before{content:"";width:2.2mm;height:6mm;background:${C.red};border-radius:1mm}
-.merits{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm;margin-top:2.5mm}
-.merit{background:${C.bg};border:.5mm solid ${C.line};border-radius:4mm;padding:2.6mm;display:flex;gap:2.4mm;align-items:center}
-.merit .ph{width:19mm;height:35mm;flex:none;border:.9mm solid ${C.ink};border-radius:3.2mm;overflow:hidden;background:#fff}
-.merit .ph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-.merit .k{display:inline-block;background:${C.red};color:#fff;font-weight:700;font-size:6mm;padding:.8mm 3mm;border-radius:10mm}
-.merit .v{font-size:4.9mm;line-height:1.35;margin-top:1.6mm;font-weight:700;color:${C.ink}}
-.join{display:flex;gap:6mm;align-items:stretch}
-.steps{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:2mm;margin-top:2mm}
-.step{display:flex;align-items:center;gap:3.5mm;border:.5mm solid #DCE3EC;border-radius:4mm;padding:2.2mm 3.5mm;background:#fff}
-.step .n{width:10mm;height:10mm;flex:none;border-radius:50%;background:${C.mizu};color:#fff;font-weight:700;font-size:7mm;display:flex;align-items:center;justify-content:center}
-.step .t{font-weight:700;font-size:6.4mm;color:${C.navy}}
-.step .s{font-size:4.6mm;color:${C.sub};margin-top:.6mm}
-.down{width:0;height:0;border-left:3mm solid transparent;border-right:3mm solid transparent;border-top:2.4mm solid ${C.mizu};margin:-1.2mm 0 -1.2mm 8mm}
-.qr{width:50mm;flex:none;border:1mm solid #06C755;border-radius:5mm;padding:2.4mm 2.4mm 2mm;text-align:center;background:#fff;margin-top:2.5mm}
-.qr .h{background:#06C755;color:#fff;font-weight:700;font-size:4.6mm;border-radius:2.5mm;padding:1mm 0}
-.qr img{width:39mm;height:39mm;display:block;margin:1.2mm auto .6mm;image-rendering:pixelated}
-.qr .nm{font-size:3.7mm;font-weight:700;color:${C.ink}}
-.qr .id{font-size:4mm;color:${C.sub};margin-top:.4mm}
-.todo{display:grid;grid-template-columns:repeat(4,1fr);gap:2.6mm;margin-top:2.5mm}
-.td{border-radius:4mm;background:#F1F8FD;border:.5mm solid #CDE9F6;padding:1.2mm 1.5mm;text-align:center}
-.td .w{font-size:4.8mm;color:${C.sub};font-weight:700}
-.td .x{font-size:4.9mm;font-weight:700;color:${C.navy};margin:.4mm 0;line-height:1.3;min-height:5.5mm;display:flex;align-items:center;justify-content:center}
-.td .m{display:inline-block;font-size:5mm;font-weight:700;color:#fff;background:${C.navy};border-radius:10mm;padding:.6mm 2.6mm}
-.easy{margin-top:1.2mm;font-size:6mm;font-weight:700;color:${C.red};text-align:center}
-.info{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm}
-.box{border:.5mm solid #DCE3EC;border-radius:4mm;padding:1.8mm 4mm;position:relative}
-.box .sn{position:absolute;right:4mm;bottom:2.5mm;display:flex;align-items:flex-end;gap:1.5mm}
-.box .l{font-size:4.8mm;font-weight:700;color:${C.sub}}
-.box .v{font-size:5.4mm;font-weight:700;margin-top:1mm;line-height:1.45}
-.box .big{font-size:8mm;color:${C.red}}
-.notes{font-size:3.5mm;color:${C.sub};line-height:1.45}
-.notes li{list-style:none;padding-left:3.4mm;position:relative}
-.notes li::before{content:"";position:absolute;left:0;top:1.9mm;width:1.5mm;height:1.5mm;border-radius:50%;background:${C.mizu}}
-/* 下 */
-.foot{background:${C.navy};color:#fff;padding:2.6mm 10mm;display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.mid{flex:1;padding:5mm 10mm 3mm;display:flex;flex-direction:column;gap:4.5mm}
+.shots{display:flex;justify-content:space-between;gap:4mm}
+.shot{flex:1;text-align:center}
+.shot .ph{width:25mm;height:42mm;margin:0 auto;border:1.1mm solid ${C.ink};border-radius:4mm;overflow:hidden;background:#fff}
+.shot .ph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.shot .k{display:inline-block;margin-top:2mm;background:${C.red};color:#fff;font-weight:700;font-size:8mm;padding:1mm 5mm;border-radius:10mm}
+.main{display:flex;gap:6mm;align-items:stretch}
+.info{flex:1;display:flex;flex-direction:column;gap:4mm}
+.box{border:.8mm solid #DCE3EC;border-radius:5mm;padding:3mm 5mm;flex:1;display:flex;flex-direction:column;justify-content:center}
+.box .l{font-size:6mm;font-weight:700;color:${C.sub}}
+.box .v{font-size:10mm;font-weight:700;line-height:1.25;margin-top:1mm}
+.box .red{color:${C.red}}
+.qr{width:70mm;flex:none;border:1.4mm solid #06C755;border-radius:6mm;padding:3.5mm;text-align:center;background:#fff;display:flex;flex-direction:column;justify-content:center}
+.qr .h{background:#06C755;color:#fff;font-weight:700;font-size:5.8mm;white-space:nowrap;border-radius:3mm;padding:1.6mm 0}
+.qr img{width:54mm;height:54mm;display:block;margin:2.5mm auto 1.5mm;image-rendering:pixelated}
+.qr .id{font-size:5.5mm;font-weight:700;color:${C.ink}}
+.points{display:flex;gap:5mm;justify-content:center}
+.pt{background:${C.navy};color:#fff;font-weight:700;font-size:9mm;border-radius:20mm;padding:2mm 9mm}
+.notes{font-size:3.6mm;color:${C.sub};line-height:1.5}
+.foot{background:${C.navy};color:#fff;padding:3mm 10mm;display:flex;justify-content:space-between;align-items:center;gap:4mm}
 .foot .a{font-size:3.6mm;line-height:1.5;white-space:nowrap}
-.foot .a b{font-size:3.6mm}
-.foot .mail{font-size:4.6mm;font-weight:700;background:#fff;color:${C.navy};border-radius:2.5mm;padding:1.6mm 3.5mm}
+.foot .mail{font-size:5mm;font-weight:700;background:#fff;color:${C.navy};border-radius:2.5mm;padding:1.6mm 3.5mm}
 </style>
 <div class="page">
  <div class="top">
+  <div class="deco" style="right:22mm;top:12mm">${heart('16mm', '#fff')}</div>
+  <div class="deco" style="right:12mm;top:44mm">${star('11mm', C.mizu)}</div>
+  <div class="deco" style="right:44mm;top:30mm">${star('7mm', '#fff')}</div>
   <div class="badge">${T.badge}</div>
-  <div class="deco" style="right:58mm;top:34mm">${star('9mm', C.mizu)}</div>
-  <div class="deco" style="right:14mm;top:30mm">${heart('12mm', '#fff')}</div>
-  <div class="deco" style="right:34mm;top:20mm">${star('6mm', '#fff')}</div>
   <div class="row">
    <div class="icon"><img src="${img('line/icon.png')}"></div>
    <div class="catch"><span>${T.catch1}</span><span class="b">${T.catch2}</span></div>
   </div>
-  <div class="lead">${T.lead}<br><b>OshiFit（推しフィット）</b></div>
+  <div class="lead">${T.lead}<b>OshiFit（推しフィット）</b></div>
  </div>
 
  <div class="mid">
-  <section>
-   <h2>参加すると（アプリの画面）</h2>
-   <div class="merits">${T.merits.map(([k, v, f]) => `<div class="merit"><div class="ph"><img src="${shot(f)}"></div><div><span class="k">${k}</span><div class="v">${v}</div></div></div>`).join('')}</div>
-  </section>
-
-  <section>
-   <h2>参加のしかた</h2>
-   <div class="join">
-    <div class="steps">${T.steps.map(([t, s], i) => `${i ? '<div class="down"></div>' : ''}<div class="step"><div class="n">${i + 1}</div><div><div class="t">${t}</div>${s ? `<div class="s">${s}</div>` : ''}</div></div>`).join('')}</div>
-    <div class="qr"><div class="h">LINE で友だち追加</div><img src="${img('OshiFit_LINE友だち追加QR.png')}"><div class="nm">${T.lineName}</div><div class="id">ID：@315hokbp</div></div>
+  <div class="shots">${T.shots.map(([k, f]) => `<div class="shot"><div class="ph"><img src="${shot(f)}"></div><span class="k">${k}</span></div>`).join('')}</div>
+  <div class="points">${T.points.map(t => `<span class="pt">${t}</span>`).join('')}</div>
+  <div class="main">
+   <div class="info">
+    <div class="box"><div class="l">対象</div><div class="v">${T.target}</div></div>
+    <div class="box"><div class="l">受付（2027年）</div><div class="v red">${T.period}</div></div>
    </div>
-  </section>
-
-  <section>
-   <h2>すること</h2>
-   <div class="todo">${T.todo.map(([w, x, m]) => `<div class="td">${w ? `<div class="w">${w}</div>` : ''}<div class="x">${x}</div><span class="m">${m}</span></div>`).join('')}</div>
-   <div class="easy">${T.easy}</div>
-  </section>
-
-  <section class="info">
-   <div class="box"><div class="l">対象</div><div class="v">${T.target}</div></div>
-   <div class="box"><div class="l">受付（2027年）</div><div class="v"><span class="big">${T.period}</span><br>${T.periodSub}</div></div>
-  </section>
-
-  <ul class="notes">${T.notes.map(n => `<li>${n}</li>`).join('')}</ul>
+   <div class="qr"><div class="h">LINE で友だち追加</div><img src="${img('OshiFit_LINE友だち追加QR.png')}"><div class="id">ID：@315hokbp</div></div>
+  </div>
+  <div class="notes">${T.notes}</div>
  </div>
 
  <div class="foot">
-  <div class="a"><b>${T.lab}</b><br>${T.who}</div>
+  <div class="a">${T.lab}<br>${T.who}</div>
   <div class="mail">${T.mail}</div>
  </div>
 </div>`;
