@@ -1,4 +1,4 @@
-// figures_src/*.html を PNG にする（BIZ UDPゴシック。画像の幅は body の幅に合わせる）。使い方：PW=<playwright> node render.js fig1_flow.html ../overleaf/figures/fig1_flow.png
+// figures_src/*.html を PNG にする（BIZ UDPゴシック。画像の幅は body の幅に合わせる）。使い方：PW=<playwright> node render.js fig1_flow.html ../overleaf/figs/fig1_flow.png
 const { chromium } = require(process.env.PW || "playwright"); const path = require("path");
 (async () => { const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 1400, height: 600 }, deviceScaleFactor: 2 })).newPage();
   await p.goto("file://" + path.resolve(process.argv[2])); await p.waitForTimeout(400);

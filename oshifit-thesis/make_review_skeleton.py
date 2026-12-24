@@ -1,9 +1,9 @@
-"""相互確認用（main_review.tex）の、第3章以降の「見出しだけ」のファイル overleaf/review_skeleton.tex を作る。
+"""相互確認用（main_review.tex）の、第3章以降の「見出しだけ」のファイル overleaf/texparts/review_skeleton.tex を作る。
 第3〜7章の \\chapter・\\section・\\subsection を本文と同じ順に写す（本文・図表・ラベルは写さない）。
 章の見出しを変えたら、python3 make_review_skeleton.py を実行し直して、Overleaf に review_skeleton.tex を上げ直す。"""
 import re
 from pathlib import Path
-D = Path(__file__).parent / "overleaf"
+D = Path(__file__).parent / "overleaf" / "texparts"
 CH = ["chap3_survey", "chap4_system", "chap5_experiment", "chap6_discussion", "chap7_conclusion"]
 out = ["% 自動で作るファイル（make_review_skeleton.py）。直接は直さない。第3章以降は見出しだけを出す（本文は相互確認では見せない）"]
 for c in CH:

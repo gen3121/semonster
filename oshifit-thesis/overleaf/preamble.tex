@@ -1,0 +1,50 @@
+% 本体(main.tex)と相互確認用(main_review.tex)で共通の設定．研究室のテンプレート(thesis_template_tex.zip の master.tex)にならう．
+\usepackage[utf8]{inputenc}
+\usepackage[dvipdfmx]{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\usepackage{pxjahyper}
+\usepackage{url}
+\usepackage{bm}
+\usepackage{enumerate}
+\usepackage[dvipdfmx]{xcolor}
+\usepackage{tcolorbox}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+% masterthesis.sty は最後に読む．このスタイルは \year を定義し直すため，
+% 先に読むと後の tcolorbox(pgf)が TeX の \year を使えずにエラーになる
+\usepackage{masterthesis}
+\setcounter{tocdepth}{1} % 目次は章と節の2段だけ
+\captionsetup{labelsep=colon,justification=centering} % 2行のキャプションも中央揃えにする
+\renewcommand{\bibname}{参考文献}
+
+% 図表のキャプション：テンプレートの \caption(日本語)と \ecaption(英語)をまとめて書く
+\newcommand{\jecaption}[2]{\caption{#1}\ecaption{#2}}
+\newcommand{\jetcaption}[2]{\caption{#1}\ecaption{#2}}
+% 実験後に埋める箇所
+\newcommand{\todo}[1]{\textbf{【#1】}}
+\newcommand{\placeholderfig}[2]{\fbox{\parbox[c][#1][c]{0.9\linewidth}{\centering\small #2}}}
+
+% 表紙(テンプレートの \maketitle)
+\year{2026} %年度
+\date{2027年1月} %提出年月
+\affiliation{大阪工業大学}
+\eaffiliation{Osaka Institute of Technology}
+\department{大学院情報科学研究科　博士前期課程}
+\edepartment{Master Course, Graduate School of Information Science and Technology}
+\lab{メディアインタラクション研究室}
+\elab{Media Interaction Laboratory}
+\advisor{\\大井 翔　准教授}
+\eadvisor{\\Sho Ooi　Associate Professor}
+\subadvisor{\\【要確認：副指導教員】}
+\esubadvisor{\\【To be confirmed】}
+\title{OshiFit：個人の性格特性に適した\\推し活方法を提案するシステムの構築と検証}
+\subtitle{}
+% 英文題目は3行になるため，テンプレートの \LARGE より1段小さくする(大きいままだと表紙が2ページにあふれる)
+\etitle{\Large OshiFit: Development and Evaluation of a System\\That Proposes Fan Activities (Oshi-katsu)\\Suited to Individual Personality Traits}
+\esubtitle{}
+\author{M02530106　今井 元}
+\eauthor{M02530106　Gen Imai}

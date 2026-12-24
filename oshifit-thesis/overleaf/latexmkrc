@@ -1,5 +1,5 @@
-$latex = 'uplatex -synctex=1 -halt-on-error -interaction=nonstopmode %O %S';
-$bibtex = 'upbibtex %O %B';
+$latex = 'uplatex';
+$bibtex = 'upbibtex';
 $dvipdf = 'dvipdfmx %O -o %D %S';
-$makeindex = 'upmendex %O -o %D %S';
-$pdf_mode = 3;
+$makeindex = 'mendex -U %O -o %D %S';
+$pdf_mode = 3; 

@@ -1,0 +1,190 @@
+%%% 紙面に関する設定(余白を上下左右25mmに設定)
+% 紙面の幅に関する設定
+% とりあえず紙面の幅全部を本文領域にする
+\setlength{\textwidth}{\paperwidth}
+% 左の余白を25mm(=1インチ-0.4mm)に設定
+\setlength{\oddsidemargin}{1.2mm}
+\setlength{\evensidemargin}{\oddsidemargin}
+% 右の余白も25mmにする(=本文領域は25mm+25mm分狭くなる)
+\addtolength{\textwidth}{-42mm}
+\setcounter{tocdepth}{3}
+%
+% 紙面の高さに関する設定
+% とりあえず紙面の高さ全部を本文領域にする
+\setlength{\textheight}{\paperheight}
+% 上の余白を25mm(=1インチ-0.4mm)にする
+\setlength{\topmargin}{-0.4mm}
+% ヘッダはなしにする
+\setlength{\headheight}{0pt}
+\setlength{\headsep}{0pt}
+% フッタは本文から10mm下につける
+\setlength{\footskip}{10mm}
+% 下の余白は10mmにする(=本文領域は25mm+10mm+15mm分狭くなる)
+\addtolength{\textheight}{-50mm}
+
+%title page
+\renewcommand{\maketitle}{%
+    \begin{titlepage}%
+      \let\footnotesize\small
+      \let\footnoterule\relax
+      \let\footnote\thanks
+      \null\vfil
+      \vskip 5\p@
+      \begin{center}%
+      	{\Large \@year 年度 \ 修士論文\par}%
+        \vskip 20\p@
+        {\LARGE\bf \@title\par}%
+        {\bf \@subtitle\par}%
+        \vskip 15\p@%
+        主指導教員 \ \ {\large \@advisor}  \par
+        副指導教員 \ \ {\large \@subadvisor}
+        \vfil
+        \vfil
+        {\Large \@author} \par
+        \vskip 20\p@
+        {\LARGE\bf \@etitle\par}%
+        {\bf \@esubtitle\par}%
+        \vskip 15\p@%
+        Advisor \ \ {\large \@eadvisor} \par
+        Supporting Advisor \ \ {\large \@esubadvisor} 
+        \vfil
+        \vfil
+        {\Large \@eauthor} \par
+        \vskip 20\p@
+        提出日： \ \ {\large \@date \par}
+        \vskip 5\p@
+        
+        {\@affiliation} {\@department} \par {\@lab}\par
+        {\@elab} \par {\@edepartment} \par {\@eaffiliation} \par
+        %
+      \end{center}%
+      \par
+      \@thanks\vfil\null
+    \end{titlepage}%
+    \setcounter{footnote}{0}%
+    \global\let\thanks\relax
+    \global\let\maketitle\relax
+    \global\let\@thanks\@empty
+    \global\let\@author\@empty
+    \global\let\@date\@empty
+    \global\let\@title\@empty
+    \global\let\title\relax
+    \global\let\author\relax
+    \global\let\date\relax
+    \global\let\and\relax
+    \global\let\@affiliation\@empty % 追加
+    \global\let\affiliation\relax % 追加
+    \global\let\@department\@empty % 追加
+    \global\let\department\relax % 追加
+    \global\let\@year\@empty % 追加
+    \global\let\year\relax % 追加
+    \global\let\@advisor\@empty % 追加
+    \global\let\advisor\relax % 追加
+    \global\let\@subtitle\@empty % 追加
+    \global\let\subtitle\relax % 追加
+    \global\let\@etitle\@empty % 追加
+    \global\let\etitle\relax % 追加
+    \global\let\@esubtitle\@empty % 追加
+    \global\let\esubtitle\relax % 追加
+    \global\let\@eauthor\@empty % 追加
+    \global\let\eauthor\relax % 追加
+    \global\let\@eadvisor\@empty % 追加
+    \global\let\eadvisor\relax % 追加
+    \global\let\@eaffiliation\@empty % 追加
+    \global\let\eaffiliation\relax % 追加
+    \global\let\@edepartment\@empty % 追加
+    \global\let\edepartment\relax % 追加
+    \global\let\@lab\@empty % 追加
+    \global\let\lab\relax % 追加
+    \global\let\@elab\@empty % 追加
+    \global\let\elab\relax % 追加
+    \global\let\@subadvisor\@empty % 追加
+    \global\let\subadvisor\relax % 追加
+    \global\let\@esubadvisor\@empty % 追加
+    \global\let\esubadvisor\relax % 追加
+}%
+\long\def\affiliation#1{\long\gdef\@affiliation{#1}}
+\long\def\department#1{\long\gdef\@department{#1}}
+\long\def\year#1{\long\gdef\@year{#1}}
+\long\def\advisor#1{\long\gdef\@advisor{#1}}
+\long\def\subtitle#1{\long\gdef\@subtitle{#1}}
+\long\def\etitle#1{\long\gdef\@etitle{#1}}
+\long\def\esubtitle#1{\long\gdef\@esubtitle{#1}}
+\long\def\eauthor#1{\long\gdef\@eauthor{#1}}
+\long\def\eadvisor#1{\long\gdef\@eadvisor{#1}}
+\long\def\eaffiliation#1{\long\gdef\@eaffiliation{#1}}
+\long\def\edepartment#1{\long\gdef\@edepartment{#1}}
+\long\def\lab#1{\long\gdef\@lab{#1}}
+\long\def\elab#1{\long\gdef\@elab{#1}}
+\long\def\subadvisor#1{\long\gdef\@subadvisor{#1}}
+\long\def\esubadvisor#1{\long\gdef\@esubadvisor{#1}}
+
+\def\abstract{\titlepage
+\null\vfil
+\newpage
+\begin{center}
+{\bf \Large 概要}
+\end{center}}
+\def\endabstract{\par\vfil\null\endtitlepage}
+
+\def\eabstract{\titlepage
+\newpage
+\begin{center}
+{\bf \Large Abstract}
+\end{center}}
+\def\endeabstract{\par\vfil\null\endtitlepage}
+
+
+%文字数制限用
+\def\mojiparline#1{
+    \newcounter{mpl}
+    \setcounter{mpl}{#1}
+    \@tempdima=\linewidth
+    \advance\@tempdima by-\value{mpl}zw
+    \addtocounter{mpl}{-1}
+    \divide\@tempdima by \value{mpl}
+    \advance\kanjiskip by\@tempdima
+    \advance\parindent by\@tempdima
+}
+
+\def\linesparpage#1{
+    \baselineskip=\textheight
+    \divide\baselineskip by #1
+}
+
+%========================
+% \ecaption : English caption line after \caption
+% usage:
+%   \caption{日本語}
+%   \ecaption{English}
+%========================
+\RequirePackage{caption}
+\RequirePackage{etoolbox}
+
+\makeatletter
+\newcommand{\ecaption}[1]{%
+  \ifx\@captype\@undefined
+    \PackageError{bachelorthesis}{\string\ecaption\space must be used inside figure/table}{}%
+  \else
+    \begingroup
+      % 日本語キャプション直後の余白を少し詰める
+      \vspace{-0.5\baselineskip}
+
+      \captionsetup{%
+        font=small,
+        skip=0pt
+      }%
+      \ifdefstring{\@captype}{figure}{%
+        \caption*{Fig.~\thefigure\ #1}%
+      }{%
+        \ifdefstring{\@captype}{table}{%
+          \caption*{Table~\thetable\ #1}%
+        }{%
+          \caption*{#1}%
+        }%
+      }%
+    \endgroup
+  \fi
+}
+\makeatother
+
