@@ -90,7 +90,16 @@ async function answerAll(page, stop) {
   await page.waitForFunction(() => location.hash === "#signup");
   await page.locator("#su-mail").fill(MAIL); await page.locator("#su-pw").fill(PW);
   await page.locator("#su-info").click();
-  await page.getByRole("dialog").getByText("参加は自由です").waitFor();
+  await page.getByRole("dialog").getByText("同意の撤回").waitFor();
+  {
+    // 紙の同意書にあった項目が画面の説明にある（2026-12-02：LINE から参加して画面で同意する流れに変更）
+    const ci = await page.getByRole("dialog").innerText();
+    for (const t of ["AI（OpenAI または Google）があなたと推しに合わせて考えます", "名前やメールアドレスは送りません", "効果がまだ確かめられていない新しい案", "AI の学習には使われません", "同意の撤回", "研究用の番号を m1m02530106@oit.ac.jp に送ってください", "2027年2月1日まで",
+      "研究者の LINE 公式アカウントから届きます", "LINE と研究の回答は結びつけません",
+      "参加は自由です", "成績などの不利益はありません", "同意を取り消さない限り、それまでの回答は研究に使います"])
+      assert.ok(ci.includes(t), `研究の説明に「${t}」がある`);
+    assert.ok(!/研究室|同意書|対面/.test(ci), "研究の説明に紙の同意書・対面の言い方が残っていない");
+  }
   await page.screenshot({ path: path.join(OUT, "08_consent_info.png") });
   await page.locator("#ci-close").click();
   assert.equal(await page.getByRole("dialog").count(), 0);
@@ -105,8 +114,11 @@ async function answerAll(page, stop) {
   await page.locator("#su-code").fill("wrong1");
   await page.locator("#su-go").click();
   await page.getByText("参加コードが違います").waitFor({ timeout: 10000 });
+  assert.ok((await page.locator("#su-msg").innerText()).includes("LINE で届いた参加コードを確かめてください"), "コードが違うときは LINE で届いたコードを確かめるよう出る");
+  assert.ok((await page.locator("label:has(#su-code)").innerText()).includes("友だち追加のあいさつでお送りします"), "参加コードの説明が LINE の流れになっている");
+  assert.ok(!(await page.locator("label:has(#su-code)").innerText()).includes("LINE を使わない"), "参加は LINE からだけ（メールでの案内は書かない）");
   await page.locator("#su-code").fill("oshi42");
-  step("参加コードが違うと登録できず、そのことが出る（研究室で同意書をもらった人だけが登録できる）");
+  step("参加コードが違うと登録できず、そのことが出る（LINE のあいさつかメールで参加コードを受け取った人だけが登録できる）");
   await page.screenshot({ path: path.join(OUT, "00_signup.png") });
   await page.locator("#su-go").click();
   await page.locator(".qid").waitFor();
@@ -188,7 +200,7 @@ async function answerAll(page, stop) {
   await page.locator("#an-go").waitFor();
   await page.screenshot({ path: path.join(OUT, "01_analysis.png"), fullPage: false });
   await page.locator("#an-go").click();
-  let group;
+  let group, order;
   if (await page.locator("#pickB").count().then((n) => n > 0).catch(() => false) || (await page.waitForSelector("#pickB", { timeout: 4000 }).catch(() => null))) {
     if (await page.locator("#combos").count()) {
       assert.equal(await page.locator("#combos .chip.good").count(), 1, "おすすめの組み合わせは1つ");
@@ -199,8 +211,16 @@ async function answerAll(page, stop) {
     assert.ok(!(await page.locator(".card.plan").innerText()).includes("が書いた文です"), "「AI が書いた文です」は出さない");
     if (await page.locator("#combos").count()) assert.match(await page.locator("#combos").innerText(), /一緒に選ばない方がよさそうです：どちらも試合の夜の時間を使うので続けにくそう/, "AI が見つけた組み合わせの注意が出る");
     assert.match(await page.locator(".card.plan h3").innerText(), /^阪神の試合の日の/, "提案の題名が推しに合わせた文になる");
+    {
+      // AI の案（v6）：良くする軸と、この形での効果はまだ確かめられていないことを示す。見込みのもとにした型の根拠はたたんで見せる
+      const card = await page.locator(".card.plan").innerText();
+      assert.ok(card.includes("AI があなたの推しと性格から考えた案です") && /良くする軸は「.+」です/.test(card), "AI の案であることと良くする軸が出る");
+      assert.ok(card.includes("この形での効果はまだ確かめられていません"), "AI の案は、効果がまだ確かめられていないと示す");
+      assert.equal(await page.locator(".card.plan > .ev > .ev-h > .ev-st").count(), 0, "AI の案に型の星をそのまま付けない（たたんだ根拠の中だけ）");
+    }
     const pr = await page.evaluate(() => window.__aiPrompt);
     assert.ok(pr.includes("阪神タイガース") && pr.includes("推しのジャンル"), "推しの名前とジャンルを送る");
+    assert.ok(pr.includes("独創的") && pr.includes("良くする軸") && !pr.includes("型のやり方"), "AI には良くする軸だけを渡し、中身は独創的に考えてもらう（v6）");
     assert.ok(!pr.includes("@") && !pr.includes("Q62"), "メールアドレスや自由記述は送らない");
     await page.locator("#pickThis").check();
     // 分析に戻って、また2つの未来へ（群が決まる前は行き来できる）
@@ -208,6 +228,11 @@ async function answerAll(page, stop) {
     assert.equal((await page.locator("#an-back").innerText()).trim(), "アバターに戻る");
     await page.locator("#an-go").click(); await page.locator("#pickB").waitFor();
     if (!(await page.locator("#pickThis").isChecked())) await page.locator("#pickThis").check();
+    // 選び方を中立に（2026-12-03）：2つのボタンは同じ見た目、並び順はくじ
+    assert.equal(await page.locator("#pickA.primary, #pickB.primary").count(), 0, "プランA・B のボタンは同じ見た目（どちらも強調しない）");
+    assert.match(await page.locator(".dock").innerText(), /どちらを選んでも研究に役立ちます/);
+    order = await page.evaluate(() => { const a = document.querySelector("#pickA"), b = document.querySelector("#pickB"); return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? "AB" : "BA"; });
+    step("プランA・B のボタンは同じ見た目で、並び順は人ごとにくじで決まる（" + order + "）");
     await page.locator("#pickB").click();
     // 確認のシート：「戻って考え直す」で閉じる → もう一度押して「この内容で始める」
     await page.locator("#lk-no").click(); assert.equal(await page.locator(".sheet").count(), 0);
@@ -225,7 +250,7 @@ async function answerAll(page, stop) {
   assert.equal(p.avatar.hair, "spiky"); assert.equal(p.avatar.hairColor, 30); assert.equal(p.avatar.shirt, 5); assert.equal(p.avatar.beard, 1); assert.equal(p.avatarDone, true);
   assert.equal(JSON.stringify(p.avatar).includes("data:"), false, "写真は保存しない");
   assert.ok(p.decidedAt && p.decidedAt.toMillis(), "決めた時刻（サーバー）");
-  if (group === "B") { assert.ok(p.planIds.length >= 1); assert.ok(p.pred && p.pred.B && p.pred.hw); assert.ok(p.plansOffered.length >= 1);
+  if (group === "B") { assert.equal(p.choiceOrder, order, "ボタンの並び順を記録する（choiceOrder）"); assert.ok(p.planIds.length >= 1); assert.ok(p.pred && p.pred.B && p.pred.hw); assert.ok(p.plansOffered.length >= 1);
     assert.ok(p.plansOffered.every((x) => x.ai && x.ai.title.startsWith("阪神の試合の日の") && x.ai.model === "mock"), "推しに合わせた文と型を、提示した提案として残す");
     assert.equal(p.answers.Q4b, "阪神タイガース"); }
   step(`群${group}に決まり、群・提案・見込み・時刻が保存される`);
@@ -302,7 +327,8 @@ async function answerAll(page, stop) {
     const p = rev(raw.p); return window.__oshifitTables([{ uid, ...p, cks: raw.cks.map(rev), daily: raw.daily.map(rev), pilot: 0 }]);
   }, { raw, uid });
   const head = csv.baseline.replace(/^﻿/, "").split("\r\n")[0].split(",");
-  ["pid", "group", "Q1", "Q61", "W5", "H4", "P14", "pss", "who5raw"].forEach((c) => assert.ok(head.includes(c), "baseline.csv に " + c));
+  ["pid", "group", "Q1", "Q61", "W5", "H4", "P14", "pss", "who5raw", "choice_order", "plans_ai", "ai_model", "ai_version", "app_version", "app_version_decided"].forEach((c) => assert.ok(head.includes(c), "baseline.csv に " + c));
+  if (group === "B") { const row = csv.baseline.replace(/^\uFEFF/, "").split("\r\n")[1]; assert.ok(row.includes("mock") && /ai-v\d/.test(row), "AI のモデルと版が baseline.csv に出る（2026-12-06 に列の抜けを直した）"); }
   assert.equal(csv.baseline.split("\r\n").length, 2);
   if (group === "B") assert.equal(csv.weekly.split("\r\n").length, 2);
   if (csv.daily) { const dh = csv.daily.replace(/^\uFEFF/, "").split("\r\n"); assert.ok(dh[0].split(",").includes("yen")); if (group === "B") assert.equal(dh.length, 2); }
@@ -320,7 +346,7 @@ async function answerAll(page, stop) {
   step("開発者ページの「分析用にまとめて書き出す（ZIP）」で、5つの CSV と書き出しの記録が1つのファイルになる");
   step("開発者ページの CSV（baseline / weekly）が DATA_SCHEMA の列で書き出せる");
 
-  // ---------- 「参加をやめる」の欄はない（同意書で参加の同意を得るため、2026-11-17 に削除）
+  // ---------- 「参加をやめる」の欄はない（2026-11-17 に削除。同意の撤回は、研究用の番号をメールで送ってもらう）
   await page.goto(BASE + "#mypage");
   await page.getByText("問い合わせ先").waitFor();
   assert.equal(await page.getByText("参加をやめる").count(), 0);

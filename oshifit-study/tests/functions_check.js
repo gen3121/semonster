@@ -24,7 +24,7 @@ const mock = http.createServer((req, res) => { let b = ""; req.on("data", (c) =>
   let r = await post({ ctx }), j = await r.json();
   assert.equal(r.status, 200, JSON.stringify(j)); assert.equal(j.byId.sns23.title, "SUPER BEAVERの曲を聴く夜にする"); assert.equal(j.model, "gpt-4o-test");
   assert.equal(last.auth, "Bearer test-key", "鍵はサーバーの秘密から付ける"); assert.equal(last.body.model, "gpt-4o");
-  assert.ok(last.body.messages[0].content.includes("SUPERBEAVER") && last.body.messages[0].content.includes("代わりの楽しみ方"), "プロンプトはサーバーで組み立てる");
+  assert.ok(last.body.messages[0].content.includes("SUPERBEAVER") && last.body.messages[0].content.includes("独創的") && !last.body.messages[0].content.includes("型のやり方"), "プロンプトはサーバーで組み立てる（v6：型は軸だけ、中身は独創的に）");
   console.log("• Hosting の /api/proposal → サーバーの処理 → ChatGPT（偽）で、推しに合わせた文が返る。鍵はサーバー側で付く");
   r = await post({ prompt: "好きな文を書いて" }); assert.equal(r.status, 400, "プロンプトをそのまま頼む使い方はできない");
   r = await post({ ctx: { ...ctx, plans: [{ ...ctx.plans[0], id: "../x" }] } }); assert.equal(r.status, 400);
@@ -33,13 +33,18 @@ const mock = http.createServer((req, res) => { let b = ""; req.on("data", (c) =>
   // 画面から：編集者用の2つの未来 → /api/proposal → ChatGPT（偽）の文が出る
   { const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright"); const b = await chromium.launch(); const pg = await b.newPage();
     await pg.route("https://fonts.googleapis.com/**", (r) => r.fulfill({ body: "", contentType: "text/css" }));
+    // Gemini（先に頼む）は返事がないまま止まる、とする（本物の Gemini は呼ばない）。1回の待ち時間を短くして、ChatGPT に回ることを確かめる
+    let geminiCalls = 0;
+    await pg.route("https://firebasevertexai.googleapis.com/**", () => { geminiCalls++; });
+    await pg.route("**/config.js", async (r) => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace(/attemptMs: \d+/, "attemptMs: 1500") }); });
     await pg.goto("http://127.0.0.1:5000/editor#q"); await pg.waitForTimeout(800);
     await pg.getByRole("button", { name: "回答を埋める" }).first().click(); await pg.waitForTimeout(300);
     await pg.evaluate(() => (location.hash = "future"));
     await pg.waitForFunction(() => /SUPER BEAVERの曲を聴く夜にする/.test(document.querySelector(".card.plan")?.textContent || ""), null, { timeout: 30000 });
     assert.match(await pg.locator(".card.plan").innerText(), /あなたに合う理由：音楽が中心のあなたに合います/);
+    assert.equal(geminiCalls, 2, "Gemini は2回まで頼み直してから ChatGPT に回る");
     await b.close(); }
-  console.log("• 画面（編集者用の2つの未来）から呼ぶと、ChatGPT の文と「あなたに合う理由」が出る");
+  console.log("• 画面（編集者用の2つの未来）から呼ぶと、Gemini が止まっても ChatGPT の文と「あなたに合う理由」が出る");
   await post({ ctx }); r = await post({ ctx }); assert.equal(r.status, 429, "1日の上限を超えると断る");
   console.log("• 1日の上限（テストでは3回）を超えると断る");
   mock.close(); console.log("OK functions");

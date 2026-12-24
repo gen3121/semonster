@@ -12,5 +12,39 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
   assert.ok(await page.locator("#ed-sel").count(), "編集者モードがある");
   for (const v of ["analysis", "future", "home", "checkin", "final", "result", "mypage", "admin"]) { await page.evaluate((v) => (location.hash = v), v); await page.waitForTimeout(150); }
   assert.deepEqual(errs, []); assert.deepEqual(reqs, [], "展示用は保存の Firebase（Firestore・Authentication）に通信しない");
+  // 端末がダークモードでも、明るい表示のまま（2026-12-02：暗い背景で文字が読みにくかったため、ライトモードに固定）
+  await page.emulateMedia({ colorScheme: "dark" });
+  for (const v of ["start", "q", "future", "home"]) {
+    await page.evaluate((v) => (location.hash = v), v); await page.waitForTimeout(200);
+    const lum = await page.evaluate(() => { const els = [document.body, document.querySelector("#app"), document.querySelector("main")].filter(Boolean);
+      const L = (c) => { const m = c.match(/[\d.]+/g); if (!m || (m[3] !== undefined && +m[3] === 0)) return null; return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; };
+      return els.map((e) => L(getComputedStyle(e).backgroundColor)).filter((x) => x != null); });
+    assert.ok(lum.length && lum.every((x) => x > 0.8), `ダークモードの端末でも「${v}」の背景は明るい（${lum.map((x) => x.toFixed(2))}）`);
+  }
+  // Android：キーボードの出入りで画面の高さが変わっても、数字を打てて Backspace で消せる（2026-12-03 の報告：Pixel・Chrome・Gboard で年齢が入らない）
+  {
+    const { devices } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
+    const ac = await b.newContext({ ...devices["Pixel 7"] }), ap = await ac.newPage();
+    await ap.goto("file://" + path.join(dir, "index.html") + "#q"); await ap.locator("#f-num").waitFor();
+    const vp = ap.viewportSize(); let n = 0; const got = [];
+    await ap.locator("#f-num").tap();
+    for (const ch of ["2", "1", "Backspace", "5"]) {
+      await Promise.all([ap.keyboard.press(ch), ap.setViewportSize({ width: vp.width, height: Math.round(vp.height * (n++ % 2 ? 0.55 : 0.5)) })]);
+      await ap.waitForTimeout(150); got.push(await ap.locator("#f-num").inputValue());
+    }
+    assert.deepEqual(got, ["2", "21", "2", "25"], "キーボードで高さが変わっても、数字を順に打てて Backspace で消せる");
+    // 毎日のアンケートの「今日、推し活に使ったお金」でも同じ（2026-12-05 の報告）
+    await ap.setViewportSize(vp); await ap.locator("#ed-fill").click(); await ap.waitForTimeout(300);
+    await ap.evaluate(() => (location.hash = "home")); await ap.waitForTimeout(400); await ap.evaluate(() => (location.hash = "daily")); await ap.waitForTimeout(600);
+    for (let i = 0; i < 8 && !(await ap.locator("#f-num").count()); i++) { const r = ap.getByRole("radio").first(); if (await r.count()) { await r.click(); await ap.waitForTimeout(900); } else { await ap.locator("#sv-next").click(); await ap.waitForTimeout(400); } }
+    assert.match(await ap.locator("main").innerText(), /今日、推し活に使ったお金/);
+    const got2 = []; n = 0; await ap.locator("#f-num").tap();
+    for (const ch of ["3", "0", "0", "Backspace", "5"]) {
+      await Promise.all([ap.keyboard.press(ch), ap.setViewportSize({ width: vp.width, height: Math.round(vp.height * (n++ % 2 ? 0.55 : 0.5)) })]);
+      await ap.waitForTimeout(150); got2.push(await ap.locator("#f-num").inputValue());
+    }
+    assert.deepEqual(got2, ["3", "30", "300", "30", "305"], "毎日のアンケートのお金の欄も、高さが変わっても打てる");
+    await ac.close();
+  }
   await b.close(); console.log("OK demo");
 })().catch((e) => { console.error(e); process.exit(1); });

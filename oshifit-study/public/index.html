@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name="color-scheme" content="light only"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* 提案の組み合わせ */
 .combo{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
 .combo.best{border:2px solid var(--primary);background:var(--good-bg)}.combo.bad{border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
@@ -447,7 +447,7 @@ tr:last-child td{border-bottom:0}
     {
      "id": "Q1",
      "type": "number",
-     "text": "年齢"
+     "text": "あなたご自身の年齢を教えてください（推しの年齢ではありません）"
     },
     {
      "id": "Q2",
@@ -463,7 +463,7 @@ tr:last-child td{border-bottom:0}
     {
      "id": "Q3",
      "type": "choice",
-     "text": "職業",
+     "text": "あなたご自身の職業を教えてください（推しの職業ではありません）",
      "opts": [
       "学生",
       "会社員・公務員",
@@ -1297,6 +1297,9 @@ const EVID={
   r:[["Seligman, M. E. P., Steen, T. A., Park, N., & Peterson, C. (2005). Positive psychology progress: Empirical validation of interventions. American Psychologist, 60(5), 410–421.","https://pubmed.ncbi.nlm.nih.gov/16045394/"],
      ["Lyubomirsky, S., Sheldon, K. M., & Schkade, D. (2005). Pursuing happiness: The architecture of sustainable change. Review of General Psychology, 9(2), 111–131.",doi("10.1037/1089-2680.9.2.111")]]}
 };
+/* AI の案のときの根拠（D4）：この形での効果はまだ確かめられていないことと、見込みの数値のもとにした同じ軸の提案の根拠を示す */
+function aiEvidenceHTML(p){const e=EVID[p.id],ax=esc(AXNAME[p.axis]||p.axis);
+  return`<div class="ev"><p class="ev-h"><b>この提案の根拠</b><span class="ev-lv">AI が考えた案のため、この形での効果はまだ確かめられていません</span></p><p>28日後の見込みの数値は、同じ「${ax}」の軸の提案「${esc(p.title)}」の研究と予備調査から出した値を使っています。</p>${e?`<details class="ev-ref"><summary>もとにした提案「${esc(p.title)}」の根拠</summary>${evidenceHTML(p.id)}</details>`:""}</div>`}
 function evidenceHTML(id){const e=EVID[id];if(!e)return"";const st="★".repeat(e.lv)+"☆".repeat(3-e.lv);
   return`<div class="ev"><p class="ev-h"><b>この提案の根拠</b><span class="ev-st" aria-label="研究の確かさ 3段階中${e.lv}">${st}</span><span class="ev-lv">${EV_LV[e.lv]}</span></p>${e.t.split("\n").map(x=>`<p>${esc(x).replace(/^【(.+?)】/,'<b class="ev-q">$1</b><br>')}</p>`).join("")}<details class="ev-ref"><summary>参考文献（${e.r.length}件）</summary><ol>${e.r.map(([c,u])=>`<li>${esc(c)}${u?` <a href="${u}" target="_blank" rel="noopener">リンク</a>`:""}</li>`).join("")}</ol></details></div>`}
 
@@ -1328,7 +1331,8 @@ const CLASH=[["event","budget","money",6,"イベントに行くとお金を使�
   ["event","choose3","duty",6,"予定を「足す」提案と「追う予定を絞る」提案は、向きが逆"]];
 const SYNERGY=[["sns23","calm","どちらも寝る前の時間の使い方で、一緒に続けやすい"],["sns23","archive","夜の視聴とSNSをまとめて減らせる"],
   ["declutter","donate","手放す作業を一度で済ませられる"],["create","good3","どちらも「書く」ことで、良い気持ちを残せる"]];
-const pairIn=(ids,a,b)=>ids.includes(a)&&ids.includes(b);
+/* AI の案（v6、2026-12-03）は型と中身が違うので、型どうしのぶつかり・相性は使わない（ぶつかりは AI が返す avoid で示す） */
+const pairIn=(ids,a,b)=>ids.includes(a)&&ids.includes(b)&&!aiOf({id:a})&&!aiOf({id:b});
 function predictMulti(sc,ids){let B={...sc};const ps=ids.map(planById).sort((x,y)=>y.eff-x.eff);
   const dm=CFG.diminish,f=Object.fromEntries(ps.map((p,i)=>[p.id,dm[i]??dm[dm.length-1]]));
   const clashes=CLASH.filter(([a,b])=>pairIn(ids,a,b)),synergies=SYNERGY.filter(([a,b])=>pairIn(ids,a,b));
@@ -1376,7 +1380,11 @@ function fitCard(key,items){const h=app.querySelector(".qhead");if(!h)return;con
   if(!QH[k]){const m=document.createElement("div");m.className="qhead";m.style.cssText=`position:absolute;visibility:hidden;left:-9999px;width:${w}px;min-height:0`;document.body.appendChild(m);let mx=0;
     items.filter(it=>it.sec===it0.sec).forEach(it=>{m.innerHTML=`<p class="secnew">ここから質問が変わります：${esc(it.sec)}</p>${it.lead?`<p class="qlead">${esc(it.lead)}</p>`:""}<h2 class="qtext">${esc(it.text)}</h2>`;mx=Math.max(mx,m.offsetHeight)});m.remove();QH[k]=Math.min(mx,Math.round(innerHeight*.35))}
   h.style.minHeight=QH[k]+"px"}
-addEventListener("resize",()=>{if(SV[VIEW])render()});
+/* 画面の幅が変わったとき（向きを変えたときなど）だけ、質問の見出しの高さを合わせ直す。
+   Android ではキーボードの出入りで高さが変わり、そのたびに描き直すと入力欄が作り直されて数字が打てなくなっていた（2026-12-03 の報告）。
+   高さだけの変化と、入力欄に文字を打っている間は描き直さない */
+let LAST_W=innerWidth;
+addEventListener("resize",()=>{if(innerWidth===LAST_W)return;LAST_W=innerWidth;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;if(SV[VIEW])render()});
 function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
 const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',future:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',note:'<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'};
 function tabbar(cur){const T=[["home","ホーム","home"],["analysis","分析","chart"],["future","未来","future"],["checkin","記録","note"],["mypage","マイページ","user"]];
@@ -1396,7 +1404,8 @@ function midVal(it){const s=it.sec;if(it.type==="number")return 21;if(it.type===
 function fillBase(){let n=0;allIt.forEach(it=>{if(S.answers[it.id]==null&&it.type!=="text"){const v=midVal(it);if(v!=null){S.answers[it.id]=v;n++}}});if(n)S.filled=true;S.avatar=S.avatar||defAv();return n}
 /* 提案文を推しに合わせる（ai.js）。型はそのまま、題名とやり方だけ AI の文にする。群が決まった後は変えない */
 let AI_RUN=null;
-function aiStart(){if(AI_RUN||!window.OFAI||!OFAI.enabled()||(STUDY&&S.group)||!S.plans||!S.plans.length||S.plans.some(x=>x.ai||x.aiTried))return;
+function aiStart(){if(AI_RUN||!window.OFAI||!OFAI.enabled()||(STUDY&&S.group)||!S.plans||!S.plans.length||S.plans.every(x=>x.ai)||(S.aiTries||0)>=3)return;S.aiTries=(S.aiTries||0)+1;   // 時間切れのときは、群を決める前なら3回まで頼み直す
+
   const sc=S.sc,A=S.answers,cap=SPEND_CAP[A.Q6];
   const b5=big5(A),lv=v=>v>=65?"高い":v<=35?"低い":"ふつう",freqSec=QN.sections.find(s=>s.id==="freq"),FL=freqSec.scale;
   const ctx={genre:A.Q4,oshi:String(A.Q4b||"").trim().slice(0,40),multi:A.Q5b,spend:A.Q6,money:r0(sc.money),
@@ -1405,9 +1414,9 @@ function aiStart(){if(AI_RUN||!window.OFAI||!OFAI.enabled()||(STUDY&&S.group)||!
     acts:freqSec.items.filter(i=>A[i.id]>=3).sort((x,y)=>A[y.id]-A[x.id]).map(i=>`${i.text}（${FL[A[i.id]-1]}）`).join("／"),
     plans:S.plans.map(x=>{const p=planById(x.id);return{id:p.id,title:p.id==="budget"&&cap?`推し活の予算を「月${yen(cap)}まで」にする`:p.title,how:p.how,axisName:AXNAME[p.axis]||p.axis,score:r0(sc[p.axis]),cap:p.id==="budget"&&cap?yen(cap):null}})};
   const ids=ctx.plans.map(p=>p.id).join(),at=now();
-  AI_RUN=OFAI.tailor(ctx,45000).then(r=>{AI_RUN=null;
+  AI_RUN=OFAI.tailor(ctx,60000).then(r=>{AI_RUN=null;
     if((STUDY&&S.group)||!S.plans||S.plans.map(x=>x.id).join()!==ids)return;   // 待っている間に群が決まった・提案が変わった（編集者用は群があっても入れる）
-    S.plans=S.plans.map(x=>{if(!(r&&r.byId[x.id]))return{...x,aiTried:true};const av=(r.avoid||[]).filter(v=>v.a===x.id||v.b===x.id).map(v=>({with:v.a===x.id?v.b:v.a,why:v.why}));return{...x,ai:{...r.byId[x.id],...(av.length?{avoid:av}:{}),model:r.model,v:r.version,at}}});
+    S.plans=S.plans.map(x=>{if(!(r&&r.byId[x.id]))return x.ai?x:{...x,aiTried:true};const{aiTried,...y}=x;x=y;const av=(r.avoid||[]).filter(v=>v.a===x.id||v.b===x.id).map(v=>({with:v.a===x.id?v.b:v.a,why:v.why}));return{...x,ai:{...r.byId[x.id],...(av.length?{avoid:av}:{}),model:r.model,v:r.version,at}}});
     if(STUDY&&OFStore.offer)OFStore.offer(S);
     if(location.hash==="#future"&&!(STUDY&&S.group))render()});}
 function ensureBase(){if(!STUDY)fillBase();S.sc=scores(S.answers);if(!S.plans)S.plans=plansFor(S.sc,S.answers);aiStart();return S.sc}
@@ -1707,7 +1716,7 @@ function vStart(){app.className="app land";
      <div class="road"><p class="eyebrow">28 DAYS</p><div class="track4">${[0,4,8,12,16,20,24,28].map((d,i)=>`<div class="mile ${i===0?"s":i===7?"f":""}"><span class="dot"></span><b>${i===0?"開始":i===7?"最後の調査":`${i}回目`}</b><span>${i===0?"0日目":i===7?"28日目〜":`${d}日目ごろ`}</span></div>`).join("")}</div>
      <p class="xs" style="color:var(--ink-muted)">振り返りは前回から${GAP}日以上あけて、${GAP}日ごとに${N_CHECK}回（各約1分）。3回目だけ、最近2週間の気分（WHO-5）も答えます。</p></div></div></section>
    <section class="band about-band" id="sec-about">${wave("var(--bg)")}<div class="in"><div class="sechead"><p class="eyebrow">ABOUT THE STUDY</p><h2 class="jp-xl">安心して参加してもらうために</h2></div>
-     <div class="facts-grid">${[["写真は使わない","アバターは写真を使わず、顔の形や髪型を自分で選んで作ります。"],["メールはログインだけに使う","メールアドレスはログインのためだけに使い、回答とは別に管理します。名前は集めません。"],["困ったときは連絡を","わからないことや困ったことがあれば、マイページの問い合わせ先にご連絡ください。"],["参加は自由","参加するかどうかは自由です。途中で答えるのをやめても、成績などの不利益はありません。それまでの回答は研究に使います。"]].map(([t,d],i)=>`<div class="fact"><span class="fno">${["AVATAR","PRIVACY","CONTACT","FREE"][i]}</span><h3>${t}</h3><p class="small muted">${d}</p></div>`).join("")}</div></div></section>
+     <div class="facts-grid">${[["写真は使わない","アバターは写真を使わず、顔の形や髪型を自分で選んで作ります。"],["メールはログインだけに使う","メールアドレスはログインのためだけに使い、回答とは別に管理します。名前は集めません。"],["困ったときは連絡を","わからないことや困ったことがあれば、マイページの問い合わせ先にご連絡ください。"],["参加は自由","参加するかどうかは自由です。途中で答えるのをやめても、成績などの不利益はありません。同意を取り消さない限り、それまでの回答は研究に使います。"]].map(([t,d],i)=>`<div class="fact"><span class="fno">${["AVATAR","PRIVACY","CONTACT","FREE"][i]}</span><h3>${t}</h3><p class="small muted">${d}</p></div>`).join("")}</div></div></section>
    <section class="band join-band" id="sec-join"><div class="in"><div class="joincard"><div class="stack" style="gap:12px"><p class="eyebrow">JOIN</p><h2 class="jp-xl">さっそく、はじめてみる</h2>
        <ul class="facts"><li>約${BASE_ITEMS.length}の質問（約${Math.max(8,Math.round(BASE_ITEMS.length*10/60))}分）</li><li>約${FINAL_DAY}日間、毎日のアンケート（約1分）と、${GAP}日ごとに${N_CHECK}回の振り返り（各約1分）。${FINAL_DAY}日目以降に最後の調査</li><li>メールアドレスで登録し、次からはログインして続きから答えられます</li></ul>
        <div class="row" style="flex-wrap:wrap;gap:10px"><a class="btn primary pill big" id="go" href="#signup">新規登録してはじめる${ARROW}</a><a class="btn pill big" id="to-login" href="#login">ログイン</a></div></div><div class="joinart">${miniSVG("home")}</div></div></div></section>
@@ -1727,7 +1736,7 @@ const authMsg=e=>AUTH_ERR[e&&e.code]||"うまくいきませんでした。も�
 /* 参加の受付期間（config.js の OSHIFIT_SIGNUP_UNTIL、日本時間のその日の終わりまで）。過ぎたら新規登録を出さない。登録済みの人はログインして続けられる */
 function signupClosed(){const u=window.OSHIFIT_SIGNUP_UNTIL;return !!(STUDY&&u&&Date.now()>=Date.parse(u+"T24:00:00+09:00"))}
 /* 登録で記録を作れなかったとき：ルールで断られた（参加コードが違う・受付期間外）ときは、そのことを伝える */
-const codeMsg=e=>e&&/permission/i.test(e.code||e.message||"")?(signupClosed()?"参加の受付は終了しました。":"参加コードが違います。研究室でお渡ししたコードを確かめてください。（アカウントはできているので、コードを直して、もう一度「登録して質問へ」を押してください）"):authMsg(e);
+const codeMsg=e=>e&&/permission/i.test(e.code||e.message||"")?(signupClosed()?"参加の受付は終了しました。":"参加コードが違います。LINE で届いた参加コードを確かめてください。（アカウントはできているので、コードを直して、もう一度「登録して質問へ」を押してください）"):authMsg(e);
 function vSignup(){const opts=QN.sections[0].items.find(i=>i.id==="Q2").opts, logged=STUDY&&OFStore.email;
   if(signupClosed()){const [y,m,d]=window.OSHIFIT_SIGNUP_UNTIL.split("-").map(Number);app.innerHTML=header()+`<main class="stack" style="padding-top:14px"><div><p class="eyebrow view-eyebrow">SIGN UP</p><h2>参加の受付は終了しました</h2><p class="small">新しい参加の受付は${y}年${m}月${d}日で終わりました。ご関心をお寄せいただき、ありがとうございました。</p><p class="small muted">すでに登録している方は、ログインして続きから答えられます。</p></div><a class="btn primary" href="#login">ログインする</a></main>`;wire();return}
   app.innerHTML=header()+`<main class="stack" style="padding-top:14px"><div><p class="eyebrow view-eyebrow">SIGN UP</p><h2>${logged?"登録の続き":"新規登録"}</h2><p class="small muted">登録すると、質問 → アバター → 分析 → 2つの未来 の順に進みます。途中でやめても、ログインすれば続きから答えられます。</p></div>
@@ -1737,7 +1746,7 @@ function vSignup(){const opts=QN.sections[0].items.find(i=>i.id==="Q2").opts, lo
     <p class="xs muted">または、性別を選んで同意したあと、下のボタンで Google・Microsoft のアカウントで登録できます。</p>`}
     <div class="stack" style="gap:6px"><b class="small">性別（アバターで選べる髪型が変わります）</b><div class="olist" role="radiogroup" aria-label="性別">${opts.map((o,j)=>`<button class="obtn" role="radio" data-g="${esc(o)}" aria-checked="${S.answers.Q2===o}"><span class="dot" aria-hidden="true"></span><span>${j+1}　${esc(o)}</span></button>`).join("")}</div></div>
     <p class="xs muted">メールアドレスはログインのためだけに使い、回答とは別に管理します。研究の結果に名前やメールアドレスが出ることはありません。</p>
-    ${STUDY?`<label class="stack" style="gap:4px"><b class="small">参加コード（研究室で同意書をいただいたときにお渡しします）</b><input class="field" id="su-code" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(S.joinCode||"")}" placeholder="例：AB12CD"></label>`:""}
+    ${STUDY?`<label class="stack" style="gap:4px"><b class="small">参加コード（LINE 公式アカウント「OshiFit（推し活の研究）」の友だち追加のあいさつでお送りします）</b><input class="field" id="su-code" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(S.joinCode||"")}" placeholder="例：AB12CD"></label>`:""}
     <label class="consent card" for="agree"><input type="checkbox" id="agree">説明を読み、研究への参加に同意します</label>
     <button type="button" class="infolink" id="su-info">研究の説明はこちら${ARROW}</button>
     ${logged?"":`<div class="row" style="flex-wrap:wrap"><button class="btn sm" id="su-google" disabled>Google で登録</button><button class="btn sm" id="su-ms" disabled>Microsoft で登録</button></div>`}
@@ -1784,15 +1793,19 @@ function consentInfo(){const sc=document.createElement("div");sc.className="scri
    <section class="stack" style="gap:6px"><h3>この研究について</h3>
     <p class="small">推し活は、毎日を明るくしてくれます。一方で、グッズや遠征のお金、夜ふかし、SNSでのほかの人との比較、「行かなきゃ」という義務感で、知らないうちに疲れてしまうこともあります。</p>
     <p class="small">OshiFitは、あなたの推し活を、幸福度とストレスを左右する5つの要素で見える化し、「現在のままの推し活」と「最適化された推し活」の2つの未来を並べて見せる、大学の研究アプリです。推し活をやめるためではなく、長く楽しく続けるために使います。</p></section>
-   <section class="stack" style="gap:6px"><h3>参加すると、すること</h3>
+   <section class="stack" style="gap:6px"><h3>参加後、体験してもらうこと</h3>
     <ul class="facts"><li>最初に約${BASE_ITEMS.length}の質問に答え（約${Math.max(8,Math.round(BASE_ITEMS.length*10/60))}分）、アバターを作ります。6つの軸の結果と、2つの未来を見て、どちらで続けるかを選びます</li>
      <li>約${FINAL_DAY}日間、毎日のアンケート（約1分）に答えます</li><li>${GAP}日ごとに${N_CHECK}回の振り返り（各約1分）があります。3回目だけ、最近2週間の気分（WHO-5）も答えます</li>
      <li>${FINAL_DAY}日目以降に、最後の調査に答えます</li></ul></section>
    <section class="stack" style="gap:6px"><h3>データの扱い</h3>
     <ul class="facts"><li>アバターは写真を使わず、顔の形や髪型を自分で選んで作ります</li><li>メールアドレスはログインのためだけに使い、回答とは別に管理します。名前は集めません</li>
-     <li>回答は研究用の番号で、研究用のサーバーに保存します。研究の目的以外には使いません</li><li>研究の結果に名前やメールアドレスが出ることはありません</li></ul></section>
+     <li>回答は研究用の番号で、研究用のサーバーに保存します。研究の目的以外には使いません</li><li>研究の結果に名前やメールアドレスが出ることはありません</li>
+     <li>提案の中身（題名・やり方・合う理由）は、アプリの計算で決めた「良くする点」をもとに、AI（OpenAI または Google）があなたと推しに合わせて考えます。そのために、点数・性格・推し活の中身・推しの名前を AI に送ります。名前やメールアドレスは送りません。送った内容は AI の学習には使われません</li><li>AI が考えた提案は、その形での効果がまだ確かめられていない新しい案です。AI が使えないときは、あらかじめ用意した提案を出します</li>
+     <li>お知らせは、研究者の LINE 公式アカウントから届きます。LINE では研究用の番号や回答は聞かず、LINE と研究の回答は結びつけません</li></ul></section>
    <section class="stack" style="gap:6px"><h3>参加は自由です</h3>
-    <p class="small">参加するかどうかは自由です。途中で答えるのをやめても、成績などの不利益はありません。それまでの回答は研究に使います。</p></section>
+    <p class="small">参加するかどうかは自由です。途中で答えるのをやめても、成績などの不利益はありません。同意を取り消さない限り、それまでの回答は研究に使います。</p></section>
+   <section class="stack" style="gap:6px"><h3>同意の撤回</h3>
+    <p class="small">同意を取り消したいときは、マイページに出る研究用の番号を <span class="mono">m1m02530106@oit.ac.jp</span> に送ってください。あなたの回答を分析から除いて消します（2027年2月1日まで）。</p></section>
    <section class="stack" style="gap:6px"><h3>問い合わせ先</h3>
     <p class="small">大阪工業大学大学院 情報科学研究科　今井 元（指導教員：大井 翔）<br><span class="mono">m1m02530106@oit.ac.jp</span><br>倫理審査で承認された研究です。</p></section>
    <button class="btn primary block" id="ci-close">読みました（登録に戻る）</button></div>`;
@@ -1877,17 +1890,17 @@ function pbar(name,a,b,hw,higher){const d=b-a,good=higher?d>=0:d<=0,col=good?"va
 let PSEL=new Set();
 /* AI の文のときは、そのことと、もとの型（根拠はこの型のもの）を示す（D4） */
 function aiNote(p){const a=aiOf(p),base=planById(p.id);
-  if(a)return a.fit?`<p class="small aimark"><b>あなたに合う理由：</b>${esc(a.fit)}</p>`:"";
+  if(a)return(a.fit?`<p class="small aimark"><b>あなたに合う理由：</b>${esc(a.fit)}</p>`:"")+`<p class="xs muted aimark">AI があなたの推しと性格から考えた案です。良くする軸は「${esc(AXNAME[base.axis]||base.axis)}」です。</p>`;
   if(AI_RUN&&!(STUDY&&S.group))return`<p class="xs muted aimark" aria-live="polite">あなたの推しと性格に合わせた文を作っています…</p>`;
   const o=(S.plans||[]).find(x=>x.id===p.id);
   if(o&&o.aiTried)return`<p class="xs muted aimark">いまは推しに合わせた文を作れなかったため、もとの提案の文を表示しています。</p>`;return""}
 function vFuture(){const sc=ensureBase(),A=S.answers;if(isGood(sc).ok){app.innerHTML=header()+`<main class="stack" style="padding-top:14px"><p class="callout good">群A（今のままで順調）のため、提案はありません。</p><a class="btn" href="#home">ホームへ</a></main>`;wire();return}
   app.className="app pc2";PI=clamp(PI,0,S.plans.length-1);const sel=S.plans[PI],p=planById(sel.id);
   const chosen=S.plans.map(x=>x.id).filter(id=>PSEL.has(id)),ids=chosen.length?chosen:[p.id],pr=predictMulti(sc,ids),lab=chosen.length?`選んだ${chosen.length}つ`:`提案${PI+1}だけ`;
-  const extra=(p.id==="donate"?DONATE_HTML:"")+(p.id==="event"?ticketHTML(A):"");
+  const extra=aiOf(p)?"":(p.id==="donate"?DONATE_HTML:"")+(p.id==="event"?ticketHTML(A):"");   // 寄付先・チケットは型の文のときだけ（AI の案は中身が違う）
   app.innerHTML=header()+`<main class="stack" style="padding-top:14px">${stepper(3)}<div><p class="eyebrow view-eyebrow">TWO FUTURES</p><h2>28日後の2つの未来</h2><p class="small muted">プランA「現在のままの推し活」と、提案を取り入れたプランB「最適化された推し活」を比べます。<b>試したい提案はいくつ選んでもかまいません。</b></p></div>
    <div class="cols"><div class="col"><div class="segs" role="group" aria-label="提案">${S.plans.map((x,i)=>`<button class="seg" data-pi="${i}" aria-pressed="${i===PI}">${PSEL.has(x.id)?"✓ ":""}提案${i+1}</button>`).join("")}</div>
-   <section class="card plan"><h3 style="font-size:17px">${esc(planTitle(p))}</h3><p class="small">${esc(planHow(p))}</p>${aiNote(p)}${extra}<p class="why">選んだ理由：${esc(sel.why)}</p>${evidenceHTML(p.id)}
+   <section class="card plan"><h3 style="font-size:17px">${esc(planTitle(p))}</h3><p class="small">${esc(planHow(p))}</p>${aiNote(p)}${extra}<p class="why">選んだ理由：${esc(sel.why)}</p>${aiOf(p)?aiEvidenceHTML(p):evidenceHTML(p.id)}
     <label class="pickrow"><input type="checkbox" id="pickThis" ${PSEL.has(p.id)?"checked":""}> この提案を試す</label></section>
    <div class="row" style="justify-content:space-between;flex-wrap:wrap"><span class="small">選んだ提案：<b>${chosen.length}</b>／${S.plans.length}</span><button class="btn sm" id="pickAll">${chosen.length===S.plans.length?"選択をすべて外す":"すべての提案を選ぶ"}</button></div>
    <section class="futures"><div class="fut"><span class="lab">プランA　現在のままの推し活</span>${avatar(S.avatar,faceOf(sc),116)}</div><div class="fut b"><span class="lab">プランB　最適化された推し活（${lab}）</span>${avatar(S.avatar,faceOf(pr.B,sc),116)}</div></section></div><div class="col side">
@@ -1904,7 +1917,10 @@ function vFuture(){const sc=ensureBase(),A=S.answers;if(isGood(sc).ok){app.inner
     ${radar([{v:FV(pr.A),fill:"var(--faint)",stroke:"var(--faint)",dash:true,op:.05},{v:FV(pr.B),fill:"var(--primary)",stroke:"var(--primary)",dots:true}],FN())}
     ${outBars([["幸福度（WHO-5）",[sc.wb,pr.B.wb],true,52,`±${pr.hwWb}の幅`],["ストレス度（PSS-J）",[pss100(sc),pss100(pr.B)],false,null,"仮の見込み"],["推し活のストレス（推し疲れ）",[sc.burnout,pr.B.burnout],false,null,`±${pr.hw}の幅`]],["プランA","プランB"])}
     <p class="xs muted">選んだ提案の想定の効果を足し合わせた仮の見込みです。複数の提案の効果がそのまま足し合わさるかは分かっていないため、選んだ数が多いほど幅を広くしています。</p></section></div></div></main>
-   <div class="dock"><div class="in" style="flex-direction:column"><button class="btn primary block" id="pickB" ${chosen.length?"":"disabled"}>${chosen.length?`選んだ${chosen.length}つの提案で、プランB「最適化された推し活」を始める`:"提案を選ぶとプランBで始められます"}</button><button class="btn block" id="pickA">プランA「現在のままの推し活」で続ける</button><button class="btn sm" id="fu-back" style="align-self:center;border:0;background:none;box-shadow:none;text-decoration:underline;min-height:32px;padding:2px 10px">← 分析に戻る</button></div><p class="note">どちらを選んでも、約${FINAL_DAY}日間、${GAP}日ごとに${N_CHECK}回の振り返りをお願いします</p></div>`;
+   <div class="dock"><div class="in" style="flex-direction:column"><p class="xs muted" style="margin:0;text-align:center">どちらを選んでも研究に役立ちます。今のままで続けることも、大切な選び方です。</p>${(()=>{/* 2026-12-03：選び方を中立に。2つのボタンは同じ見た目で、並び順は人ごとにくじで決めて記録する（choiceOrder） */
+     if(!S.choiceOrder)S.choiceOrder=Math.random()<.5?"AB":"BA";
+     const bB=`<button class="btn block" id="pickB" ${chosen.length?"":"disabled"}>${chosen.length?`選んだ${chosen.length}つの提案で、プランB「最適化された推し活」を始める`:"提案を選ぶとプランBで始められます"}</button>`,bA=`<button class="btn block" id="pickA">プランA「現在のままの推し活」で続ける</button>`;
+     return S.choiceOrder==="AB"?bA+bB:bB+bA})()}<button class="btn sm" id="fu-back" style="align-self:center;border:0;background:none;box-shadow:none;text-decoration:underline;min-height:32px;padding:2px 10px">← 分析に戻る</button></div><p class="note">どちらを選んでも、約${FINAL_DAY}日間、${GAP}日ごとに${N_CHECK}回の振り返りをお願いします</p></div>`;
   app.querySelectorAll("[data-pi]").forEach(b=>b.onclick=()=>{PI=+b.dataset.pi;keep(vFuture)});
   $("#pickThis").onchange=e=>{e.target.checked?PSEL.add(p.id):PSEL.delete(p.id);keep(vFuture)};
   app.querySelectorAll("[data-combo]").forEach(b=>b.onclick=()=>{PSEL.clear();b.dataset.combo.split(",").forEach(id=>PSEL.add(id));keep(vFuture)});
@@ -1976,7 +1992,7 @@ function vResult(){if(STUDY&&!S.final)return go("home");if(!S.final){ensureGroup
     ${outBars([["幸福度（WHO-5）",[a.wb,b.wb],true,52,"高いほど良い"],["ストレス度（PSS-J）",[pss100(a),pss100(b)],false,null,"高いほど負担"],["推し活のストレス（推し疲れ）",[a.burnout,b.burnout],false,null,"高いほど負担"]],["開始時","最後"])}</section>
    <section class="delta">${tile("WHO-5（100点換算）",dw,"点",true)}${tile("推し疲れ",db,"点",false)}${tile("ストレス（PSS-J）",dp,"点",false)}</section>
    ${S.final.tot?(()=>{const t=S.final.tot,days=Math.max(1,dayNo()||FINAL_DAY);return`<section class="card"><div class="sec"><h3>28日間の推し活の記録</h3></div><p class="small">記録した日：<b>${t.n}</b>日　お金：<b>${t.yen.toLocaleString("ja-JP")}</b>円　時間：<b>${f1(t.min/60)}</b>時間</p><p class="xs muted">記録した日の平均から、30日あたりにすると お金 約${Math.round(t.n?t.yen/t.n*30:0).toLocaleString("ja-JP")}円・時間 約${f1(t.n?t.min/t.n*30/60:0)}時間（開始時の回答：${esc(S.answers.Q6||"–")}）。記録しなかった日は、記録した日と同じくらいと見なした目安です。</p></section>`})():""}
-   ${b.who5raw<=7?`<p class="callout bad">最近、つらい気持ちが続いていませんか。一人で抱えずに、相談してみてください。<button type="button" class="infolink" data-help style="display:inline;padding:0;font-size:inherit">相談先を見る</button></p>`:""}<p class="callout ${dw>=10?"good":""}">${dw>=10?"幸福度は、意味のある変化とされる大きさ（10点以上）で上がりました。":dw<=-10?"幸福度は10点以上下がりました。つらい状態が続くときは、相談先を利用してください。":"幸福度の変化は10点未満でした。"}</p>
+   ${b.who5raw<13?`<p class="callout bad">最近、つらい気持ちが続いていませんか。一人で抱えずに、相談してみてください。<button type="button" class="infolink" data-help style="display:inline;padding:0;font-size:inherit">相談先を見る</button></p>`:""}<p class="callout ${dw>=10?"good":""}">${dw>=10?"幸福度は、意味のある変化とされる大きさ（10点以上）で上がりました。":dw<=-10?"幸福度は10点以上下がりました。つらい状態が続くときは、相談先を利用してください。":"幸福度の変化は10点未満でした。"}</p>
    <section class="card"><h3>ご協力ありがとうございました</h3><p class="small muted">${grp()==="B"?"プランB「最適化された推し活」に取り組んだ、約28日間の変化です。":grp()==="A"?"順調な推し活を続けられたかを、開始時と比べて示しています。":"プランA「現在のままの推し活」で続けた、約28日間の変化です。"}研究の結果は全員分を集計し、OshiFitの提案の改善に使います。</p></section></main>${tabbar("home")}`;wire()}
 /* LINE でお知らせを受け取る（config.js の OSHIFIT_LINE_URL に、今井の LINE 公式アカウントの友だち追加の URL。空なら出さない）
    友だち追加は本人が選ぶ。研究の記録と LINE はつながない（研究用の番号を LINE で聞かない） */
@@ -2003,7 +2019,7 @@ function vMypage(){if(!S.group)ensureGroup();const g=grp(),ps=planIds().map(plan
   $("#copy").onclick=()=>{const t=S.id;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("参加IDをコピーしました")).catch(()=>{const r=document.createRange();r.selectNodeContents($("#pid"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("IDを選択しました。コピーしてください")})};wire()}
 function vAdmin(){app.className="app wide";
   const rows=[["7F3K-92QD","10/28","B","sns23",3,12,15,null],["Q8M2-7XLA","10/22","B","choose3",2,16,11,null],["E4W9-1TPK","10/24","C","donate",3,14,6,null],["K9LN-55RC","10/08","A","",0,29,15,16],["B3V7-H1QE","10/27","B","budget",2,10,18,null],["2M8P-4ZDW","10/18","C","mute",6,30,13,14]];
-  const al=[["bad","Q8M2-7XLA：振り返りが10日以上ない（開始から16日目・2回済み）"],["bad","E4W9-1TPK：3回目のWHO-5が6点（7点以下）"],["w","2M8P-4ZDW：推し疲れが高い状態が2回続いた（5回目）"]];
+  const al=[["bad","Q8M2-7XLA：振り返りが10日以上ない（開始から16日目・2回済み）"],["bad","E4W9-1TPK：3回目のWHO-5が6点（12点以下）"],["w","2M8P-4ZDW：推し疲れが高い状態が2回続いた（5回目）"]];
   app.innerHTML=header("見本データ")+`<main class="stack" style="padding-top:16px">
    <div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><h1 style="font-size:24px">開発者ページ</h1><p class="small muted">大学のGoogleアカウントでログイン中（登録した2名のみ）</p></div>
    <p class="callout" style="flex-basis:100%"><b>これは見本の画面です。</b>人数・研究用の番号・確認が必要な人は、画面の説明のための架空の値で、実際の参加者ではありません。実際のデータは研究版の開発者ページ（/admin.html）で見ます。</p><span class="chip ok">閲覧のみ（書き換え・削除はできません）</span></div>
@@ -2014,7 +2030,7 @@ function vAdmin(){app.className="app wide";
      <p class="xs muted">連絡先は集めていないため、相談先の表示はアプリが自動で行います。</p></div></section>
    <section class="stack" style="gap:8px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><h3>参加者</h3><div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn sm" data-csv="baseline">開始時（baseline.csv）</button><button class="btn sm" data-csv="weekly">振り返りごと（weekly.csv）</button><button class="btn sm" data-csv="trial">最後の調査まで（trial.csv）</button></div></div>
     <div class="tablewrap"><table><thead><tr><th>参加ID</th><th>開始日</th><th>群</th><th>提案</th><th>振り返り</th><th>開始からの日数</th><th>WHO-5 開始→最後</th></tr></thead><tbody>
-    ${rows.map(([id,d,g,p,n,day,w0,w1])=>`<tr><td class="mono">${id}</td><td class="mono">${d}</td><td><span class="chip">群${g}</span></td><td>${p?esc(planById(p).title):"–"}</td><td class="n">${g==="A"?"–":n+" / 6"}</td><td class="n">${day}日目</td><td class="n" style="color:${w0<=7?"var(--bad)":"inherit"}">${w0} → ${w1??"–"}</td></tr>`).join("")}</tbody></table></div></section></main>`;
+    ${rows.map(([id,d,g,p,n,day,w0,w1])=>`<tr><td class="mono">${id}</td><td class="mono">${d}</td><td><span class="chip">群${g}</span></td><td>${p?esc(planById(p).title):"–"}</td><td class="n">${g==="A"?"–":n+" / 6"}</td><td class="n">${day}日目</td><td class="n" style="color:${w0<13?"var(--bad)":"inherit"}">${w0} → ${w1??"–"}</td></tr>`).join("")}</tbody></table></div></section></main>`;
   app.querySelectorAll("[data-csv]").forEach(b=>b.onclick=()=>toast("試作では書き出しません（研究版の開発者ページで書き出します）"));wire()}
 
 /* ---------- 画面の切り替え ---------- */

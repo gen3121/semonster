@@ -21,7 +21,7 @@
     burden: 3,                                             // 2つめ以降の提案1つあたり、推し疲れに足す点数
     interval: { hw: 15, hwWb: 12, hwStep: 5, hwWbStep: 4 }, // 見込みの80%の幅（半幅）と、提案が1つ増えるごとに広げる量
     pc: { burnout: { su: 10, se: 14 }, wb: { su: 9, se: 10 } }, // 個人補正のばらつき（σu・σe）
-    alerts: { noCheckDays: 10, noDailyDays: 3, who5Max: 7 },    // ③運用：開発者ページの「確認が必要」の基準（ops/alerts）
+    alerts: { noCheckDays: 10, noDailyDays: 3, who5Max: 12 },   // ③運用：開発者ページの「確認が必要」の基準（ops/alerts）。WHO-5 は素点13未満＝12以下（倫理申請に合わせる。2026-12-10 に 7 から変更）
   };
   // ②実験の条件（study/protocol）に入る項目と、③運用（ops/alerts）に入る項目
   const OPS_KEYS = ["alerts"];

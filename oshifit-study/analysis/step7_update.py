@@ -50,6 +50,31 @@ def plan_effects(ctx: Ctx, df, plans):
     return tab, tau
 
 
+def axis_effects(ctx: Ctx, df, plans):
+    """軸ごとの改善量（2026-12-03 追加）。提案の中身は AI が人ごとに考える（ai-v6）ので、型ごとより軸ごとが主になる。
+    事前＝その軸の型の eff の平均、観測＝群Bでその軸の提案を1つ以上選んだ人の、その軸の前後差。1人は1つの軸に1回だけ数える。"""
+    B = df[df["group"] == "B"]
+    C = df[df["group"] == "C"]
+    axes = sorted({p["axis"] for p in plans.values()})
+    rows = []
+    for ax in axes:
+        ids = [k for k, p in plans.items() if p["axis"] == ax]
+        prior = float(np.mean([plans[k]["eff"] for k in ids]))
+        chose = B[B["plans_chosen"].apply(lambda s: any(i in split_ids(s) for i in ids))]
+        d = chose["d_" + ax].astype(float).dropna() if ("d_" + ax) in chose else pd.Series(dtype=float)
+        n = len(d)
+        obs = float(d.mean()) if n else np.nan
+        sd = float(d.std(ddof=1)) if n >= 2 else np.nan
+        se = max(sd / np.sqrt(n), MIN_SE_FLOOR) if n >= 2 else np.nan
+        post, psd = shrink(prior, ctx.prior_sd, obs, se)
+        c_d = C["d_" + ax].astype(float).dropna() if ("d_" + ax) in C else pd.Series(dtype=float)
+        rows.append({"axis": ax, "plans": ";".join(ids), "prior": prior, "prior_sd": ctx.prior_sd, "n": n,
+                     "observed": obs, "observed_sd": sd, "observed_se": se, "posterior": post, "posterior_sd": psd,
+                     "groupC_mean_change_same_axis": float(c_d.mean()) if len(c_d) else np.nan,
+                     "note": "n<2 のため事前のまま" if n < 2 else ""})
+    return pd.DataFrame(rows)
+
+
 def interval_update(df):
     out = {"level": 0.8, "method": "誤差（観測−見込み）の絶対値の80パーセンタイル。参考に (q90−q10)/2 も出す"}
     for g, label in [("B", "プランB の見込み（pred_B_*）と群Bの観測"), ("C", "プランA の見込み（＝開始時の値）と群Cの観測")]:
@@ -98,6 +123,12 @@ def run(ctx: Ctx):
            ("提案間のばらつき τ（モーメント法）= " + f"{tau:.1f} 点。" if tau is not None else
             "観測のある提案が3つ未満のため τ は推定していない。"),
            "観測には時間の経過や平均への回帰も含まれる。群Cの同じ軸の変化（右から2列目）と並べて読む。", "")
+    ax_tab = axis_effects(ctx, df, plans)
+    ctx.save_csv("s7_axis_effects.csv", ax_tab)
+    ctx.md("### 7-1b 軸ごとの改善量（主に使う。提案の中身は AI が人ごとに考えるため）", "",
+           *md_table(ax_tab[["axis", "plans", "prior", "n", "observed", "observed_se", "posterior", "posterior_sd",
+                             "groupC_mean_change_same_axis", "note"]], 1), "",
+           "事前はその軸の型の eff の平均。観測は群Bでその軸の提案を1つ以上選んだ人の、その軸の前後差（1人1回）。型ごとの表（上）は参考。", "")
     iv = interval_update(df)
     ctx.save_json("prediction_interval_updated.json", iv)
     ctx.md("### 7-2 見込みの80%区間の幅（いまは軸 ±15、WHO-5 ±12）", "")
