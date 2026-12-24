@@ -6,3 +6,5 @@ oshifit-thesis/OshiFit_修士論文_*.pdf
 oshifit-thesis/*.zip
 # プッシュできないときのコミットの控え（コミットしない）
 oshifit-thesis/*.patch
+# 今の Overleaf に上書きするための一式（make_overleaf_flat.py で作る。コミットしない）
+oshifit-thesis/OshiFit_Overleaf上書き用_*/
