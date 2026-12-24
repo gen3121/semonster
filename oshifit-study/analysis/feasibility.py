@@ -186,6 +186,16 @@ def run(ctx: Ctx):
             n6 = int((GB["n_reflect"] >= 6).sum())
             put("続け方", "振り返りを6回すべて終えた", gname, pct(n6, len(GB)), n6, len(GB))
 
+    # 振り返りのお知らせメール（任意。2026-12-11 から）。選んだ人とそうでない人の続け方を並べる（選んだのは本人なので、差を効果とは書かない）
+    if "mail_notify" in base.columns:
+        mn = pd.to_numeric(M["pid"].map(dict(zip(base["pid"], base["mail_notify"]))), errors="coerce")
+        sel = M["group"].isin(["B", "C"])
+        on = sel & (mn == 1)
+        put("続け方", "振り返りのお知らせメールを受け取る", "群B・C", pct(int(on.sum()), int(sel.sum())), int(on.sum()), int(sel.sum()),
+            "マイページで本人が選ぶ（任意。2026-12-11 から）。CSV の mail_notify が 1")
+        for lab, S2 in [("受け取る人", M[on]), ("受け取らない人", M[sel & ~on])]:
+            put("続け方", f"振り返りの回数　中央値（四分位）：メールを{lab}", "群B・C", _q(S2["n_reflect"]),
+                note="本人が選んだので、差をメールの効果とは書かない")
     # 提案の実行・AI
     B = M[M["group"] == "B"]
     if "exec_rate" in B.columns:

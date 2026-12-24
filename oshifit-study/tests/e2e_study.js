@@ -80,7 +80,7 @@ async function answerAll(page, stop) {
   step("Firestore の notices のお知らせ（active:true だけ）が、はじめにの画面に出る");
 
   // ---------- 同意 → 開始時の質問
-  await page.goto(BASE);
+  await page.goto(BASE + "?from=sns");   // SNS の投稿の URL から来た人（参加コードはなし）
   assert.equal(await page.locator("#ed-sel").count(), 0, "研究版では編集者モードを出さない");
   await page.goto(BASE + "#analysis");
   await page.waitForFunction(() => location.hash === "#start");
@@ -94,8 +94,8 @@ async function answerAll(page, stop) {
   {
     // 紙の同意書にあった項目が画面の説明にある（2026-12-02：LINE から参加して画面で同意する流れに変更）
     const ci = await page.getByRole("dialog").innerText();
-    for (const t of ["AI（OpenAI または Google）があなたと推しに合わせて考えます", "名前やメールアドレスは送りません", "効果がまだ確かめられていない新しい案", "AI の学習には使われません", "同意の撤回", "研究用の番号を m1m02530106@oit.ac.jp に送ってください", "2027年2月1日まで",
-      "研究者の LINE 公式アカウントから届きます", "LINE と研究の回答は結びつけません",
+    for (const t of ["AI（OpenAI または Google）があなたと推しに合わせて考えます", "名前やメールアドレスは送りません", "効果がまだ確かめられていない新しい案", "AI の学習には使われません", "振り返りのお知らせ（マイページでいつでも止められます）", "同意の撤回", "研究用の番号を m1m02530106@oit.ac.jp に送ってください", "2027年2月1日まで",
+      "研究者の LINE 公式アカウント（友だち追加した方）か、メール", "LINE と研究の回答は結びつけません",
       "参加は自由です", "成績などの不利益はありません", "同意を取り消さない限り、それまでの回答は研究に使います"])
       assert.ok(ci.includes(t), `研究の説明に「${t}」がある`);
     assert.ok(!/研究室|同意書|対面/.test(ci), "研究の説明に紙の同意書・対面の言い方が残っていない");
@@ -108,17 +108,9 @@ async function answerAll(page, stop) {
   await page.locator("[data-g='男性']").click();
   assert.equal(await page.locator("#su-go").isDisabled(), true, "同意しないと登録できない");
   await page.locator("#agree").check();
-  assert.equal(await page.locator("#su-go").isDisabled(), true, "参加コードがないと登録できない");
-  // 参加コード：研究者が ops/join に設定したコードと違うと、記録を作れない。直してもう一度押すと登録できる
-  await read((db) => setDoc(doc(db, "ops", "join"), { code: "OSHI42" }));
-  await page.locator("#su-code").fill("wrong1");
-  await page.locator("#su-go").click();
-  await page.getByText("参加コードが違います").waitFor({ timeout: 10000 });
-  assert.ok((await page.locator("#su-msg").innerText()).includes("LINE で届いた参加コードを確かめてください"), "コードが違うときは LINE で届いたコードを確かめるよう出る");
-  assert.ok((await page.locator("label:has(#su-code)").innerText()).includes("友だち追加のあいさつでお送りします"), "参加コードの説明が LINE の流れになっている");
-  assert.ok(!(await page.locator("label:has(#su-code)").innerText()).includes("LINE を使わない"), "参加は LINE からだけ（メールでの案内は書かない）");
-  await page.locator("#su-code").fill("oshi42");
-  step("参加コードが違うと登録できず、そのことが出る（LINE のあいさつかメールで参加コードを受け取った人だけが登録できる）");
+  assert.equal(await page.locator("#su-code").count(), 0, "参加コードの欄はない（2026-12-14）");
+  assert.equal(await page.locator("#su-go").isDisabled(), false, "同意して性別を選べば、コードなしで登録できる");
+  step("参加コードなしで登録できる（LINE・SNS のどちらから来ても）");
   await page.screenshot({ path: path.join(OUT, "00_signup.png") });
   await page.locator("#su-go").click();
   await page.locator(".qid").waitFor();
@@ -126,6 +118,7 @@ async function answerAll(page, stop) {
   assert.ok(uid, "メールアドレスで登録した");
   let d = await read((db) => getDoc(doc(db, "participants", uid)));
   assert.equal(d.data().mode, "study"); assert.equal(d.data().answers.Q2, "男性"); assert.equal(d.data().email, undefined, "メールは Firestore に入れない");
+  assert.equal(d.data().joinRoute, "sns", "?from=sns で来たことを記録する"); assert.equal(d.data().joinCode, undefined);
   assert.equal(await page.locator(".qid").getAttribute("data-qid"), "Q1");
   step("新規登録（メール・パスワード・性別・同意）→ participants/{uid} が作られ、質問へ進む（性別は質問で聞き直さない）");
 
@@ -263,6 +256,22 @@ async function answerAll(page, stop) {
   step("群が決まったあとは、2つの未来の画面に戻れない（群を変えられない）");
 
   if (group === "B") {
+    // 振り返りのお知らせメール（2026-12-14 から、新しい登録は「受け取る」から始まる）：マイページで止められる・また受け取れる
+    let ct; for (let i = 0; i < 25; i++) { ct = await read((db) => getDoc(doc(db, "contacts", uid))); if (ct.exists() && "notify" in ct.data()) break; await page.waitForTimeout(200); }
+    assert.equal(ct.data().notify, true, "登録したときから受け取る"); assert.deepEqual(Object.keys(ct.data()).sort(), ["email", "emailAt", "notify", "updatedAt"]);
+    assert.equal(ct.data().email, MAIL, "メールアドレスを contacts に残す（回答の participants とは別）");
+    assert.ok(!JSON.stringify((await read((db) => getDoc(doc(db, "participants", uid)))).data()).includes(MAIL), "回答（participants）にはメールアドレスを入れない");
+    await page.goto(BASE + "#home"); await page.locator("#daily-card").waitFor(); assert.equal(await page.locator("#notify-link").count(), 0, "受け取る設定なので、ホームの案内は出さない");
+    await page.goto(BASE + "#mypage"); await page.locator("#notify-card").waitFor();
+    assert.ok((await page.locator("#notify-card").innerText()).includes("ログインのメールアドレス（" + MAIL + "）"), "送り先（ログインのアドレス）を見せる");
+    assert.equal(await page.locator("#notify").isChecked(), true);
+    await page.locator("#notify-card").scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(OUT, "10_notify.png") });
+    await page.locator("#notify").uncheck(); await page.waitForTimeout(600);
+    assert.equal((await read((db) => getDoc(doc(db, "contacts", uid)))).data().notify, false, "止められる");
+    await page.reload(); await page.locator("#notify-card").waitFor(); assert.equal(await page.locator("#notify").isChecked(), false, "止めたことが残る");
+    await page.locator("#notify").check(); await page.waitForTimeout(600);
+    assert.equal((await read((db) => getDoc(doc(db, "contacts", uid)))).data().notify, true, "また受け取れる");
+    step("メールアドレスを contacts に残す（回答とは別）。お知らせメールは受け取るから始まり、マイページで止められる");
     // 毎日のアンケート（お金・時間を入れる）
     await page.goto(BASE + "#daily");
     await page.locator(".qid").waitFor();
@@ -341,7 +350,7 @@ async function answerAll(page, stop) {
   step("開発者ページの「設定と管理」に、設定・提案・お知らせ・メモの説明と一覧が出る");
   const zbuf = Buffer.from(zb64, "base64"); assert.equal(zbuf.readUInt32LE(0), 0x04034b50, "ZIP の形");
   fs.writeFileSync(path.join(OUT, "export_test.zip"), zbuf);
-  for (const f of ["baseline.csv", "weekly.csv", "daily.csv", "trial.csv", "free.csv", "README_export.txt"]) assert.ok(zbuf.includes(Buffer.from(f)), "ZIP に " + f);
+  for (const f of ["baseline.csv", "weekly.csv", "daily.csv", "trial.csv", "free.csv", "ai_plans.csv", "README_export.txt"]) assert.ok(zbuf.includes(Buffer.from(f)), "ZIP に " + f);
   await ap.close();
   step("開発者ページの「分析用にまとめて書き出す（ZIP）」で、5つの CSV と書き出しの記録が1つのファイルになる");
   step("開発者ページの CSV（baseline / weekly）が DATA_SCHEMA の列で書き出せる");
@@ -354,7 +363,7 @@ async function answerAll(page, stop) {
   assert.equal(await page.getByText("参加をやめますか").count(), 0);
   step("マイページに「参加をやめる」の欄がない");
 
-  assert.deepEqual(errors.filter((e) => !/auth\/|Firestore|offline|unavailable/i.test(e) && !(/PERMISSION_DENIED/.test(e) && /for 'create' @ L21/.test(e))), [],   // 参加コードの確かめで、わざと断られた1回は除く
+  assert.deepEqual(errors.filter((e) => !/auth\/|Firestore|offline|unavailable/i.test(e)), [],
     "ページのエラー: " + errors.join(" / "));
   await browser.close(); await env.cleanup();
   console.log("OK");

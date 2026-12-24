@@ -21,14 +21,14 @@ service cloud.firestore {
       allow create: if owner(uid)
         && request.time < timestamp.date(2027, 1, 20) + duration.value(15, 'h')   // 受付は 2027-01-20 の日本時間の終わりまで（config.js の OSHIFIT_SIGNUP_UNTIL と同じ）
         && request.resource.data.mode == 'study'
-        // 参加コード：LINE 公式アカウントのあいさつで渡す（参加は LINE からだけ）。ops/join があれば、その code と同じでないと登録できない
-        && (!exists(/databases/$(db)/documents/ops/join) || request.resource.data.get('joinCode', '') == get(/databases/$(db)/documents/ops/join).data.code)
+        // どこから来たか（LINE・SNS。2026-12-14 に参加コードをやめた）。空も可
+        && request.resource.data.get('joinRoute', '') in ['', 'line', 'sns']
         && request.resource.data.pid is string && request.resource.data.pid.size() == 9
         && !('group' in request.resource.data) && !('final' in request.resource.data);
       allow update: if owner(uid)
         && !(resource.data.get('withdrawn', false) == true)                 // やめたあとは書き込めない
         && (!('withdrawn' in request.resource.data) || request.resource.data.withdrawn == true)
-        && unchanged('pid') && unchanged('mode') && unchanged('createdAt') && unchanged('consentedAt')
+        && unchanged('pid') && unchanged('mode') && unchanged('joinRoute') && unchanged('createdAt') && unchanged('consentedAt')
         // 選んだ群・提案・見込み・決めた時刻は変えられない
         && unchanged('group') && unchanged('planIds') && unchanged('decidedAt') && unchanged('pred') && unchanged('cfgVersion') && unchanged('cfgUsed') && unchanged('choiceOrder') && unchanged('appVersionDecided')
         // 群が決まるまでは、開始時の回答を見直せる（アバターの画面から質問に戻れる）。群が決まったら、回答・示した提案は変えられない。最後の調査も一度だけ
@@ -63,6 +63,24 @@ service cloud.firestore {
     }
     match /{path=**}/checkins/{week} { allow read: if isAdmin(); }
     match /{path=**}/daily/{date} { allow read: if isAdmin(); }
+    // 連絡先（2026-12-11）：メールアドレス（ログインのアドレスと同じものだけ）と、振り返りのお知らせメールを受け取るか（任意）。回答（participants）とは別に置く。
+    // 本人が書けるのは email・emailAt・notify・updatedAt だけ。送った記録（sent・sentCount）は開発者だけが書ける（Outlook で送ったあと、開発者ページで印を付ける）。開発者は読める（分析の CSV には出さない）
+    function contactOk() {
+      let d = request.resource.data;
+      let ch = resource == null ? d.keys() : d.diff(resource.data).affectedKeys();
+      return ch.hasOnly(['notify', 'updatedAt', 'email', 'emailAt'])
+        && (!('notify' in ch) || d.notify is bool)
+        && (!('updatedAt' in ch) || d.updatedAt == request.time)
+        && (!('email' in ch) || (d.email is string && d.email == request.auth.token.email))
+        && (!('emailAt' in ch) || d.emailAt == request.time);
+    }
+    match /contacts/{uid} {
+      allow read: if owner(uid) || isAdmin();
+      allow create: if owner(uid) && exists(/databases/$(db)/documents/participants/$(uid)) && contactOk();
+      allow update: if (owner(uid) && contactOk())
+        || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sent', 'sentCount']));
+      allow delete: if false;
+    }
     match /admins/{email} { allow read: if isAdmin(); allow write: if false; }
     match /pilots/{pid} { allow read, write: if isAdmin(); }   // プレ実験の参加ID（開発者ページの参加者の表から研究者が入れる。2026-12-03）
     // ---------- ②実験の条件（版で管理。実験が始まったら locked:true で固定）

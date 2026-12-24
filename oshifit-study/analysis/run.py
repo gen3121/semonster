@@ -72,6 +72,12 @@ def apply_cutoff(data: Path, cutoff: str):
         ok = f["pid"].isin(keep) if keep is not None else pd.Series(True, index=f.index)
         ok &= ~((f["where"] == "final_how") & ~f["pid"].isin(final_kept))
         f[ok].to_csv(dst / "free.csv", index=False, encoding="utf-8-sig")
+    if (data / "ai_plans.csv").exists():   # AI が出した提案（2026-12-14）：締め日までに群を決めた人の分だけ
+        a = rd(data / "ai_plans.csv")
+        ok = ~(ts(a["decided_at"]) > lim) if "decided_at" in a.columns else pd.Series(True, index=a.index)
+        if keep is not None:
+            ok &= a["pid"].isin(keep)
+        a[ok].to_csv(dst / "ai_plans.csv", index=False, encoding="utf-8-sig")
     for p in data.iterdir():
         if p.is_file() and not (dst / p.name).exists():
             if p.name == "README_export.txt":
