@@ -14,7 +14,7 @@ keep = [e for e in ents if (m := re.match(r"@\w+\{([^,]+),", e)) and m.group(1).
 got = {re.match(r"@\w+\{([^,]+),", e).group(1).strip() for e in keep}
 assert got == keys, f"bib にない引用：{sorted(keys - got)}"
 main = (O / "main_review.tex").read_text().replace("(本文のファイルは main.tex と同じ)", "(Overleaf の新しいプロジェクト用．本文は修士論文のプロジェクトと同じ)", 1)
-figs = sorted(set(re.findall(r"figs/[\w.]+\.png", src)))
+figs = sorted(set(re.findall(r"figs/[\w.]+\.(?:png|jpg)", src)))
 out = H / f"OshiFit_修士論文_相互確認用_第1章第2章_LaTeX_{day}.zip"
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("main.tex", main)
