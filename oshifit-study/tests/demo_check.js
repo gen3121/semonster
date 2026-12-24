@@ -46,5 +46,21 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
     assert.deepEqual(got2, ["3", "30", "300", "30", "305"], "毎日のアンケートのお金の欄も、高さが変わっても打てる");
     await ac.close();
   }
+  // 推し活グッズ（2026-12-24）：答えた日の合計でもらえる。連続日数は数えない。付ける・外すは端末の中だけ
+  {
+    const gp = await b.newPage(); const gerr = []; gp.on("pageerror", (e) => gerr.push(e.message));
+    await gp.goto("file://" + path.join(dir, "index.html")); await gp.locator("#ed-fill").click(); await gp.waitForTimeout(300);
+    const home = async () => { await gp.evaluate(() => (location.hash = "mypage")); await gp.waitForTimeout(150); await gp.evaluate(() => (location.hash = "home")); await gp.waitForTimeout(500); };
+    await home(); const d0 = await gp.evaluate(() => __OSHIFIT_CHECK.answeredDays());
+    await gp.evaluate(() => __OSHIFIT_CHECK.seedDays(7)); await home();
+    assert.ok((await gp.evaluate(() => __OSHIFIT_CHECK.answeredDays())) >= 7, "7日分の記録で7日以上と数える");
+    assert.equal(await gp.locator('[data-good="band"]').isDisabled(), false, "7日でハチマキがもらえる");
+    assert.equal(await gp.locator('[data-good="gold"]').isDisabled(), true, "28日の金のペンライトはまだ");
+    assert.doesNotMatch(await gp.locator("#goods-card").innerText(), /連続/, "連続日数は出さない");
+    assert.ok(await gp.locator("#av-live .gd-light").count(), "アバターにペンライトが付く");
+    await gp.locator('[data-good="light"]').click(); await gp.waitForTimeout(300);
+    assert.equal(await gp.locator("#av-live .gd-light").count(), 0, "外すとアバターから消える");
+    assert.ok(d0 >= 0); assert.deepEqual(gerr, []); await gp.close();
+  }
   await b.close(); console.log("OK demo");
 })().catch((e) => { console.error(e); process.exit(1); });
