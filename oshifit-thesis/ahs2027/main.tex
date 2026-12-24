@@ -50,7 +50,7 @@
 Fan activities (\textit{oshi-katsu}) give many young people in Japan a reason to live, but they can also cause ``fan burnout'': lost sleep, overspending, a sense of obligation, and social comparison.
 Digital well-being tools usually help people do less, yet in our survey of 215 fans the same behaviours were associated with both higher well-being ($\beta=.43$) and higher burnout ($\beta=.29$).
 We therefore present OshiFit, which augments fans' self-reflection instead of prescribing reduction: it shows a fan's activities on six axes, offers up to three personalised, evidence-rated proposals, and lets the fan compare two futures after 28 days---keeping current habits or adopting proposals---on a self-resembling avatar with honest uncertainty intervals.
-In the first weeks of an ongoing 28-day field study, 15 of 18 participants who were offered proposals chose to try them, while sustaining daily self-tracking emerged as the main challenge\TODO{update counts with the 8 Jan export}.
+In the first weeks of an ongoing 28-day field study, 14 of 17 participants who were offered proposals chose to try them, while sustaining daily self-tracking emerged as the main challenge\TODO{update counts with the 8 Jan export}.
 At AHs, attendees can try the English demo with their own fan activities in about five minutes.
 \end{abstract}
 
@@ -168,13 +168,14 @@ We compare B and C by ANCOVA adjusting for baseline~\cite{vickers2001}, with pro
 \paragraph{Status and preliminary results.}
 % 2026-12-11 の書き出し（実データ）から、research-materials/src/deck_m1.py と oshifit-study の analysis.run で出した値。
 % TODO：2027-01-08 ごろに書き出し直し、同じ手順で数値を更新する。最後の調査がそろえば前後の変化を足す。
-% TODO：18歳未満と答えた1人（群B）が数値に入っている（そのため募集の文は \"adult fans\" ではなく \"fans\" にした。2026-12-24）。扱い（除外など）を大井先生と決めたら出し直す。
-As of 11 December 2026, 30 of 41 registrants had completed the baseline and 26 were in groups (A: 8, B: 15, C: 3; two failed the attention check and two were undecided).
-Of the 18 participants who were offered proposals, 15 (83\%) chose Plan B; their predicted WHO-5 gain averaged 7.6 points (range 3--12) on the 0--100 scale.
-Most chose two proposals (one: 4, two: 9, three: 2); the most frequent---waiting a day before buying goods (6), no social media 30 minutes before bed (4), two 15-minute social-media sessions a day (3), and donating unused items (3)---re-arrange rather than stop fan activities.
-At baseline, WHO-5 was negatively correlated with PSS-J ($r=-.53$, 95\% CI $[-.76, -.20]$) and positively with fan-activity enjoyment ($r=.51$, $[.17, .74]$; $n=28$), but not clearly with burnout ($r=.13$, $[-.25, .48]$).
-Cronbach's $\alpha$ ranged from .58 (PSS-J) to .87 (WHO-5); some two-item burden pairs were inconsistent (sleep: .06), so we treat burden axes as separate indicators.
-Adherence was low: 15\% of expected daily surveys (35 of 228) and 3 of 38 due check-ins were completed, mostly on the first day. No one had yet reached the final survey.
+% 2026-12-24：18歳未満と答えた1人（17歳・群B）を分析から外して出し直した（今井の判断。baseline.csv の exclude = 1 として、deck_m1.py と同じ定義で計算）。
+%   1/8 の書き出しでは、開発者ページのメモでこの人を「分析から除外」にしてから出し直す。
+As of 11 December 2026, 30 of 41 registrants had completed the baseline and 25 were in groups (A: 8, B: 14, C: 3); two failed the attention check, two were undecided, and one under 18 was excluded.
+Of the 17 participants who were offered proposals, 14 (82\%) chose Plan B; their predicted WHO-5 gain averaged 7.3 points (range 3--12) on the 0--100 scale.
+Most chose two proposals (one: 4, two: 8, three: 2); the most frequent---waiting a day before buying goods (5), no social media 30 minutes before bed (4), and two 15-minute social-media sessions a day (3)---re-arrange rather than stop fan activities.
+At baseline, WHO-5 was negatively correlated with PSS-J ($r=-.53$, 95\% CI $[-.76, -.18]$) and positively with fan-activity enjoyment ($r=.51$, $[.16, .75]$; $n=27$), but not clearly with burnout ($r=.15$, $[-.25, .50]$).
+Cronbach's $\alpha$ ranged from .59 (PSS-J) to .87 (WHO-5); some two-item burden pairs were inconsistent (sleep: .07), so we treat burden axes as separate indicators.
+Adherence was low: 15\% of expected daily surveys (32 of 220) and 3 of 37 due check-ins were completed, mostly on the first day. No one had yet reached the final survey.
 
 % ============================================================
 \section{Demo at AHs 2027}
