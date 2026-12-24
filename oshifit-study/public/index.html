@@ -355,6 +355,30 @@ tr:last-child td{border-bottom:0}
 @keyframes t-drift{to{transform:translateX(40px)}}
 .town .t-flap{animation:t-flap .7s ease-in-out infinite alternate}
 @keyframes t-flap{to{transform:translateY(-3px)}}
+/* ① ペンライトの光（明るい画面のまま、まわりを少しだけ落とす） */
+.town-wrap{position:relative}
+.spot{position:absolute;inset:0;pointer-events:none;--x:50%;--y:45%;--c:#e6007e;
+  background:radial-gradient(circle at var(--x) var(--y),color-mix(in srgb,var(--c) 22%,transparent) 0,color-mix(in srgb,var(--c) 8%,transparent) 70px,transparent 120px),
+             radial-gradient(circle at var(--x) var(--y),transparent 0 110px,rgba(20,26,48,.10) 220px);
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 52%,#000 62%,transparent 100%)}
+@media (max-width:899px){.spot{background:radial-gradient(circle at var(--x) var(--y),color-mix(in srgb,var(--c) 22%,transparent) 0,color-mix(in srgb,var(--c) 8%,transparent) 50px,transparent 90px),radial-gradient(circle at var(--x) var(--y),transparent 0 80px,rgba(20,26,48,.10) 170px)}}
+.town [data-act].lit{animation:t-hop .42s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(230,0,126,.55))}
+@media (prefers-reduced-motion:reduce){.spot{display:none}}
+/* ② 街をめぐる */
+.tour{position:relative;height:calc(100vh + 7*45vh);height:calc(100svh + 7*45svh);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)))}
+.tour-stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-rows:1fr auto;background:var(--bg)}
+.tour-view{position:relative;overflow:hidden}
+.tour-view svg{position:absolute;inset:0;width:100%;height:100%;transform-origin:0 0;transition:transform .9s cubic-bezier(.65,0,.25,1)}
+.tour-cap{position:relative;padding:14px 72px calc(22px + env(safe-area-inset-bottom,0px)) 20px;max-width:720px;margin:0 auto;width:100%;min-height:128px}
+.tcap{position:absolute;inset:14px 72px auto 20px;display:flex;flex-direction:column;gap:6px;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+.tcap.on{opacity:1;transform:none}
+.tcap b{font:900 clamp(18px,4.6vw,26px)/1.4 "Zen Kaku Gothic New",var(--head)}
+.tcap span{font-size:14px;line-height:1.8;color:var(--muted)}
+.tdots{position:absolute;right:20px;top:-22px;display:flex;gap:6px}.tdots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .3s,transform .3s}.tdots i.on{background:var(--primary);transform:scale(1.3)}
+.tour.still{height:auto}.tour.still .tour-stick{position:static;height:auto;display:block}.tour.still .tour-view{height:60vh}.tour.still .tour-cap{min-height:0}.tour.still .tcap{position:static;opacity:1;transform:none;margin-bottom:14px}
+/* ③ ふわっと出る */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease-out var(--d,0ms),transform .7s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
 /* ホームのアバター：開いたときに出てきて、その日の記録で動きが変わる */
 .av-live{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .av-live .av-body>svg{display:block;transform-origin:50% 100%;animation:av-in .7s cubic-bezier(.3,1.6,.5,1) both}
@@ -1734,10 +1758,10 @@ function townSVG(){
     K.box(6.5,6.4,10,7,.2,1,{left:"var(--il-amber)",right:"var(--il-amber)",top:"var(--il-amber)"});
     K.pin(10,6,13.5,"推し活の充実","joy")});
   at(10,15,()=>{const C=["var(--il-blue)","var(--il-red)","var(--il-green)","var(--il-amber)","var(--il-blue)","var(--il-red)","var(--il-amber)"];
-    [[5,13.6],[7.2,14.6],[9.4,13.5],[11.6,14.7],[13.8,13.6],[6.4,16.2],[12.6,16.3]].forEach(([x,y],i)=>{K.add(`<g class="t-hop" style="animation-delay:-${(i*.27).toFixed(2)}s">`);K.person(x,y,0,C[i],["#2170e4","#ff5a7a","#00c27a","#ffb020"][i%4],i%2,false);K.add("</g>")});
+    [[5,13.6],[7.2,14.6],[9.4,13.5],[11.6,14.7],[13.8,13.6],[6.4,16.2],[12.6,16.3]].forEach(([x,y],i)=>{K.add(`<g class="t-hop" data-act style="animation-delay:-${(i*.27).toFixed(2)}s">`);K.person(x,y,0,C[i],["#2170e4","#ff5a7a","#00c27a","#ffb020"][i%4],i%2,false);K.add("</g>")});
     const[a,b]=K.P(10,6,11.5);[[-30,0,"var(--il-pink)",0],[24,-6,"var(--il-amber)",1.1],[-6,-10,"var(--il-pink)",2.2]].forEach(([dx,dy,c,d])=>K.add(HEART(a+dx,b+dy,c,"t-up",d)))});
   // SNS を見ている人：スマホからハートが上がる
-  at(22,9,()=>{K.add(fan(22,9,"var(--il-green)","phone",0));const[a,b]=K.P(22,9,0);[0,1.2,2.4].forEach((d,i)=>K.add(HEART(a+10+i*4,b-40,i===1?"var(--il-amber)":"var(--il-pink)","t-up",d)))});
+  at(22,9,()=>{K.add(`<g data-act>${fan(22,9,"var(--il-green)","phone",0)}</g>`);const[a,b]=K.P(22,9,0);[0,1.2,2.4].forEach((d,i)=>K.add(HEART(a+10+i*4,b-40,i===1?"var(--il-amber)":"var(--il-pink)","t-up",d)))});
   // 2 SNSの塔（SNS・比較）
   at(23,5,()=>{K.box(20,3,0,4.2,3.2,15,{right:"var(--il-ink)"});K.onX(24.2,3.45,1.5,2.3,12,"var(--il-blue)");
     [[3.8,11],[4.4,8.6],[3.8,6.2]].forEach(([y,z],i)=>K.onX(24.2,y,z,1.5,1.6,i===1?"var(--il-amber)":"var(--il-white)"));
@@ -1747,7 +1771,7 @@ function townSVG(){
     for(let i=0;i<8;i++)K.poly([[30+i,11,4.4],[31+i,11,4.4],[31+i,12.6,3.6],[30+i,12.6,3.6]],i%2?"var(--il-white)":"var(--il-red)");
     K.box(31,6,6,6,.4,2,{left:"var(--il-amber)",right:"var(--il-amber)",top:"var(--il-amber)"})});
   // グッズを買って歩く人
-  at(33,15,()=>{const[a0,b0]=K.P(29.5,15,0),[a1,b1]=K.P(37,15,0);K.add(`<g class="t-walk" style="--dx:${(a1-a0).toFixed(1)}px;--dy:${(b1-b0).toFixed(1)}px"><g class="t-step">${fan(29.5,15,"var(--il-blue)","bag",0)}</g></g>`)});
+  at(33,15,()=>{const[a0,b0]=K.P(29.5,15,0),[a1,b1]=K.P(37,15,0);K.add(`<g class="t-walk" style="--dx:${(a1-a0).toFixed(1)}px;--dy:${(b1-b0).toFixed(1)}px"><g class="t-step" data-act>${fan(29.5,15,"var(--il-blue)","bag",0)}</g></g>`)});
   // 4 時計の塔（義務感：時間の使い方）
   at(20,15,()=>{K.box(18.6,13.2,0,3,3,11,{});K.circleY(16.2,20.1,8.6,1.05,"var(--il-white)");
     const[a,b]=K.P(20.1,16.2,8.6);K.add(`<path d="M${a} ${b} l0 -8 M${a} ${b} l6 2" stroke-width="2"/>`);K.pyramid(18.6,13.2,11,3,3,3.2,"var(--il-red)")});
@@ -1763,18 +1787,18 @@ function townSVG(){
     K.pin(16,26,10,"お金","money")});
   // 7 カフェ（仲間・人間関係）
   at(33,26,()=>{K.box(30,23.5,0,6,5,4.4,{});for(let i=0;i<6;i++)K.poly([[30+i,28.5,3.8],[31+i,28.5,3.8],[31+i,30,3],[30+i,30,3]],i%2?"var(--il-white)":"var(--il-green)");K.onY(28.5,31,0,1.6,2.8,"var(--il-blue2)");
-    K.person(32.2,31.6,0,"var(--il-blue)",null,0,false);K.person(35,32.6,0,"var(--il-red)",null,1,false);
+    K.add("<g data-act>");K.person(32.2,31.6,0,"var(--il-blue)",null,0,false);K.add("</g><g data-act>");K.person(35,32.6,0,"var(--il-red)",null,1,false);K.add("</g>");
     const[a,b]=K.P(33.6,31.8,4.4);K.add(`<g class="bob"><rect x="${a-14}" y="${b-16}" width="28" height="20" rx="8" fill="var(--il-white)"/><path d="M${a} ${b+0} l-3 6 l8 -6" fill="var(--il-white)"/><path d="M${a} ${b-2.5} c-6 -4 -7 -7.5 -4.5 -10 c2 -2 3.6 -1.2 4.5 .6 c.9 -1.8 2.5 -2.6 4.5 -.6 c2.5 2.5 1.5 6 -4.5 10z" fill="var(--il-pink)" stroke="none"/></g>`);
     K.pin(31,24,8.5,"義務感・人間関係","duty")});
   // 8 公園（幸福度）
   at(13,35,()=>{[[4,32.5,1],[8,36.5,.9],[19.5,33,1.1]].forEach(([x,y,s])=>K.tree(x,y,s));K.cone(15.5,32.2,.8);
-    K.box(10.5,35,0,4,1.2,.8,{top:"var(--il-amber)"});K.person(11.6,35.4,.8,"var(--il-green)",null,0,true);K.person(13.4,35.4,.8,"var(--il-amber)",null,1,true);
+    K.box(10.5,35,0,4,1.2,.8,{top:"var(--il-amber)"});K.add("<g data-act>");K.person(11.6,35.4,.8,"var(--il-green)",null,0,true);K.person(13.4,35.4,.8,"var(--il-amber)",null,1,true);K.add("</g>");
     {const[a,b]=K.P(12.5,35.4,4);[0,1.6].forEach(d=>K.add(HEART(a,b,"var(--il-pink)","t-up",d)))}
     K.pin(12,34,5.5,"幸福度（結果）","wb")});
   // 遠征バス
   at(27,30,()=>{K.box(25.2,27,0,2.4,6,2.6,{left:"var(--il-blue)",right:"var(--il-blue)",top:"var(--il-white)"});for(let i=0;i<4;i++)K.onX(27.6,27.6+i*1.3,1.3,.9,.9,"var(--il-white)")});
   // 遠征に出かける人（スーツケース）
-  at(23.4,35.6,()=>{K.add(`<g class="t-flap">${fan(23.4,35.6,"var(--il-red)","case",1)}</g>`)});
+  at(23.4,35.6,()=>{K.add(`<g class="t-flap" data-act>${fan(23.4,35.6,"var(--il-red)","case",1)}</g>`)});
   // 木
   at(2,15,()=>{K.cone(1.6,14.4,.9);K.tree(1.8,17.2,.8)});at(30,2,()=>{K.tree(28.6,1.6,.8);K.cone(39,2,.8)});at(38,15,()=>{K.tree(38.4,14.6,.9);K.cone(36.3,15.6,.7)});at(37,37,()=>{K.tree(37.2,36,.8)});
   O.sort((a,b)=>a.k-b.k).forEach(o=>o.fn());
@@ -1806,9 +1830,11 @@ function vStart(){app.className="app land";
   app.innerHTML=`<header class="lnav"><div class="in"><button class="logo" id="logo" aria-label="OshiFit"><i aria-hidden="true"></i>OshiFit</button>
      <nav class="pillnav" aria-label="ページ内"><button data-go="sec-axes">5つの要素</button><button data-go="sec-flow">進め方</button><button data-go="sec-about">研究について</button></nav>
      <button class="btn primary pill" data-go="sec-join">参加する${ARROW}</button></div></header>${editbar()}
-   <section class="lhero"><div class="town-wrap">${townSVG()}</div>
+   <section class="lhero"><div class="town-wrap" id="town-hero">${townSVG()}<div class="spot" aria-hidden="true"></div></div>
      <div class="hero-copy"><p class="eyebrow">OSHI-KATSU × WELL-BEING</p><h1 class="display" aria-label="LOVE LONG"><span>LOVE</span><span>LONG</span></h1>
      <p class="motto">OshiFitで推し活を<br class="sp">持続可能に！</p><p class="lead2">好きな気持ちを長く続けるための、推し活のセルフチェックと小さな工夫。大学の研究アプリです。</p></div></section>
+   <section class="tour" id="sec-tour" aria-label="推し活の街をめぐる"><div class="tour-stick"><div class="tour-view">${townSVG()}</div>
+     <div class="tour-cap" aria-live="polite">${[["","推し活の街を、ひとまわり","5つの要素が、幸福度とストレスを決めます。下に進むと、街の場所を順にめぐります。"],...["joy","compare","sleep","money","duty","wb"].map((k,i)=>{const a=SC.axes.find(x=>x.key===k),d=AXDESC[k];return[k,`${k==="wb"?"→":"0"+(i+1)} ${d[0]}：${a?a.name:""}`,d[1]]})].map(([k,h,t],i)=>`<div class="tcap${i?"":" on"}" data-k="${k}"><b>${h}</b><span>${t}</span></div>`).join("")}<div class="tdots">${Array.from({length:7},(_,i)=>`<i${i?"":' class="on"'}></i>`).join("")}</div></div></div></section>
    <section class="band message"><div class="in"><div class="msg-grid"><div class="stack" style="gap:18px">
      <h2 class="jp-xl">好きな気持ちを、<br>すり減らさないために。</h2>
      <p class="body">推し活は、毎日を明るくしてくれます。一方で、グッズや遠征のお金、夜ふかし、SNSでのほかの人との比較、「行かなきゃ」という義務感で、知らないうちに疲れてしまうこともあります。</p>
@@ -1832,8 +1858,51 @@ function vStart(){app.className="app land";
   app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>to(b.dataset.go));
   app.querySelectorAll(".pin").forEach(p=>{const g=()=>{to("sec-axes");const c=document.getElementById("ax-"+p.dataset.ax);if(c){c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1600)}};p.onclick=g;p.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();g()}}});
   $("#totop").onclick=()=>scrollTo({top:0,behavior:"smooth"});
+  landFx();
   const tt=$("#totop"),ln=document.querySelector(".lnav");onscroll=()=>{if(tt.isConnected)tt.hidden=scrollY<500;if(ln&&ln.isConnected)ln.classList.toggle("scrolled",scrollY>40)};
   wire()}
+
+/* はじめの画面の動き（2026-12-24、今井の依頼。参考：Claude Code で動くサイトを作る記事の「懐中電灯」）
+   ① 街の絵の上で、指・マウスの位置がペンライトの光になる。光の当たった人は跳ねる。触らないときは光がゆっくり自動で動く
+   ② 下に進むと、街の場所を順にめぐる（拡大して、その場所の説明を出す）
+   ③ まとまりが、見えたときに下からふわっと出る
+   端末で「動きを減らす」にしている人には、どれも動かさない（説明はすべて最初から見える） */
+function landFx(){const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tour=$("#sec-tour");if(tour)tourFx(tour,RM);
+  if(RM)return;
+  // ③ ふわっと出る
+  if("IntersectionObserver"in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"});
+    app.querySelectorAll(".sechead,.message .stack,.tiles,.axcard,.flowcards>li,.road,.facts-grid>*,.joincard").forEach((el,i)=>{el.classList.add("rv");el.style.setProperty("--d",(el.matches(".axcard,.flowcards>li,.facts-grid>*")?[...el.parentNode.children].indexOf(el)%6*90:0)+"ms");io.observe(el)})}
+  // ① ペンライトの光
+  const wrap=$("#town-hero"),spot=wrap&&wrap.querySelector(".spot");if(!wrap||!spot)return;
+  const acts=[...wrap.querySelectorAll("[data-act]")],C=["#e6007e","#2170e4","#00a86b","#ff9f1a"];
+  let tx=.5,ty=.45,x=tx,y=ty,user=0,t0=performance.now(),last=0;
+  const setT=(cx,cy)=>{const r=wrap.getBoundingClientRect();tx=(cx-r.left)/r.width;ty=(cy-r.top)/r.height;user=performance.now()};
+  wrap.addEventListener("pointermove",e=>setT(e.clientX,e.clientY),{passive:true});
+  wrap.addEventListener("pointerdown",e=>setT(e.clientX,e.clientY),{passive:true});
+  wrap.addEventListener("pointerleave",()=>{user=0},{passive:true});
+  const tick=now=>{if(!spot.isConnected)return;
+    if(!user||now-user>4000){const t=(now-t0)/1000;tx=.5+.3*Math.sin(t*.45);ty=.5+.2*Math.sin(t*.7+1)}
+    x+=(tx-x)*.22;y+=(ty-y)*.22;   // 遅れすぎないように、毎回の差の2割ずつ寄せる
+    const r=wrap.getBoundingClientRect(),px=x*r.width,py=y*r.height,c=C[Math.floor((now-t0)/2600)%C.length];
+    spot.style.setProperty("--x",px.toFixed(0)+"px");spot.style.setProperty("--y",py.toFixed(0)+"px");spot.style.setProperty("--c",c);
+    if(now-last>120){last=now;const R=Math.max(70,r.width*.13);acts.forEach(a=>{const b=a.getBoundingClientRect(),d=Math.hypot(b.left+b.width/2-r.left-px,b.top+b.height/2-r.top-py);a.classList.toggle("lit",d<R)})}
+    requestAnimationFrame(tick)};
+  requestAnimationFrame(tick)}
+/* ② 街をめぐる：スクロールの進み具合で、7つの場面（全体＋6か所）を順に出す */
+function tourFx(sec,RM){const view=sec.querySelector(".tour-view"),svg=view&&view.querySelector("svg"),caps=[...sec.querySelectorAll(".tcap")],dots=[...sec.querySelectorAll(".tdots i")];if(!svg)return;
+  const VB=svg.viewBox.baseVal,P={};svg.querySelectorAll(".pin").forEach(p=>{const m=p.transform.baseVal.consolidate();if(m)P[p.dataset.ax]=[m.matrix.e,m.matrix.f-18]});
+  let cur=-1;
+  const show=i=>{if(i===cur)return;cur=i;caps.forEach((c,j)=>c.classList.toggle("on",j===i));dots.forEach((d,j)=>d.classList.toggle("on",j===i));
+    const k=caps[i].dataset.k,w=view.clientWidth,h=view.clientHeight;
+    if(!k||!P[k]){svg.style.transform="";return}
+    const s=w<600?2.4:1.9,sx=w/VB.width,sy=h/VB.height,sc=Math.min(sx,sy),ox=(w-VB.width*sc)/2,oy=(h-VB.height*sc)/2;
+    const px=ox+(P[k][0]-VB.x)*sc,py=oy+(P[k][1]-VB.y)*sc;
+    svg.style.transform=`translate(${(w/2-px*s).toFixed(0)}px,${(h*.42-py*s).toFixed(0)}px) scale(${s})`};
+  const on=()=>{if(!sec.isConnected){removeEventListener("scroll",on);return}const r=sec.getBoundingClientRect(),span=r.height-innerHeight;
+    const p=span>0?Math.min(.999,Math.max(0,-r.top/span)):0;show(Math.floor(p*caps.length))};
+  if(RM){sec.classList.add("still");return}
+  addEventListener("scroll",on,{passive:true});addEventListener("resize",()=>{cur=-1;on()},{passive:true});on()}
 
 /* ---------- 新規登録・ログイン（メールアドレスとパスワード。Firebase Authentication） ---------- */
 const AUTH_ERR={"auth/email-already-in-use":"このメールアドレスは登録済みです。「ログイン」から入ってください。","auth/invalid-email":"メールアドレスの形が正しくありません。","auth/weak-password":"パスワードは8文字以上にしてください。","auth/invalid-credential":"メールアドレスかパスワードが違います。","auth/wrong-password":"メールアドレスかパスワードが違います。","auth/user-not-found":"このメールアドレスは登録されていません。","auth/too-many-requests":"試行が多すぎます。しばらくしてからお試しください。","auth/network-request-failed":"通信できませんでした。通信を確認してください。","auth/popup-closed-by-user":"ログインの画面が閉じられました。もう一度お試しください。","auth/popup-blocked":"ポップアップが止められました。ブラウザの設定でこのサイトのポップアップを許可してください。","auth/account-exists-with-different-credential":"このメールアドレスは別の方法（メール・Google・Microsoft のどれか）で登録済みです。登録したときの方法でログインしてください。"};

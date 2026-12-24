@@ -46,6 +46,21 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
     assert.deepEqual(got2, ["3", "30", "300", "30", "305"], "毎日のアンケートのお金の欄も、高さが変わっても打てる");
     await ac.close();
   }
+  // はじめの画面の動き（2026-12-24）：街をめぐる場面が下に進むと切り替わる。「動きを減らす」では、説明がすべて最初から見える
+  {
+    const lp = await b.newPage({ viewport: { width: 390, height: 780 } }); const lerr = []; lp.on("pageerror", (e) => lerr.push(e.message));
+    await lp.goto("file://" + path.join(dir, "index.html")); await lp.waitForTimeout(400);
+    assert.equal(await lp.locator(".tcap.on").getAttribute("data-k"), "", "はじめは街の全体");
+    const t = await lp.locator("#sec-tour").boundingBox(), y0 = await lp.evaluate(() => scrollY);
+    await lp.evaluate((y) => scrollTo(0, y), y0 + t.y + (t.height - 780) * 2.5 / 7); await lp.waitForTimeout(300);
+    assert.equal(await lp.locator(".tcap.on").getAttribute("data-k"), "compare", "下に進むと2つめの場所（SNS の塔）");
+    assert.equal(await lp.locator("#town-hero .spot").count(), 1, "街の絵にペンライトの光がある");
+    const rm = await b.newContext({ reducedMotion: "reduce", viewport: { width: 390, height: 780 } }), rp = await rm.newPage();
+    await rp.goto("file://" + path.join(dir, "index.html")); await rp.waitForTimeout(300);
+    assert.equal(await rp.locator("#sec-tour.still").count(), 1, "動きを減らす設定では、めぐる場面を止める");
+    assert.equal(await rp.locator(".rv").count(), 0, "動きを減らす設定では、ふわっと出す仕掛けを付けない");
+    assert.deepEqual(lerr, []); await lp.close(); await rm.close();
+  }
   // 推し活グッズ（2026-12-24）：答えた日の合計でもらえる。連続日数は数えない。付ける・外すは端末の中だけ
   {
     const gp = await b.newPage(); const gerr = []; gp.on("pageerror", (e) => gerr.push(e.message));
