@@ -62,5 +62,20 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
     assert.equal(await gp.locator("#av-live .gd-light").count(), 0, "外すとアバターから消える");
     assert.ok(d0 >= 0); assert.deepEqual(gerr, []); await gp.close();
   }
+  // 研究室の OB（?from=ob、2026-12-24）：最後の調査が14日目に開く。ほかの人は28日目
+  for (const [q, want] of [["?from=ob", true], ["", false]]) {
+    const op = await b.newPage(); const oerr = []; op.on("pageerror", (e) => oerr.push(e.message));
+    await op.goto("file://" + path.join(dir, "index.html") + q); await op.evaluate(() => sessionStorage.clear()); await op.goto("file://" + path.join(dir, "index.html") + q);
+    if (want) assert.match(await op.locator("main, #app").first().innerText(), /研究室の OB の方/, "OB の入口では、14日目に最後の調査があると書く");
+    await op.locator("#ed-fill").click(); await op.waitForTimeout(300);
+    await op.evaluate(() => (location.hash = "home")); await op.waitForTimeout(300);
+    const off = await op.evaluate(() => { const m = document.querySelector(".chip")?.textContent.match(/(\d+)日目/); return m ? +m[1] : 0; });
+    for (let d = off; d < 16; d += 4) { await op.locator("#ed-day").click(); await op.waitForTimeout(120); }
+    await op.evaluate(() => (location.hash = "mypage")); await op.waitForTimeout(150); await op.evaluate(() => (location.hash = "home")); await op.waitForTimeout(400);
+    const day = await op.evaluate(() => +(document.querySelector(".chip")?.textContent.match(/(\d+)日目/) || [0, 0])[1]);
+    assert.ok(day >= 14 && day < 28, `14〜27日目にした（${day}日目）`);
+    assert.equal(await op.locator('a[href="#final"]').count() > 0, want, want ? "OB は14日目以降に最後の調査が開く" : "OB でない人は28日目まで開かない");
+    assert.deepEqual(oerr, []); await op.close();
+  }
   await b.close(); console.log("OK demo");
 })().catch((e) => { console.error(e); process.exit(1); });

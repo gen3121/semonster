@@ -196,7 +196,7 @@ function dashHTML(P0, withAll) {
   // 2 登録の推移（日ごと・来た経路で積み上げ）
   const t0 = Math.min(now, ...P.map((p) => ms(p.createdAt) || now)), days = [];
   for (let t = Date.parse(jst(t0) + "T00:00:00+09:00"); t <= now; t += DAY) days.push(jst(t));
-  const R = [["line", "LINE", "var(--s1)"], ["sns", "SNS", "var(--s2)"], ["", "経路なし", "var(--s0)"]];
+  const R = [["line", "LINE", "var(--s1)"], ["sns", "SNS", "var(--s2)"], ["ob", "研究室の OB", "var(--s3)"], ["", "経路なし", "var(--s0)"]];
   const byDay = days.map((d) => { const ps = P.filter((p) => jst(ms(p.createdAt)) === d); const segs = R.map(([r, t, c]) => ({ v: ps.filter((p) => (p.joinRoute || "") === r).length, c, tip: `${d}　${t}：${ps.filter((p) => (p.joinRoute || "") === r).length}人` }));
     return { x: d.slice(5).replace("-", "/"), segs, tip: `${d}：${ps.length}人` }; });
   const tk = days.map((_, i) => i).filter((i) => i === 0 || i === days.length - 1 || (i % 7 === 0 && days.length - 1 - i > 3));
@@ -427,7 +427,7 @@ function manageHTML(P = []) {
    <div class="row">${["noCheckDays", "noDailyDays", "who5Max"].map((k) => `<label style="font-size:13px">${esc(CFG_LABEL[k])} <input class="of" data-k="${k}" value="${esc(A[k])}" style="width:60px"></label>`).join("")}<button class="btn" id="op-save">保存</button></div>
 
    <h3>③ 運用：参加の入口（参加コードはなし）</h3>
-   <p class="muted" style="font-size:12px">URL の最後で、どこから来たかを記録します（baseline.csv の <code>join_route</code>）。LINE のあいさつ：<code>${esc(APP_URL)}/?from=line</code>　SNS の投稿：<code>${esc(APP_URL)}/?from=sns</code>（付けないと空）。今の人数：${["line", "sns", ""].map((r) => (r || "なし") + " " + P.filter((p) => (p.joinRoute || "") === r).length + "人").join("・")}。いたずらの登録は、参加者の一覧の「メモ」で「分析から除外」にします（記録は消しません）。</p>
+   <p class="muted" style="font-size:12px">URL の最後で、どこから来たかを記録します（baseline.csv の <code>join_route</code>）。LINE のあいさつ：<code>${esc(APP_URL)}/?from=line</code>　SNS の投稿：<code>${esc(APP_URL)}/?from=sns</code>　研究室の OB：<code>${esc(APP_URL)}/?from=ob</code>（<b>最後の調査が14日目に開く</b>）（付けないと空）。今の人数：${["line", "sns", "ob", ""].map((r) => (r || "なし") + " " + P.filter((p) => (p.joinRoute || "") === r).length + "人").join("・")}。いたずらの登録は、参加者の一覧の「メモ」で「分析から除外」にします（記録は消しません）。</p>
 
    ${(() => { const C = Object.values(MG.contacts || {}), on = C.filter((c) => c.notify).length, sent = C.reduce((a, c) => a + (c.sentCount || 0), 0), D = MG.due || [];
      const RM = window.OSHIFIT_REMINDER, link = D.length ? RM.mailtoLink(MAIL_SELF, D.map((x) => x.email), APP_URL) : "";

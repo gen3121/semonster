@@ -1823,7 +1823,7 @@ function vStart(){app.className="app land";
    <section class="band about-band" id="sec-about">${wave("var(--bg)")}<div class="in"><div class="sechead"><p class="eyebrow">ABOUT THE STUDY</p><h2 class="jp-xl">安心して参加してもらうために</h2></div>
      <div class="facts-grid">${[["写真は使わない","アバターは写真を使わず、顔の形や髪型を自分で選んで作ります。"],["メールはログインとお知らせだけに使う","メールアドレスはログインと、振り返りのお知らせ（止めることもできます）だけに使い、回答とは別に管理します。名前は集めません。"],["困ったときは連絡を","わからないことや困ったことがあれば、マイページの問い合わせ先にご連絡ください。"],["参加は自由","参加するかどうかは自由です。途中で答えるのをやめても、成績などの不利益はありません。同意を取り消さない限り、それまでの回答は研究に使います。"]].map(([t,d],i)=>`<div class="fact"><span class="fno">${["AVATAR","PRIVACY","CONTACT","FREE"][i]}</span><h3>${t}</h3><p class="small muted">${d}</p></div>`).join("")}</div></div></section>
    <section class="band join-band" id="sec-join"><div class="in"><div class="joincard"><div class="stack" style="gap:12px"><p class="eyebrow">JOIN</p><h2 class="jp-xl">さっそく、はじめてみる</h2>
-       <ul class="facts"><li>約${BASE_ITEMS.length}の質問（約${Math.max(8,Math.round(BASE_ITEMS.length*10/60))}分）</li><li>約${FINAL_DAY}日間、毎日のアンケート（約1分）と、${GAP}日ごとに${N_CHECK}回の振り返り（各約1分）。${FINAL_DAY}日目以降に最後の調査</li><li>メールアドレスで登録し、次からはログインして続きから答えられます</li></ul>
+       <ul class="facts"><li>約${BASE_ITEMS.length}の質問（約${Math.max(8,Math.round(BASE_ITEMS.length*10/60))}分）</li><li>約${fDay()}日間、毎日のアンケート（約1分）と、${GAP}日ごとに${nCk()}回の振り返り（各約1分）。${fDay()}日目以降に最後の調査</li>${JOIN_ROUTE==="ob"?`<li><span>研究室の OB の方は、最後の調査が${OB_FINAL}日目に開きます（振り返りは、それまでにできる${nCk()}回）</span></li>`:""}<li>メールアドレスで登録し、次からはログインして続きから答えられます</li></ul>
        <div class="row" style="flex-wrap:wrap;gap:10px"><a class="btn primary pill big" id="go" href="#signup">新規登録してはじめる${ARROW}</a><a class="btn pill big" id="to-login" href="#login">ログイン</a></div></div><div class="joinart">${miniSVG("home")}</div></div></div></section>
    <footer class="lfoot">${wave("var(--l-ink)")}<div class="in"><div class="fgrid"><div><p class="display sm">OshiFit</p><p class="small">OshiFitで推し活を持続可能に！</p></div>
      <div class="small"><b>大阪工業大学大学院 情報科学研究科</b><br>倫理審査 承認済みの研究です<br>問い合わせ先：<span class="mono">m1m02530106@oit.ac.jp</span></div></div><p class="xs" style="color:var(--ink-muted)">© 2026 OshiFit 研究プロジェクト</p></div></footer>
@@ -1842,7 +1842,7 @@ const authMsg=e=>AUTH_ERR[e&&e.code]||"うまくいきませんでした。も�
 function signupClosed(){const u=window.OSHIFIT_SIGNUP_UNTIL;return !!(STUDY&&u&&Date.now()>=Date.parse(u+"T24:00:00+09:00"))}
 /* 登録で記録を作れなかったとき：ルールで断られた（受付期間外など）ときは、そのことを伝える */
 /* どこから来たか（2026-12-14。参加コードはやめた）：LINE のあいさつの URL は ?from=line、SNS の投稿の URL は ?from=sns。登録のときに joinRoute として残す（分析で集まり方を分ける） */
-const JOIN_ROUTE=(()=>{try{const f=(new URLSearchParams(location.search).get("from")||"").toLowerCase();if(["line","sns"].includes(f))sessionStorage.setItem("oshifit_from",f);return sessionStorage.getItem("oshifit_from")||""}catch(e){return""}})();
+const JOIN_ROUTE=(()=>{try{const f=(new URLSearchParams(location.search).get("from")||"").toLowerCase();if(["line","sns","ob"].includes(f))sessionStorage.setItem("oshifit_from",f);return sessionStorage.getItem("oshifit_from")||""}catch(e){return""}})();
 const codeMsg=e=>e&&/permission/i.test(e.code||e.message||"")?(signupClosed()?"参加の受付は終了しました。":"記録を作れませんでした。時間をおいて、もう一度「登録して質問へ」を押してください。（アカウントはできています）"):authMsg(e);
 function vSignup(){const opts=QN.sections[0].items.find(i=>i.id==="Q2").opts, logged=STUDY&&OFStore.email;
   if(signupClosed()){const [y,m,d]=window.OSHIFIT_SIGNUP_UNTIL.split("-").map(Number);app.innerHTML=header()+`<main class="stack" style="padding-top:14px"><div><p class="eyebrow view-eyebrow">SIGN UP</p><h2>参加の受付は終了しました</h2><p class="small">新しい参加の受付は${y}年${m}月${d}日で終わりました。ご関心をお寄せいただき、ありがとうございました。</p><p class="small muted">すでに登録している方は、ログインして続きから答えられます。</p></div><a class="btn primary" href="#login">ログインする</a></main>`;wire();return}
@@ -1884,7 +1884,7 @@ function confirmLock(title,what,onOk){const sc=document.createElement("div");sc.
   sc.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lk-t"><div class="grab"></div><h2 id="lk-t">${esc(title)}</h2>
    <p class="small">${esc(what)}</p>
    <div class="callout bad"><b>決めた後は、変えられません</b><ul class="small" style="margin:6px 0 0;padding-left:1.2em"><li>選んだプランと提案は、あとから変えられません</li><li>最初の質問の回答も、直せなくなります</li><li>アバター・分析・2つの未来の画面には戻れなくなります</li></ul></div>
-   <p class="small muted">約${FINAL_DAY}日間、毎日のアンケートをお願いします。迷うときは「戻って考え直す」を押して、もう一度見比べてください。</p>
+   <p class="small muted">約${fDay()}日間、毎日のアンケートをお願いします。迷うときは「戻って考え直す」を押して、もう一度見比べてください。</p>
    <button class="btn primary block" id="lk-ok">この内容で始める</button><button class="btn block" id="lk-no">戻って考え直す</button></div>`;
   document.body.appendChild(sc);const close=()=>sc.remove();sc.onclick=e=>{if(e.target===sc)close()};sc.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
   $("#lk-no").onclick=close;$("#lk-ok").onclick=()=>{close();onOk()};$("#lk-no").focus()}
@@ -1901,8 +1901,8 @@ function consentInfo(){const sc=document.createElement("div");sc.className="scri
     <p class="small">OshiFitは、あなたの推し活を、幸福度とストレスを左右する5つの要素で見える化し、「現在のままの推し活」と「最適化された推し活」の2つの未来を並べて見せる、大学の研究アプリです。推し活をやめるためではなく、長く楽しく続けるために使います。</p></section>
    <section class="stack" style="gap:6px"><h3>参加後、体験してもらうこと</h3>
     <ul class="facts"><li>最初に約${BASE_ITEMS.length}の質問に答え（約${Math.max(8,Math.round(BASE_ITEMS.length*10/60))}分）、アバターを作ります。6つの軸の結果と、2つの未来を見て、どちらで続けるかを選びます</li>
-     <li>約${FINAL_DAY}日間、毎日のアンケート（約1分）に答えます</li><li>${GAP}日ごとに${N_CHECK}回の振り返り（各約1分）があります。3回目だけ、最近2週間の気分（WHO-5）も答えます</li>
-     <li>${FINAL_DAY}日目以降に、最後の調査に答えます</li></ul></section>
+     <li>約${fDay()}日間、毎日のアンケート（約1分）に答えます</li><li>${GAP}日ごとに${nCk()}回の振り返り（各約1分）があります。3回目だけ、最近2週間の気分（WHO-5）も答えます</li>
+     <li>${fDay()}日目以降に、最後の調査に答えます</li></ul></section>
    <section class="stack" style="gap:6px"><h3>データの扱い</h3>
     <ul class="facts"><li>アバターは写真を使わず、顔の形や髪型を自分で選んで作ります</li><li>メールアドレスはログインと、振り返りのお知らせ（マイページでいつでも止められます）だけに使い、回答とは別に管理します。名前は集めません</li>
      <li>回答は研究用の番号で、研究用のサーバーに保存します。研究の目的以外には使いません</li><li>研究の結果に名前やメールアドレスが出ることはありません</li>
@@ -2037,31 +2037,37 @@ function vFuture(){const sc=ensureBase(),A=S.answers;if(isGood(sc).ok){app.inner
    confirmLock(g==="B"?"プランBで始めますか？":"プランAで続けますか？",g==="B"?`選んだ${chosen.length}つの提案（${chosen.map(id=>"「"+planTitle(planById(id))+"」").join("")}）で、プランB「最適化された推し活」を始めます。`:"提案は取り入れず、プランA「現在のままの推し活」を続けます。",()=>pick(g))};
   $("#pickB").onclick=()=>ask("B");$("#pickA").onclick=()=>ask("C");$("#fu-back").onclick=()=>go("analysis");wire()}
 let N_CHECK=6,GAP=4,FINAL_DAY=28;   // 初期値。CFG で上書き
+/* 研究室の OB（2026-12-24、今井・大井先生と決定）：?from=ob から登録した人は、最後の調査を14日目に開く。
+   アプリ・質問・分析の表は同じで、join_route と最後の調査の日（final の day）で見分ける。振り返りは14日目までにできる回数だけ */
+const OB_FINAL=window.OSHIFIT_REMINDER?window.OSHIFIT_REMINDER.OB_FINAL_DAY:14;
+const isOB=()=>(S.joinRoute||JOIN_ROUTE)==="ob";
+const fDay=()=>isOB()?OB_FINAL:FINAL_DAY;
+const nCk=()=>isOB()?Math.max(Math.min(N_CHECK,Math.floor((OB_FINAL-1)/GAP)),S.weekly.length):N_CHECK;   // 最後の調査までにできる振り返りの回数（画面の表示だけに使う。判定は N_CHECK のまま）
 function dayNo(){return S.decidedAt?Math.floor((now()-S.decidedAt)/DAY):0}
 function nextNo(){return S.weekly.length+1}
 function lastAt(){return S.weekly.length?Math.max(...S.weekly.map(x=>x.at)):S.decidedAt}
 function daysToNext(){return Math.max(0,GAP-Math.floor((now()-lastAt())/DAY))}
 function grp(){return S.group}
-function finalOpen(){return !!S.decidedAt&&dayNo()>=FINAL_DAY&&(grp()==="A"||S.weekly.length>=N_CHECK||dayNo()>=CFG.finalMaxDay)}
+function finalOpen(){return !!S.decidedAt&&dayNo()>=fDay()&&(grp()==="A"||isOB()||S.weekly.length>=N_CHECK||dayNo()>=CFG.finalMaxDay)}
 function canCheck(){return !!S.decidedAt&&grp()!=="A"&&nextNo()<=N_CHECK&&daysToNext()===0&&!finalOpen()}
 function vHome(){if(!S.group)ensureGroup();const sc=S.sc,g=grp(),ps=planIds().map(planById);
   const W=S.weekly,pts=k=>W.map((w,i)=>w[k]==null?null:`${20+i*48},${110-w[k]*0.9}`).filter(Boolean).join(" ");
-  app.innerHTML=header(g==="A"?"群A":`群${g}・${W.length}／${N_CHECK}回`)+`<main class="stack" style="padding-top:14px">
+  app.innerHTML=header(g==="A"?"群A":`群${g}・${W.length}／${nCk()}回`)+`<main class="stack" style="padding-top:14px">
    <section class="hero"><div class="stack" style="gap:8px"><span class="chip">開始から${dayNo()}日目</span>
-    ${g==="A"?`<h2>今の推し活は順調です</h2><p class="xs">今のままの推し活を続けてください。28日目にもう一度だけ回答をお願いします。</p>`:`<p class="xs">${g==="B"?`取り組み中の提案（プランB・${ps.length}つ）`:"提示された提案（プランAを選択）"}</p>${ps.map(p=>`<h2 style="font-size:15px">・${esc(planTitle(p))}</h2>`).join("")}`}</div>
+    ${g==="A"?`<h2>今の推し活は順調です</h2><p class="xs">今のままの推し活を続けてください。${fDay()}日目にもう一度だけ回答をお願いします。</p>`:`<p class="xs">${g==="B"?`取り組み中の提案（プランB・${ps.length}つ）`:"提示された提案（プランAを選択）"}</p>${ps.map(p=>`<h2 style="font-size:15px">・${esc(planTitle(p))}</h2>`).join("")}`}</div>
     ${(()=>{const d=dayFx(),m=d?d.mood:moodOf(sc),deco=m==="bright"?"<i>♪</i><i>♡</i><i>♪</i>":m==="tired"?"<i>…</i><i>ふぅ</i><i>…</i>":"";
       return`<div class="stack" style="gap:0"><div class="isle">${miniSVG("base")}<div class="av av-live st-${m}" id="av-live" title="さわると動きます"><div class="av-deco" aria-hidden="true">${deco}</div><div class="av-body">${avatarG(S.avatar,d?d.fx:m,74)}</div></div></div>
       <p class="xs muted avnote">${d?`<span class="ph">${d.today?"今日":"最近"}の気分</span><span class="ph">（${d.label}）で</span><span class="ph">動いています</span>`:`<span class="ph">今日のアンケートで</span><span class="ph">動きが変わります</span>`}</p></div>`})()}</section>
    <section class="card" id="daily-card"><div class="sec"><h3>今日のアンケート</h3><span class="xs muted">毎日・約1分</span></div>
     ${S.final?`<p class="small muted">調査はすべて終わりました。</p>`:dailyDone()?`<p class="small">今日は回答済みです。また明日お願いします。</p>`:`<a class="btn primary block" href="#daily">今日のアンケートに答える（約1分）</a>`}</section>
    ${goodsCard()}
-   ${g!=="A"?`<section class="card"><div class="sec"><h3>振り返り　全${N_CHECK}回</h3><span class="xs muted">${GAP}日ごと</span></div>
+   ${g!=="A"?`<section class="card"><div class="sec"><h3>振り返り　全${nCk()}回</h3><span class="xs muted">${GAP}日ごと</span></div>
     ${(()=>{const sm=sumDaily(lastCheckAt(),now());return`<p class="xs muted">前回の振り返りから今日まで：お金 ${sm.yen.toLocaleString("ja-JP")}円・時間 ${f1(sm.min/60)}時間（記録 ${sm.n}日）</p>`})()}
-    <div class="rounds">${[1,2,3,4,5,6].map(i=>`<div><span class="xs muted">${i}回</span><div class="c ${i<=W.length?"done":i===nextNo()?"next":""}">${i<=W.length?"✓":i}</div></div>`).join("")}</div>
+    <div class="rounds">${Array.from({length:nCk()},(_,j)=>j+1).map(i=>`<div><span class="xs muted">${i}回</span><div class="c ${i<=W.length?"done":i===nextNo()?"next":""}">${i<=W.length?"✓":i}</div></div>`).join("")}</div>
     ${canCheck()?`<a class="btn primary block" href="#checkin">${nextNo()}回目の振り返りをする（約1分）</a>`:nextNo()<=N_CHECK&&!finalOpen()?`<p class="small muted">次の振り返りは${daysToNext()}日後からできます。</p>`:""}
-    ${finalOpen()?`<a class="btn primary block" href="#final">最後の調査に答える</a>`:nextNo()>N_CHECK?`<p class="small muted">${N_CHECK}回の振り返りが終わりました。最後の調査は${Math.max(0,FINAL_DAY-dayNo())}日後に開きます。</p>`:""}
+    ${finalOpen()?`<a class="btn primary block" href="#final">最後の調査に答える</a>`:nextNo()>N_CHECK?`<p class="small muted">${N_CHECK}回の振り返りが終わりました。最後の調査は${Math.max(0,fDay()-dayNo())}日後に開きます。</p>`:""}
     ${notifyAsk()?`<p class="xs"><a href="#mypage" id="notify-link">振り返りの日をメールで知らせてもらう（マイページで選べます）</a></p>`:""}</section>`
-    :`<section class="card">${finalOpen()?`<a class="btn primary block" href="#final">最後の調査に答える</a>`:`<p class="small muted">最後の調査まで、あと${Math.max(0,FINAL_DAY-dayNo())}日です。</p>`}</section>`}
+    :`<section class="card">${finalOpen()?`<a class="btn primary block" href="#final">最後の調査に答える</a>`:`<p class="small muted">最後の調査まで、あと${Math.max(0,fDay()-dayNo())}日です。</p>`}</section>`}
    ${W.length?`<section class="card"><div class="sec"><h3>振り返りごとの変化</h3><span class="xs"><b style="color:var(--bad)">━</b> 推し疲れ　<b style="color:var(--good)">━</b> 推し活中の幸せ</span></div>
     <svg viewBox="0 0 280 120" width="100%" role="img" aria-label="振り返りごとの推し疲れと幸せ"><line x1="20" y1="110" x2="260" y2="110" stroke="var(--line)"/><polyline points="${pts("burn")}" fill="none" stroke="var(--bad)" stroke-width="2.4"/><polyline points="${pts("joyN")}" fill="none" stroke="var(--good)" stroke-width="2.4"/>${W.map((w,i)=>`<text x="${20+i*48}" y="120" font-size="9" text-anchor="middle" fill="var(--muted)">${i+1}回</text>`).join("")}</svg></section>`:""}
    ${statsCard()}
@@ -2075,21 +2081,21 @@ function vHome(){if(!S.group)ensureGroup();const sc=S.sc,g=grp(),ps=planIds().ma
   {const el=$("#av-live");if(el)el.onclick=()=>{el.classList.remove("tap");void el.offsetWidth;el.classList.add("tap");setTimeout(()=>el.classList.remove("tap"),650)}}
   $("#ics").onclick=()=>{const d0=S.decidedAt||now(),f=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,""),ev=[];
     if(g!=="A")for(let i=1;i<=N_CHECK;i++)ev.push([d0+GAP*i*DAY,`OshiFit ${i}回目の振り返り（約2分）`]);
-    ev.push([d0+FINAL_DAY*DAY,"OshiFit 最後の調査"]);
+    ev.push([d0+fDay()*DAY,"OshiFit 最後の調査"]);
     const [hh,mm]=($("#ics-time").value||"21:00").split(":"),st=new Date(now()+DAY),dt=`${f(st.getTime())}T${hh}${mm}00`;
-    const daily=["BEGIN:VEVENT",`UID:oshifit-${S.id}-daily`,`DTSTAMP:${f(Date.now())}T000000Z`,`DTSTART:${dt}`,"DURATION:PT10M",`RRULE:FREQ=DAILY;UNTIL=${f(d0+FINAL_DAY*DAY)}T235959`,"SUMMARY:OshiFit 今日のアンケート（約1分）","URL:"+location.origin+"/#daily","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:OshiFit 今日のアンケート","TRIGGER:PT0M","END:VALARM","END:VEVENT"];
+    const daily=["BEGIN:VEVENT",`UID:oshifit-${S.id}-daily`,`DTSTAMP:${f(Date.now())}T000000Z`,`DTSTART:${dt}`,"DURATION:PT10M",`RRULE:FREQ=DAILY;UNTIL=${f(d0+fDay()*DAY)}T235959`,"SUMMARY:OshiFit 今日のアンケート（約1分）","URL:"+location.origin+"/#daily","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:OshiFit 今日のアンケート","TRIGGER:PT0M","END:VALARM","END:VEVENT"];
     const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//OshiFit//JA",...daily,...ev.flatMap(([t,n],i)=>["BEGIN:VEVENT",`UID:oshifit-${S.id}-${i}`,`DTSTAMP:${f(Date.now())}T000000Z`,`DTSTART;VALUE=DATE:${f(t)}`,`DTEND;VALUE=DATE:${f(t+DAY)}`,`SUMMARY:${n}`,"URL:"+location.origin+"/","END:VEVENT"]),"END:VCALENDAR"].join("\r\n");
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="oshifit.ics";document.body.append(a);a.click();a.remove();toast("カレンダーのファイルを作りました")};wire()}
 function vCheckin(){if(!S.group)ensureGroup();const g=grp();
   if(g==="A"||!canCheck()&&!EDIT){app.innerHTML=header()+`<main class="stack" style="padding-top:14px"><p class="callout">${g==="A"?"群Aの方は振り返りは不要です。":`次の振り返りは${daysToNext()}日後からできます（前回から${GAP}日以上あけます）。`}</p><a class="btn" href="#home">ホームへ</a></main>${tabbar("checkin")}`;wire();return}
   if(nextNo()>N_CHECK){app.innerHTML=header()+`<main class="stack" style="padding-top:14px"><p class="callout good">${N_CHECK}回の振り返りはすべて終わりました。</p><a class="btn" href="#home">ホームへ</a></main>${tabbar("checkin")}`;wire();return}
-  if(!SV.ckIntro&&!Object.keys(S.wk).length&&!SV.checkin){app.innerHTML=header(`${nextNo()}／${N_CHECK}回・開始から${dayNo()}日目`)+`<main class="stack" style="padding-top:14px">
+  if(!SV.ckIntro&&!Object.keys(S.wk).length&&!SV.checkin){app.innerHTML=header(`${nextNo()}／${nCk()}回・開始から${dayNo()}日目`)+`<main class="stack" style="padding-top:14px">
      <div><p class="eyebrow view-eyebrow">REFLECTION ${nextNo()}</p><h2>${nextNo()}回目の振り返り</h2><p class="small muted">まず、前回から今日までの記録を見てから答えてください。</p></div>
      ${periodCard()}${predCard()}
      <button class="btn primary block" id="ck-start">振り返りを始める</button></main>${tabbar("checkin")}`;
     $("#ck-start").onclick=()=>{SV.ckIntro=true;vCheckin()};wire();return}
   const items=checkItems();
-  vSurvey("checkin",items,S.wk,`${nextNo()}回目の振り返り`,`${nextNo()}／${N_CHECK}回・開始から${dayNo()}日目`,()=>{const w=S.wk;
+  vSurvey("checkin",items,S.wk,`${nextNo()}回目の振り返り`,`${nextNo()}／${nCk()}回・開始から${dayNo()}日目`,()=>{const w=S.wk;
     const sm=sumDaily(lastCheckAt(),now());const rec={week:nextNo(),day:dayNo(),...w,...periodStats(lastCheckAt(),now()),sumYen:sm.yen,sumMin:sm.min,nDaily:sm.n};S.weekly.push({...rec,at:now()});const pp=personalPred();if(pp)Object.assign(rec,{adjBurn:r0(pp.burnout.est*10)/10,adjBurnHw:r0(pp.burnout.hw*10)/10,adjWb:r0(pp.wb.est*10)/10,adjWbHw:r0(pp.wb.hw*10)/10,adjN:pp.burnout.n,adjNWb:pp.wb.n});Object.assign(S.weekly[S.weekly.length-1],rec);if(STUDY)OFStore.checkin(S,rec);S.wk={};SV.checkin=null;SV.ckIntro=null;if(!goodsToast())toast("記録しました");go("home")})}
 function vDaily(){if(!S.group)return go("home");
   if(!dailyOpen()&&!EDIT){app.innerHTML=header()+`<main class="stack" style="padding-top:14px"><p class="callout good">${S.final?"調査はすべて終わりました。":"今日のアンケートは回答済みです。また明日お願いします。"}</p><a class="btn" href="#home">ホームへ</a></main>${tabbar("checkin")}`;wire();return}
@@ -2099,14 +2105,14 @@ function vFinal(){if(!S.group)ensureGroup();
 function vResult(){if(STUDY&&!S.final)return go("home");if(!S.final){ensureGroup();const A={...S.answers};["W1","W2","W3"].forEach(k=>A[k]=Math.min(5,(A[k]??2)+1));["Q44","Q48"].forEach(k=>A[k]=Math.max(1,(A[k]??4)-2));QN.sections.find(s=>s.id==="pss").items.slice(0,3).forEach(i=>A[i.id]=Math.max(0,(A[i.id]??2)-1));S.final={sc:scores(A),sample:true}}
   const a=S.sc,b=S.final.sc,dw=b.wb-a.wb,db=b.burnout-a.burnout,dp=(b.pss??0)-(a.pss??0);
   const tile=(n,d,unit,higher)=>{const good=higher?d>=0:d<=0;return`<div class="ax ${good?"good":"bad"}"><div class="h"><span>${n}</span></div><div class="v">${Math.abs(r0(d))<1?"ほぼ同じ":`${Math.abs(r0(d))}<small>${unit}${d>0?"上がった":"下がった"}</small>`}</div><p class="xs">${Math.abs(r0(d))<1?"":higher?"高いほど良い":"低いほど良い"}</p></div>`};
-  app.innerHTML=header()+`<main class="stack" style="padding-top:14px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><p class="eyebrow view-eyebrow">RESULT</p><h2>28日間の結果</h2></div>${S.final.sample?'<span class="chip warn">見本の値で表示中</span>':""}</div>
+  app.innerHTML=header()+`<main class="stack" style="padding-top:14px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><p class="eyebrow view-eyebrow">RESULT</p><h2>${fDay()}日間の結果</h2></div>${S.final.sample?'<span class="chip warn">見本の値で表示中</span>':""}</div>
    <section class="card">${radar([{v:FV(a),fill:"var(--faint)",stroke:"var(--faint)",dash:true,op:.05},{v:FV(b),fill:"var(--primary)",stroke:"var(--primary)",dots:true}],FN())}
     <p class="xs muted">灰色の点線＝開始時、青＝最後の調査</p>
     ${outBars([["幸福度（WHO-5）",[a.wb,b.wb],true,52,"高いほど良い"],["ストレス度（PSS-J）",[pss100(a),pss100(b)],false,null,"高いほど負担"],["推し活のストレス（推し疲れ）",[a.burnout,b.burnout],false,null,"高いほど負担"]],["開始時","最後"])}</section>
    <section class="delta">${tile("WHO-5（100点換算）",dw,"点",true)}${tile("推し疲れ",db,"点",false)}${tile("ストレス（PSS-J）",dp,"点",false)}</section>
-   ${S.final.tot?(()=>{const t=S.final.tot,days=Math.max(1,dayNo()||FINAL_DAY);return`<section class="card"><div class="sec"><h3>28日間の推し活の記録</h3></div><p class="small">記録した日：<b>${t.n}</b>日　お金：<b>${t.yen.toLocaleString("ja-JP")}</b>円　時間：<b>${f1(t.min/60)}</b>時間</p><p class="xs muted">記録した日の平均から、30日あたりにすると お金 約${Math.round(t.n?t.yen/t.n*30:0).toLocaleString("ja-JP")}円・時間 約${f1(t.n?t.min/t.n*30/60:0)}時間（開始時の回答：${esc(S.answers.Q6||"–")}）。記録しなかった日は、記録した日と同じくらいと見なした目安です。</p></section>`})():""}
+   ${S.final.tot?(()=>{const t=S.final.tot,days=Math.max(1,dayNo()||fDay());return`<section class="card"><div class="sec"><h3>${fDay()}日間の推し活の記録</h3></div><p class="small">記録した日：<b>${t.n}</b>日　お金：<b>${t.yen.toLocaleString("ja-JP")}</b>円　時間：<b>${f1(t.min/60)}</b>時間</p><p class="xs muted">記録した日の平均から、30日あたりにすると お金 約${Math.round(t.n?t.yen/t.n*30:0).toLocaleString("ja-JP")}円・時間 約${f1(t.n?t.min/t.n*30/60:0)}時間（開始時の回答：${esc(S.answers.Q6||"–")}）。記録しなかった日は、記録した日と同じくらいと見なした目安です。</p></section>`})():""}
    ${b.who5raw<13?`<p class="callout bad">最近、つらい気持ちが続いていませんか。一人で抱えずに、相談してみてください。<button type="button" class="infolink" data-help style="display:inline;padding:0;font-size:inherit">相談先を見る</button></p>`:""}<p class="callout ${dw>=10?"good":""}">${dw>=10?"幸福度は、意味のある変化とされる大きさ（10点以上）で上がりました。":dw<=-10?"幸福度は10点以上下がりました。つらい状態が続くときは、相談先を利用してください。":"幸福度の変化は10点未満でした。"}</p>
-   <section class="card"><h3>ご協力ありがとうございました</h3><p class="small muted">${grp()==="B"?"プランB「最適化された推し活」に取り組んだ、約28日間の変化です。":grp()==="A"?"順調な推し活を続けられたかを、開始時と比べて示しています。":"プランA「現在のままの推し活」で続けた、約28日間の変化です。"}研究の結果は全員分を集計し、OshiFitの提案の改善に使います。</p></section></main>${tabbar("home")}`;wire()}
+   <section class="card"><h3>ご協力ありがとうございました</h3><p class="small muted">${grp()==="B"?"プランB「最適化された推し活」に取り組んだ、約${fDay()}日間の変化です。":grp()==="A"?"順調な推し活を続けられたかを、開始時と比べて示しています。":"プランA「現在のままの推し活」で続けた、約${fDay()}日間の変化です。"}研究の結果は全員分を集計し、OshiFitの提案の改善に使います。</p></section></main>${tabbar("home")}`;wire()}
 /* LINE でお知らせを受け取る（config.js の OSHIFIT_LINE_URL に、今井の LINE 公式アカウントの友だち追加の URL。空なら出さない）
    友だち追加は本人が選ぶ。研究の記録と LINE はつながない（研究用の番号を LINE で聞かない） */
 function lineCard(){const u=window.OSHIFIT_LINE_URL;if(!u||!/^https:\/\/(lin\.ee|line\.me)\//.test(u))return"";
@@ -2123,8 +2129,8 @@ function vMypage(){if(!S.group)ensureGroup();const g=grp(),ps=planIds().map(plan
    <section class="card"><div class="sec"><h3>参加の状況</h3></div><div>
     <div class="kv"><span>群</span><b>${g==="A"?"群A（今のままで順調）":g==="B"?"群B（プランBを実行）":"群C（プランAを選択）"}</b></div>
     ${p?`<div class="kv"><span>提案</span><b>${esc(planTitle(p))}</b></div>`:""}
-    <div class="kv"><span>振り返り</span><b>${S.weekly.length} / ${N_CHECK}回</b></div><div class="kv"><span>開始から</span><b>${dayNo()}日目</b></div>
-    <div class="kv"><span>最後の調査</span><b>${S.final?"回答済み":"28日目以降"}</b></div></div></section>
+    <div class="kv"><span>振り返り</span><b>${S.weekly.length} / ${nCk()}回</b></div><div class="kv"><span>開始から</span><b>${dayNo()}日目</b></div>
+    <div class="kv"><span>最後の調査</span><b>${S.final?"回答済み":`${fDay()}日目以降`}</b></div></div></section>
    ${notifyShow()?`<section class="card" id="notify-card"><div class="sec"><h3>振り返りの日のお知らせ</h3></div>
     <label class="row" style="gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="notify" ${OFStore.notify?"checked":""} style="width:22px;height:22px;flex:none;margin:2px 0 0"><span>振り返りの日をメールで知らせる</span></label>
     <p class="xs muted">振り返りができる日になったら、その日の夜（22時ごろ）に、研究者（m1m02530106@oit.ac.jp）から、ログインのメールアドレス（${esc(OFStore.email||"")}）へお知らせします。ほかの参加者にアドレスが見えないように送ります。点数や回答は書きません。いつでもここで止められます。</p></section>`:""}

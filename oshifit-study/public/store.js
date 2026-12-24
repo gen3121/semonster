@@ -42,7 +42,7 @@
     notify = "notify" in ct ? !!ct.notify : null; savedEmail = ct.email || null;
     saveEmail().catch((e) => console.error("[OshiFit 連絡先]", e));
     return {
-      id: d.pid, consented: true, answers: d.answers || {}, baselineDone: !!d.baselineDone, avatar: d.avatar || null, avatarDone: !!d.avatarDone,
+      id: d.pid, joinRoute: d.joinRoute || "", consented: true, answers: d.answers || {}, baselineDone: !!d.baselineDone, avatar: d.avatar || null, avatarDone: !!d.avatarDone,
       sc: d.scores || null, plans: d.plansOffered || null, group: d.group || null, decidedAt: ms(d.decidedAt),
       plan: d.group ? { id: (d.planIds && d.planIds[0]) || null, ids: d.group === "B" ? d.planIds || [] : [], accepted: d.group === "B" } : null,
       daily: dly.docs.map((x) => { const w = x.data(); return { ...w, at: ms(w.at) }; }).sort((a, b) => a.day - b.day),

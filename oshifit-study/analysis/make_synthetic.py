@@ -159,7 +159,8 @@ def make(out: Path, n: int = 120, seed: int = 1) -> Path:
         decided = created + timedelta(minutes=15)
         row = {"pid": pid, "uid": f"synthUID{i:04d}", "pilot": pilot, "created_at": created.isoformat(),
                "decided_at": decided.isoformat(), "group": g, "plans_offered": ";".join(offered),
-               "plans_chosen": ";".join(chosen), "avatar_source": str(rng.choice(["camera", "manual"]))}
+               "plans_chosen": ";".join(chosen), "avatar_source": str(rng.choice(["camera", "manual"])),
+               "join_route": "ob" if i % 12 == 5 else ""}   # 研究室の OB（最後の調査が14日目。乱数の並びは変えない）
         order = ["Q1", "Q2", "Q3", "Q4", "Q5", "Q5b", "Q6"] + [f"Q{j}" for j in range(7, 62)] + \
             S.who5_items + S.shs_items + S.pss_items
         row.update({k: A.get(k, "") for k in order})
@@ -246,6 +247,8 @@ def make(out: Path, n: int = 120, seed: int = 1) -> Path:
         if rng.random() < 0.9:   # 1割は最後の調査に答えない
             fday = max(28, day + int(rng.integers(0, 4))) if g != "A" else int(rng.integers(28, 32))
             fday = min(fday, 40)
+            if row["join_route"] == "ob":
+                fday = 14 + int(i % 3)
             Af = items_from_latent(rng, S, Lpost)
             scp = S.score(Af)
             t = {"pid": pid, "pilot": pilot, "group": g, "final_day": fday,

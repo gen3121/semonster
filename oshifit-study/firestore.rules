@@ -22,7 +22,7 @@ service cloud.firestore {
         && request.time < timestamp.date(2027, 1, 20) + duration.value(15, 'h')   // 受付は 2027-01-20 の日本時間の終わりまで（config.js の OSHIFIT_SIGNUP_UNTIL と同じ）
         && request.resource.data.mode == 'study'
         // どこから来たか（LINE・SNS。2026-12-14 に参加コードをやめた）。空も可
-        && request.resource.data.get('joinRoute', '') in ['', 'line', 'sns']
+        && request.resource.data.get('joinRoute', '') in ['', 'line', 'sns', 'ob']
         && request.resource.data.pid is string && request.resource.data.pid.size() == 9
         && !('group' in request.resource.data) && !('final' in request.resource.data);
       allow update: if owner(uid)
