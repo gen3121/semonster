@@ -10,13 +10,20 @@
 %  - 文献は refs.bib の確かめたものだけ（2026-12-18 に \CITE をすべて置き換えた）。bib に架空の文献を足さない。
 %  - 投稿の前に、AHs 2027 の公式の投稿案内で、テンプレート・匿名化の要否・ページ数を必ず確かめる。
 % ============================================================
-% TODO(投稿前に確認)：AHs 2027 が指定する acmart の形式。下は SIGCHI の1段組の審査用の例。
-% 匿名の審査なら anonymous を残し、実名なら外す。
+% 形式（2026-12-24 確認、検索結果より。公式サイトはこの環境から開けない）：AHs 2027 Posters & Demos は
+%  ACM Primary Article Template（Word か LaTeX）、審査用は1段組、参考文献を除いて最大4ページ、投稿は PCS。
+%  公式の LaTeX の例が \documentclass[manuscript,review,anonymous]{acmart} なので、それに合わせている。
+%  採択後の最終版は \documentclass[sigconf]{acmart}（2段組）に切り替える。
+% TODO(投稿前に確認)：ポスター・デモが匿名の審査かどうか（2026年のデモは匿名にしない決まりだった）。
+%  匿名にしないなら anonymous を外し、承認番号と謝辞を入れる。
+% 2026-12-24 の時点で、TODO の赤字を含めて本文4ページ・参考文献が5ページ目。本文を足すときは同じ量を削る。
 \documentclass[manuscript,review,anonymous]{acmart}
 
 \usepackage{graphicx}
 \usepackage{xcolor}
-\newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+% 投稿の直前に \showtodosfalse にすると TODO が消える。TODO の中に日本語を書くと pdfLaTeX で止まるので英語で書く。
+\newif\ifshowtodos \showtodostrue
+\newcommand{\TODO}[1]{\ifshowtodos\textcolor{red}{[TODO: #1]}\fi}
 \newcommand{\CITE}[1]{\textcolor{blue}{[CITE: #1]}}
 
 \setcopyright{none}         % TODO：採択後に ACM の権利の手続きで差し替える
@@ -44,7 +51,7 @@
 Tools such as screen-time limits assume that less is better, but in fan activities the behaviours that cause burden are often the same ones that bring joy.
 In a survey of 215 fans, activity frequency was associated with both higher well-being ($\beta=.43$) and higher burnout ($\beta=.29$).
 Building on this, we present OshiFit, a smartphone web system that visualises a fan's activities on six 0--100 axes, offers up to three personalised proposals instead of blanket reduction, and lets users compare two futures after 28 days---keeping current habits or adopting proposals---on a self-resembling avatar with honest uncertainty intervals.
-We describe the design and an ongoing 28-day field study; in its first weeks, 15 of 18 participants who were offered proposals chose to try them after seeing the two futures, while sustaining daily self-tracking emerged as the main challenge\TODO{1/8 の書き出しで人数を更新}.
+We describe the design and an ongoing 28-day field study; in its first weeks, 15 of 18 participants who were offered proposals chose to try them after seeing the two futures, while sustaining daily self-tracking emerged as the main challenge\TODO{update counts with the 8 Jan export}.
 At the conference, attendees can try OshiFit with their own fan activities.
 \end{abstract}
 
@@ -65,7 +72,7 @@ At the conference, attendees can try OshiFit with their own fan activities.
 \begin{teaserfigure}
   \centering
   % 修論の図をそのまま使う（README.md の手順で figures/ に入れる）
-  \includegraphics[width=0.85\linewidth]{figures/fig2_twofutures.png}
+  \includegraphics[height=5.6cm]{figures/fig2_twofutures.png}
   \caption{OshiFit shows two futures after 28 days on a self-resembling avatar: Plan A (keeping current fan activities) and Plan B (adopting chosen proposals), with uncertainty intervals.}
   \Description{Two avatars side by side with radar charts and bars for well-being and stress, labelled Plan A and Plan B.}
   \label{fig:teaser}
@@ -80,8 +87,7 @@ At the conference, attendees can try OshiFit with their own fan activities.
 It provides a reason to live, self-expression, and social connection, and is associated with happiness~\cite{ueda2023}, but it can also lead to what fans call burnout: lost sleep, overspending, a sense of obligation to follow everything, and low mood from comparing oneself with other fans on social media (Section~\ref{sec:survey}). We use ``burnout'' in this everyday sense, not as the occupational syndrome~\cite{maslach1981}.
 
 Existing digital well-being tools, such as screen-time limits and budgeting apps, generally assume that less is better~\cite{lyngs2019,hiniker2016}.
-In fan activities, however, the practices that cause burden are often the same ones that make life meaningful, so blanket advice to cut down may also remove the enjoyment.
-Moreover, fans rarely notice which of their own habits lead to burnout.
+In fan activities, however, the practices that cause burden often make life meaningful, so cutting down may remove the joy; and fans rarely notice which habits lead to burnout.
 
 We therefore aim to \emph{augment fans' self-reflection}: to help them see burdens that are hard to notice and to support self-chosen adjustments that keep the joy while easing the burden.
 This paper contributes:
@@ -95,7 +101,7 @@ This paper contributes:
 \section{Related Work}
 % 目安：0.5ページ。4つの段落。各段落の最後に「本研究との違い」を1文。
 \paragraph{Fandom and well-being.}
-Prior work has described fans' motives and psychology~\cite{sandvoss2005,koshiro2018,inoue2023}, but few studies examine benefits and burdens together quantitatively, and none supports individuals in adjusting how they engage.
+Prior work describes fans' motives and psychology~\cite{sandvoss2005,koshiro2018,inoue2023}, but rarely quantifies benefits and burdens together or supports fans in adjusting how they engage.
 
 \paragraph{Digital well-being and personal informatics.}
 Personal informatics systems help people reflect on their data~\cite{li2010,choe2014}; digital well-being tools often target reduction, for example by blocking or limiting use~\cite{lyngs2019,hiniker2016}. OshiFit instead treats ``as is'' as a valid option and proposes re-arrangement rather than reduction.
@@ -114,9 +120,7 @@ We measured personality (TIPI-J~\cite{gosling2003,oshio2012}), activity frequenc
 
 While 79\% said their \textit{oshi} gives them a reason to live, 40\% reported money worries and 33\% sleep disruption, and well-being and burnout were positively correlated ($r=.24$).
 In an observed-variable path model, activity frequency was associated with both higher well-being ($\beta=.43$) and higher burnout ($\beta=.29$), as was immersion ($\beta=.20$ and $.23$; all $p<.001$): \emph{benefits and burdens share the same sources}.
-Personality did not moderate the effect of activity ($p=.74$, $.79$), and clustering on personality alone separated poorly (silhouette 0.15--0.18), suggesting personality should be combined with behaviour rather than used as a fixed type.
-Cross-validated $R^2$ was .27 for well-being and .11 for burnout, showing that individual predictions are highly uncertain.
-As the survey was cross-sectional and mostly university students, these associations are not causal.
+Personality did not moderate the effect of activity ($p=.74$, $.79$) and clustered poorly (silhouette 0.15--0.18), so it should complement behaviour rather than define fixed types. Cross-validated $R^2$ was only .27 (well-being) and .11 (burnout), so individual predictions are highly uncertain. The data are cross-sectional and not causal.
 
 % ============================================================
 \section{OshiFit}
@@ -140,8 +144,8 @@ OshiFit runs in a smartphone browser without installation (Fig.~\ref{fig:screens
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/fig4_screens.png}
-  \caption{OshiFit screens: (a) baseline questionnaire, (b) analysis on the axes with well-being, (c) two futures with up to three proposals and their evidence level, and (d) home screen with the daily survey and six check-ins.\TODO{画面の文字は日本語のまま。英語の注記を図に足すか検討}}
+  \includegraphics[width=0.72\linewidth]{figures/fig4_screens.png}
+  \caption{OshiFit screens: (a) baseline questionnaire, (b) analysis on the axes with well-being, (c) two futures with up to three proposals and their evidence level, and (d) home screen with the daily survey and six check-ins.\TODO{screens are in Japanese; consider adding English labels}}
   \Description{Smartphone screens of the OshiFit web app.}
   \label{fig:screens}
 \end{figure}
@@ -150,51 +154,44 @@ OshiFit runs in a smartphone browser without installation (Fig.~\ref{fig:screens
 \section{Field Study}
 % 目安：0.6ページ。データが締切に間に合えば「途中経過」を足す。間に合わなければ設計と状況だけ書く。
 \paragraph{Design.}
-After approval by the institutional ethics committee (approval no.\ 2026-7-7)\TODO{匿名の審査なら、承認番号は採択後に入れる}, we are running a 28-day field study (recruitment until 20 January 2027) with adult fans recruited via the university portal, posters, and social media. Each participant receives an in-person explanation, signs a consent form, and is then given a participation code required for registration.
+After approval by the institutional ethics committee (approval no.\ 2026-7-7)\TODO{if review is anonymous, add the approval no.\ after acceptance}, we are running a 28-day field study (recruitment until 20 January 2027) with adult fans recruited via the university portal, posters, and social media. Each participant receives an in-person explanation, signs a consent form, and is then given a participation code required for registration.
 Groups are set by baseline state (A: doing well) and the user's own choice (B: adopts Plan B; C: keeps Plan A) rather than randomisation, because imposing changes on a hobby would contradict D1.
 
 \paragraph{Measures and analysis.}
 Primary outcomes are WHO-5 and PSS-J; secondary outcomes are SHS, overall burnout, and the five fan-activity axes.
-We compare baseline and final surveys within groups, compare B and C by ANCOVA adjusting for baseline~\cite{vickers2001} with propensity-score weighting~\cite{rosenbaum1983} as a sensitivity analysis, analyse daily records with linear mixed models~\cite{laird1982}, examine dose--response within B, and evaluate prediction accuracy by the mean absolute error and the coverage of the 80\% intervals, for both the initial and the personally corrected predictions. The two primary tests are Holm-corrected~\cite{holm1979}.
+We compare B and C by ANCOVA adjusting for baseline~\cite{vickers2001} (propensity-score weighting~\cite{rosenbaum1983} as sensitivity analysis; Holm correction~\cite{holm1979}), analyse daily records with linear mixed models~\cite{laird1982}, examine dose--response within B, and evaluate predictions by mean absolute error and 80\% interval coverage.
 
 \paragraph{Status and preliminary results.}
 % 2026-12-11 の書き出し（実データ）から、research-materials/src/deck_m1.py と oshifit-study の analysis.run で出した値。
 % TODO：2027-01-08 ごろに書き出し直し、同じ手順で数値を更新する。最後の調査がそろえば前後の変化を足す。
 % TODO：18歳未満と答えた1人（群B）が数値に入っている。扱い（除外など）を大井先生と決めたら出し直す。
-As of 11 December 2026, 41 people had registered and 30 had completed the baseline questionnaire; after excluding two who failed the attention check and two who had not yet chosen, 26 were assigned to groups (A: 8, B: 15, C: 3).
+As of 11 December 2026, 30 of 41 registrants had completed the baseline; excluding two who failed the attention check and two undecided, 26 were in groups (A: 8, B: 15, C: 3).
 Of the 18 participants who were offered proposals, 15 (83\%) chose Plan B; their predicted WHO-5 gain averaged 7.6 points (range 3--12) on the 0--100 scale.
-Most chose two proposals (one: 4, two: 9, three: 2). The most frequent were waiting one day before buying goods (6), no social media from 30 minutes before bed (4), limiting social media to two 15-minute sessions a day (3), and donating unused items (3), i.e., proposals that re-arrange rather than stop fan activities.
+Most chose two proposals (one: 4, two: 9, three: 2); the most frequent---waiting a day before buying goods (6), no social media 30 minutes before bed (4), two 15-minute social-media sessions a day (3), and donating unused items (3)---re-arrange rather than stop fan activities.
 At baseline, WHO-5 was negatively correlated with PSS-J ($r=-.53$, 95\% CI $[-.76, -.20]$) and positively with fan-activity enjoyment ($r=.51$, $[.17, .74]$; $n=28$), but not clearly with burnout ($r=.13$, $[-.25, .48]$).
-Internal consistency was good for WHO-5 ($\alpha=.87$), SHS ($.81$), and enjoyment ($.73$), but lower for burnout ($.62$) and PSS-J ($.58$), and some two-item burden pairs (e.g., sleep, $\alpha=.06$) were not consistent; we will therefore treat the burden axes as separate indicators rather than one scale.
-Adherence was low: only 15\% of the expected daily surveys (35 of 228) and 3 of 38 due check-ins had been completed, with most participants answering only on the first day.
-No participant had yet reached the final survey, so changes over time cannot be reported here.
+Cronbach's $\alpha$ was .87 (WHO-5), .81 (SHS), .73 (enjoyment), .62 (burnout), and .58 (PSS-J); some two-item burden pairs were inconsistent (sleep: .06), so we treat burden axes as separate indicators.
+Adherence was low: 15\% of expected daily surveys (35 of 228) and 3 of 38 due check-ins were completed, mostly on the first day. No one had yet reached the final survey.
 
 % ============================================================
 \section{Demo at AHs 2027}
 % 目安：0.2ページ。ポスター＋机でのデモを選ぶ場合
-Attendees can use OshiFit on our smartphones or their own (no installation).
-They answer a short version of the questionnaire with their own fan activities, see their six axes, receive proposals, and compare Plan A and Plan B on their avatar.
-The demo uses a separate mode of the same app that stores no data.
+Attendees use OshiFit on our or their own smartphones: they answer a short questionnaire about their own fan activities, see their six axes and proposals, and compare Plan A and Plan B on their avatar, in a mode that stores no data.
 
 % ============================================================
 \section{Discussion and Limitations}
 % 目安：0.4ページ
 OshiFit illustrates an alternative to ``do less'' support: augmenting reflection so that people can keep an enjoyable activity while easing its burden.
-This approach may extend to other hobbies and entertainment in which enjoyment and burden are intertwined.
 Limitations include self-selection into groups, self-report, the short period of 28 days, a sample centred on young people, and the high uncertainty of individual predictions.
 The early data suggest two design issues.
-First, almost everyone offered the two futures chose to try proposals, which supports the appeal of a self-resembling future but leaves few participants keeping Plan A; comparisons between B and C may therefore rely on dose--response within B rather than on group differences.
-Second, sustaining daily self-tracking was harder than choosing a plan, so lightweight reminders and very short check-ins are as important as the proposals themselves.
-Finally, because all current figures are cross-sectional or concern choices and adherence, they show how fans respond to the two futures, not whether OshiFit improves well-being; that question will be addressed when the final surveys are complete.
-\TODO{最後の調査がそろったら、何が言えて何が言えないかを2〜3文に差し替える。}
+First, almost everyone offered the two futures chose proposals, leaving few in Plan A, so analyses may rely on dose--response within B. Second, sustaining daily tracking was harder than choosing a plan, so light reminders matter as much as the proposals. The current data show how fans respond to the two futures, not whether OshiFit improves well-being.
+\TODO{replace with 2--3 sentences once final surveys are in}
 
 % ============================================================
 \section{Conclusion}
-We presented OshiFit, which offers personalised, non-reductive proposals for fan activities and shows two futures on a self-resembling avatar with honest uncertainty, together with survey evidence that the benefits and burdens of fan activities share the same sources.
-Early field data show that most fans who saw the two futures chose to try re-arranging their activities, and that the main remaining challenge is to sustain light self-tracking over 28 days.
+OshiFit offers non-reductive proposals and shows two avatar futures with honest uncertainty; early field data show that most fans chose to re-arrange their activities, while sustaining self-tracking remains the main challenge.
 
 \begin{acks}
-\TODO{謝辞（研究費・協力者）。匿名の審査なら投稿時は消す。}
+\TODO{funding and helpers; remove for anonymous review}
 \end{acks}
 
 \bibliographystyle{ACM-Reference-Format}

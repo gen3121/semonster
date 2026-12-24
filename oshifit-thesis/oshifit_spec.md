@@ -146,3 +146,4 @@ He et al. (2020) PLoS ONE ／ Levenson et al. (2017) Sleep ／ 厚生労働省 (
 - 2026-12-14：2026-7-7 は承認番号（承認日ではない）と今井が確認（Claude Code）。
 - 2026-12-17：CHIIR 2027 は不採択（今井より）。AHs 2027 Posters & Demos（締切 2027-01-15 AoE）に出す方向で準備する（大井先生と最終決定）（Claude Code）。
 - 2026-12-24：AHs 2027 の原稿に、12/11 の書き出しの途中経過（選んだ提案の数と内訳、尺度の信頼性、推し疲れと WHO-5 の相関）と、考察・結論の文を追加。負担の軸は1つの尺度にまとめず別々の指標として扱う方針を原稿に記述（大井先生と確認）（Claude Code）。
+- 2026-12-24：AHs 2027 の原稿を公式の形式（ACM Primary Article Template、acmart manuscript,review,anonymous、参考文献を除いて4ページ）でコンパイルして確認し、本文を4ページに収めた。TODO の中の日本語は pdfLaTeX で止まるので英語に変えた（Claude Code）。
