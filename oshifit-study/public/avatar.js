@@ -278,7 +278,7 @@ ${hairBack(av.hair, hc)}${backDetail(av.hair, hc)}
 ${nape(av.hair, hc)}<ellipse cx="36" cy="67" rx="4.5" ry="7" fill="${shade(sk, 0.95)}"/><ellipse cx="94" cy="67" rx="4.5" ry="7" fill="${shade(sk, 0.95)}"/>
 <path d="${facePath(av.face)}" fill="${sk}"/>
 ${hairFront(av.hair, hc)}${detail(av.hair, hc)}${strands(av.strand || 0, hc)}
-${brows(av.brow, shade(hc, 0.85), mood)}${eyes(av.eye, EYE_COLOR[av.eyeColor] || EYE_COLOR[0], mood, sk)}${bags}${nose(av.nose, sk)}${cheek}${mth}${beard(av.beard, hc)}${glasses(av.glasses)}
+${brows(av.brow, shade(hc, 0.85), mood)}<g class="av-eyes">${eyes(av.eye, EYE_COLOR[av.eyeColor] || EYE_COLOR[0], mood, sk)}</g>${bags}${nose(av.nose, sk)}${cheek}${mth}${beard(av.beard, hc)}${glasses(av.glasses)}
 </svg>`;
   }
 
