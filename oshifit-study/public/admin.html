@@ -27,7 +27,9 @@ th{background:var(--low);color:var(--muted);font-size:12px}.mono{font-family:ui-
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 #tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;padding:6px 9px;border-radius:8px;white-space:pre;z-index:9;display:none;box-shadow:0 2px 8px #0003}
 .kpi small{display:block;font-size:11px;color:var(--muted)}
-nav.jump{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}nav.jump a{color:var(--primary);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--card)}
+nav.jump{position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg);display:flex;gap:6px;flex-wrap:wrap;font-size:13px}nav.jump a{color:var(--primary);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--card)}
+.mini{display:inline-block;width:64px;height:9px;background:var(--low);border-radius:5px;overflow:hidden;vertical-align:middle;margin-right:6px}.mini i{display:block;height:100%;border-radius:5px}
+td.num{font-variant-numeric:tabular-nums}
 </style>
 <script src="config.js"></script>
 <script src="settings.js"></script>
@@ -257,14 +259,24 @@ function alertGroups(al) {
   return kinds.map((k) => { const xs = al.filter((a) => a[2] === k), c = xs[0][0];
     return `<details class="alert ${c}" ${c === "bad" ? "open" : ""}><summary><b>${esc(k)}：${xs.length}件</b>　<span class="muted" style="font-size:12px">${esc(ALERT_HELP[k] || "")}</span></summary><ul style="margin:4px 0 0;padding-left:20px">${xs.map((a) => `<li>${esc(a[1])}</li>`).join("")}</ul></details>`; }).join("");
 }
+// 表の中の小さな棒（値 ÷ 最大）。数字も並べて出す
+const mini = (v, max, c) => `<span class="mini viz" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, Math.round((v / (max || 1)) * 100)))}%;background:${c}"></i></span>`;
+const who5Cell = (v) => (v == null ? "–" : mini(v, 25, v <= CFG.alerts.who5Max ? "var(--crit)" : "var(--s1)") + v);
+// 人数のまとめ（棒グラフ。登録した人を最大にそろえる）
+function summaryHTML(k, total) {
+  const col = { "群A（順調）": "var(--s1)", "群B（プランB）": "var(--s2)", "群C（プランA）": "var(--s3)", "注意確認の誤答": "var(--s0)", "プレ実験の参加者": "var(--s0)", "参加をやめた人": "var(--s0)" };
+  const pct = (v) => (total ? Math.round((v / total) * 100) : 0);
+  return `<section class="card viz" id="summary"><h2>人数のまとめ（${total}人）</h2><p class="sub">登録した人を最大にした棒です。値はマウスを重ねても出ます</p>
+    ${hbars(k.map(([l, v]) => ({ label: l, right: `${v}人（${pct(v)}%）`, segs: [{ v, c: col[l] || "var(--s1)", tip: `${l}：${v}人（登録した人の${pct(v)}%）` }] })), { max: Math.max(1, total), rh: 24, label: "人数のまとめ" })}</section>`;
+}
 function render(u, P) {
   const al = alerts(P), cnt = (f) => P.filter(f).length, d = (t) => (ms(t) ? new Date(ms(t)).toLocaleDateString("ja-JP") : "–");
   const k = [["同意して開始", P.length], ["質問紙を完了", cnt((p) => p.baselineDone)], ["群A（順調）", cnt((p) => p.group === "A")], ["群B（プランB）", cnt((p) => p.group === "B")], ["群C（プランA）", cnt((p) => p.group === "C")], ["最後の調査まで完了", cnt((p) => p.final)], ["注意確認の誤答", cnt((p) => p.answers && p.answers.Q42 != null && p.answers.Q42 !== 2)], ["プレ実験の参加者", cnt((p) => p.pilot)], ["参加をやめた人", cnt((p) => p.withdrawn)]];
   el.innerHTML = `<div class="row" style="justify-content:space-between"><div><h1>開発者ページ</h1><p class="muted">${esc(u.email)} でログイン中。参加者の回答は閲覧のみ（書き換え・削除はできません）。実験の条件・提案・運用の値・お知らせ・メモは下の「設定と管理」で管理します</p></div><button class="btn" id="out">ログアウト</button></div>
-   <nav class="jump" aria-label="ページ内の移動"><a href="#alerts">確認が必要</a><a href="#d-flow">全体のようす</a><a href="#d-prog">振り返りの進み具合</a><a href="#oshi">推し活のようす</a><a href="#extract">データを選んで書き出す</a><a href="#plist">参加者の一覧・書き出し</a><a href="#manage">設定と管理</a></nav>
-   <section class="kpis">${k.map(([l, v]) => `<div class="card kpi"><span>${l}</span><b>${v}</b></div>`).join("")}</section>
+   <nav class="jump" aria-label="ページ内の移動"><a href="#summary">人数のまとめ</a><a href="#alerts">確認が必要</a><a href="#d-flow">全体のようす</a><a href="#d-prog">振り返りの進み具合</a><a href="#oshi">推し活のようす</a><a href="#extract">データを選んで書き出す</a><a href="#plist">参加者の一覧・書き出し</a><a href="#mail">お知らせメール</a><a href="#manage">設定と管理</a></nav>
+   <div class="dash">${summaryHTML(k, P.length)}
    <section class="card" id="alerts"><h2>確認が必要（${al.length}件）</h2>${al.length ? alertGroups(al) : '<p class="muted">ありません</p>'}
-    <p class="muted" style="font-size:12px">相談先の表示は、アプリが参加者の画面で自動で行います。</p></section>
+    <p class="muted" style="font-size:12px">相談先の表示は、アプリが参加者の画面で自動で行います。</p></section></div>
    <div id="dash-wrap">${dashHTML(P, false)}</div>
    <div id="oshi-wrap">${oshiHTML(P, false)}</div>
    ${extractHTML(P)}
@@ -272,7 +284,7 @@ function render(u, P) {
      <button class="btn primary" id="zip-all">分析用にまとめて書き出す（ZIP）</button><button class="btn" data-csv="baseline">開始時（baseline.csv）</button><button class="btn" data-csv="weekly">振り返りごと（weekly.csv）</button><button class="btn" data-csv="trial">最後の調査まで（trial.csv）</button><button class="btn" data-csv="daily">毎日（daily.csv）</button><button class="btn" data-csv="free">自由記述（free.csv）</button><button class="btn" data-csv="ai_plans">AI の提案（ai_plans.csv）</button></div></div>
     <p class="row" style="margin:6px 0"><button class="btn" id="pilot-all">今いる参加者をすべてプレ実験にする（${P.filter((p) => !p.pilot).length}人）</button><span class="muted" style="font-size:12px">プレ実験の人は本実験の分析から外れます（CSV の pilot 列が 1）。表の「プレ実験」の欄で1人ずつ切り替えることもできます。</span></p>
     <div class="tablewrap"><table><thead><tr><th>参加ID</th><th>開始日</th><th>群</th><th>提案</th><th>振り返り</th><th>毎日の記録</th><th>最後の毎日の記録</th><th>開始からの日数</th><th>WHO-5 開始→最後</th><th>プレ実験</th><th>設定の版</th><th>メモ</th></tr></thead><tbody>
-    ${P.map((p) => { const dec = ms(p.decidedAt); return `<tr><td class="mono">${esc(p.pid)}</td><td>${d(p.createdAt)}</td><td>${p.group ? "群" + p.group : "未決定"}${p.withdrawn ? "（やめた）" : ""}</td><td>${esc((p.planIds || []).join("・") || "–")}</td><td>${p.group === "A" ? "–" : p.cks.length + " / " + CFG.nChecks}</td><td>${p.daily.length ? p.daily.length + "日" : "–"}</td><td>${lastDaily(p)}</td><td>${dec ? Math.floor((Date.now() - dec) / DAY) + "日目" : "–"}</td><td>${p.scores?.who5raw ?? "–"} → ${p.final?.scores?.who5raw ?? "–"}</td><td>${p.pilot ? "<b>はい</b> " : ""}<button class="btn" data-pilot="${esc(p.pid)}" data-on="${p.pilot ? 0 : 1}" style="padding:2px 8px">${p.pilot ? "外す" : "プレ実験にする"}</button></td><td>${p.cfgVersion ?? "–"}</td><td>${p.note?.exclude ? '<b style="color:#b3261e">分析から除外</b> ' : ""}${esc(p.note?.text || "")} <button class="btn" data-note="${esc(p.pid)}" style="padding:2px 8px">メモ</button></td></tr>`; }).join("")}
+    ${P.map((p) => { const dec = ms(p.decidedAt); return `<tr><td class="mono">${esc(p.pid)}</td><td>${d(p.createdAt)}</td><td>${p.group ? "群" + p.group : "未決定"}${p.withdrawn ? "（やめた）" : ""}</td><td>${esc((p.planIds || []).join("・") || "–")}</td><td class="num">${p.group === "A" ? "–" : mini(p.cks.length, CFG.nChecks, "var(--s1)") + p.cks.length + " / " + CFG.nChecks}</td><td class="num">${p.daily.length ? mini(p.daily.length, Math.max(1, Math.min(CFG.finalDay, dec ? Math.floor((Date.now() - dec) / DAY) : 1)), "var(--s1)") + p.daily.length + "日" : "–"}</td><td>${lastDaily(p)}</td><td class="num">${dec ? mini(Math.floor((Date.now() - dec) / DAY), CFG.finalMaxDay, "var(--s0)") + Math.floor((Date.now() - dec) / DAY) + "日目" : "–"}</td><td class="num">${who5Cell(p.scores?.who5raw)} → ${who5Cell(p.final?.scores?.who5raw)}</td><td>${p.pilot ? "<b>はい</b> " : ""}<button class="btn" data-pilot="${esc(p.pid)}" data-on="${p.pilot ? 0 : 1}" style="padding:2px 8px">${p.pilot ? "外す" : "プレ実験にする"}</button></td><td>${p.cfgVersion ?? "–"}</td><td>${p.note?.exclude ? '<b style="color:#b3261e">分析から除外</b> ' : ""}${esc(p.note?.text || "")} <button class="btn" data-note="${esc(p.pid)}" style="padding:2px 8px">メモ</button></td></tr>`; }).join("")}
     </tbody></table></div></section>
    ${manageHTML(P)}`;
   $("#out").onclick = () => A.signOut(auth);
@@ -419,7 +431,7 @@ function manageHTML(P = []) {
 
    ${(() => { const C = Object.values(MG.contacts || {}), on = C.filter((c) => c.notify).length, sent = C.reduce((a, c) => a + (c.sentCount || 0), 0), D = MG.due || [];
      const RM = window.OSHIFIT_REMINDER, link = D.length ? RM.mailtoLink(MAIL_SELF, D.map((x) => x.email), APP_URL) : "";
-     return `<h3>③ 振り返りのお知らせメール（contacts）　受け取る ${on}人・送った ${sent}通</h3>
+     return `<h3 id="mail">③ 振り返りのお知らせメール（contacts）　受け取る ${on}人・送った ${sent}通</h3>
    <p class="muted" style="font-size:12px">群B・C の人に送ります。2026-12-14 からの新しい登録は「受け取る」から始まり、参加者はマイページで止められます（それより前の人は、マイページで選んだ人だけ）。振り返りができる日になった人がここに出ます。<b>大学のアドレス（${esc(MAIL_SELF)}）から Outlook で、参加者は全員 BCC にして</b>送ってください（参加者どうしにアドレスが見えないように）。22時ごろに届くよう、Outlook の「スケジュール送信（送信日時の指定）」を使えます。送ったら「送った印を付ける」を押すと、同じ回は二度出ません。</p>
    <h4 style="margin:6px 0">今日お知らせする人：${D.length}人</h4>
    ${D.length ? `<div class="tablewrap"><table id="due-table"><thead><tr><th>研究用の番号</th><th>何回目の振り返り</th></tr></thead><tbody>${D.map((x) => `<tr><td class="mono">${esc(x.pid)}</td><td>${x.k}回目</td></tr>`).join("")}</tbody></table></div>

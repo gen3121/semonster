@@ -63,6 +63,10 @@ window.OSHIFIT_EMULATOR={auth:"http://127.0.0.1:9099",firestore:["127.0.0.1",808
   step("開発者（admins に登録した Google アカウント）でログインすると、「設定と管理」が出る");
 
   // ---------- 全体のようす（グラフ。2026-12-14）
+  assert.equal(await page.locator("#summary svg").count(), 1, "人数のまとめは棒グラフ");
+  assert.ok((await page.locator("#summary").innerText()).includes("同意して開始"));
+  assert.ok(await page.locator("#plist td .mini").count() >= 4, "参加者の表の数値に小さな棒");
+  await page.screenshot({ path: path.join(OUT, "12_admin_full.png"), fullPage: true });
   for (const id of ["d-flow", "d-group", "d-reg", "d-daily", "d-prog", "d-who5", "d-plans"]) assert.equal(await page.locator(`#${id} svg`).count(), 1, id + " のグラフがある");
   assert.ok((await page.locator("#d-flow").innerText()).includes("群が決まった") , "参加の流れ");
   assert.ok((await page.locator("#d-reg").innerText()).includes("SNS 1人"), "経路ごとの人数（除外した人は数えない）");
@@ -193,8 +197,8 @@ window.OSHIFIT_EMULATOR={auth:"http://127.0.0.1:9099",firestore:["127.0.0.1",808
 
   // ---------- 参加者の表：毎日の記録の日数と、最後の記録日（2026-12-10）
   { const row = await page.locator("tr", { hasText: "AAAA-1111" }).first().innerText();
-    assert.match(row, /\t3日\t/, "毎日の記録の日数"); assert.match(row, /11\/26（\d+日前）/, "最後の毎日の記録の日付と、何日前か");
-    assert.match(await page.locator("tr", { hasText: "BBBB-2222" }).first().innerText(), /\t2日\t11\/27（\d+日前）/); }
+    assert.match(row, /\s3日\t/, "毎日の記録の日数"); assert.match(row, /11\/26（\d+日前）/, "最後の毎日の記録の日付と、何日前か");
+    assert.match(await page.locator("tr", { hasText: "BBBB-2222" }).first().innerText(), /\s2日\t11\/27（\d+日前）/); }
   step("参加者の表に、毎日の記録の日数と最後の記録日（何日前か）が出る");
 
   // ---------- 振り返りのお知らせメール（2026-12-11、12-14 に Outlook で送る形に）：今日お知らせする人・BCC のリンク・送った印。分析の CSV にメールアドレスは出さない
