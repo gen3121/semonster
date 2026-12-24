@@ -21,6 +21,11 @@ assert.equal(R.dueCheck(dec(30), [1, 2, 3, 4, 5, 6].map((i) => ({ at: now - i * 
 assert.equal(R.dueCheck({ group: "C", decidedAt: { toMillis: () => now - 5 * DAY } }, [], cfg, now), 1, "Firestore の時刻（toMillis）も読める");
 assert.deepEqual(R.protocolOf({ gapDays: 5, nChecks: "x", finalDay: 999 }), { ...R.DEF, gapDays: 5 }, "範囲外・型違いの条件は初期値");
 assert.equal(R.dueCheck(dec(4), [], R.protocolOf({ gapDays: 5 }), now), null, "間隔を5日にすれば5日目から");
+// 研究室の OB（joinRoute "ob"、2026-12-24）：最後の調査が14日目に開くので、そこからは知らせない
+const ob = (d) => ({ ...dec(d), joinRoute: "ob" });
+assert.equal(R.dueCheck(ob(13), [1, 2].map((i) => ({ at: now - (13 - i * 4) * DAY - 5 * DAY })), cfg, now), 3, "OB も13日目までは振り返りを知らせる");
+assert.equal(R.dueCheck(ob(14), [1, 2].map((i) => ({ at: now - 6 * DAY })), cfg, now), null, "OB は14日目に最後の調査が開くので知らせない");
+assert.equal(R.dueCheck(dec(14), [{ at: now - 6 * DAY }], cfg, now), 2, "OB でない人は14日目でも知らせる");
 step("いつ知らせるか：群B・C で振り返りができる日だけ。群A・未決定・やめた人・最後の調査の人には知らせない（アプリの canCheck と同じ）");
 
 const people = [

@@ -10,6 +10,9 @@
   "use strict";
   const DAY = 86400e3;
   const DEF = { gapDays: 4, nChecks: 6, finalDay: 28, finalMaxDay: 35 };
+  // 研究室の OB（joinRoute "ob"、2026-12-24）は最後の調査を14日目に開く（index.html の fDay と同じ）
+  const OB_FINAL_DAY = 14;
+  const forP = (p, cfg) => (p && p.joinRoute === "ob" ? { ...cfg, finalDay: OB_FINAL_DAY, finalMaxDay: OB_FINAL_DAY } : cfg);
   const RANGE = { gapDays: [1, 14], nChecks: [1, 6], finalDay: [7, 60], finalMaxDay: [7, 90] };   // settings.js と同じ
   const ms = (t) => (t && typeof t.toMillis === "function" ? t.toMillis() : typeof t === "number" ? t : t instanceof Date ? +t : null);
 
@@ -31,6 +34,7 @@
     const n = checkins.length;
     if (n >= cfg.nChecks) return null;
     const day = Math.floor((now - dec) / DAY);
+    cfg = forP(p, cfg);
     if (day >= cfg.finalDay && (n >= cfg.nChecks || day >= cfg.finalMaxDay)) return null;   // 最後の調査が開いた
     const last = n ? Math.max(...checkins.map((c) => ms(c.at) || 0)) : dec;
     if (Math.floor((now - last) / DAY) < cfg.gapDays) return null;
@@ -77,7 +81,7 @@
     return `mailto:${encodeURIComponent(self)}?bcc=${bcc.map(encodeURIComponent).join(",")}&subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.text)}`;
   }
 
-  const api = { DEF, protocolOf, dueCheck, dueList, mailText, mailtoLink };
+  const api = { DEF, OB_FINAL_DAY, forP, protocolOf, dueCheck, dueList, mailText, mailtoLink };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.OSHIFIT_REMINDER = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -183,6 +183,19 @@ def run(ctx: Ctx):
            "p は2変数で Holm 補正する。対照のない前後差なので、時間の経過・平均への回帰・答えること自体の影響が混ざる。"
            "実現可能性の研究として、効果量と信頼区間で読む。", "")
 
+    # 感度分析：研究室の OB（join_route=ob、最後の調査が14日目。2026-12-24、大井先生の助言で分けずに主要に入れる）を除く
+    if "join_route" in df.columns and (df["join_route"].fillna("") == "ob").any():
+        ob = df["join_route"].fillna("") == "ob"
+        pbo = primary_b(df[~ob])
+        ctx.save_csv("s4_primary_B_noOB.csv", pbo)
+        fd = pd.to_numeric(df.loc[ob & (df["group"] == "B"), "final_day"], errors="coerce").dropna()
+        ctx.md("### 4-0c 感度分析：研究室の OB（最後の調査が14日目）を除いた主要", "",
+               f"群B の OB：{int((ob & (df['group'] == 'B')).sum())}人（最後の調査の日の中央値 {fd.median():.0f}日目）。" if len(fd) else
+               f"群B の OB：{int((ob & (df['group'] == 'B')).sum())}人（最後の調査はまだ）。", "",
+               *md_table(pbo, 2), "",
+               "OB は最後の調査が14日目で、ほかの人（28日目以降）より期間が短い。PSS-J は「最近1か月」を聞くため、"
+               "14日目の値には開始前の期間も入る。主要の結論がこの表でも変わらないかを見る。", "")
+
     if "choice_order" in df.columns:
         bc = df[df["group"].isin(["B", "C"]) & df["choice_order"].isin(["AB", "BA"])]
         if len(bc):
