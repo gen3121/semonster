@@ -1,6 +1,6 @@
-<!doctype html><meta charset="utf-8"><style>
+<!doctype html><html lang="ja"><meta charset="utf-8"><style>
 :root{--bad:#b4442c;--good:#1f6fbf;--ink:#111;--mut:#555}
-body{margin:0;background:#fff;font-family:'BIZ UDPGothic';color:var(--ink);width:1000px;padding:16px;box-sizing:border-box}
+body{margin:0;background:#fff;font-family:'BIZ UDPGothic';color:var(--ink);width:1000px;padding:16px;box-sizing:border-box;word-break:auto-phrase;line-break:strict}
 .wrap{display:grid;grid-template-columns:178px 30px 186px 30px 1fr;align-items:center}
 .col{display:flex;flex-direction:column;align-items:center;text-align:center}
 .ttl{font-size:17px;font-weight:700;margin:6px 0 4px}
@@ -10,13 +10,13 @@ body{margin:0;background:#fff;font-family:'BIZ UDPGothic';color:var(--ink);width
 .app .step{font-size:14px;line-height:1.35;border-radius:6px;background:#eef1f5;padding:5px 4px;margin:5px 0}
 .app .nm{font-size:20px;font-weight:700}
 .lanes{display:flex;flex-direction:column;gap:14px}
-.lane{display:grid;grid-template-columns:1fr 24px 1fr 24px 104px;align-items:center;border:2.5px solid;border-radius:10px;padding:10px 10px 10px 12px;position:relative}
+.lane{display:grid;grid-template-columns:1fr 36px 1fr 36px 104px;align-items:center;border:2.5px solid;border-radius:10px;padding:10px 10px 10px 12px;position:relative}
 .lane.bad{border-color:var(--bad);border-style:dashed}.lane.good{border-color:var(--good)}
 .tag{position:absolute;top:-13px;left:10px;font-size:14px;font-weight:700;color:#fff;padding:2px 10px;border-radius:10px}
 .bad .tag{background:var(--bad)}.good .tag{background:var(--good)}
 .cell{font-size:15px;line-height:1.45}
 .cell b{display:block;font-size:16px;margin-bottom:2px}
-.sm{font-size:28px;text-align:center;color:var(--mut)}
+.sm{font-size:28px;text-align:center;color:var(--mut);padding:0 4px}
 .res{text-align:center;font-size:14px;line-height:1.35;font-weight:700}
 .bad .res{color:var(--bad)}.good .res{color:var(--good)}
 svg{display:block;margin:0 auto}
@@ -50,7 +50,7 @@ svg{display:block;margin:0 auto}
    <div class="res"><svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#b4442c" stroke-width="3" stroke-linecap="round"><circle cx="32" cy="32" r="28"/><path d="M20 26h8M36 26h8"/><path d="M20 30q4 3 8 0M36 30q4 3 8 0" stroke-width="2" opacity=".6"/><path d="M21 47q11-9 22 0"/></svg>バーンアウト<br>(燃え尽き)の<br>おそれ</div>
   </div>
   <div class="lane good"><div class="tag">プランB：提案を取り入れる</div>
-   <div class="cell"><b>小さな変更を試す</b>例：寝る30分前からSNSはお休みモード，今月のグッズ予算を先に決める</div>
+   <div class="cell"><b>小さな変更を試す</b>例：寝る30分前から<br>SNSはお休みモード，<br>今月のグッズ予算を<br>先に決める</div>
    <div class="sm">→</div>
    <div class="cell"><b>楽しさは保ったまま負担が減る</b>毎日の記録と振り返りで変化を確かめる</div>
    <div class="sm">→</div>
