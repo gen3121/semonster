@@ -45,6 +45,11 @@ function copy(mode) {
       await page.waitForTimeout(250);
       await scan();
     }
+    // 提案を選んだときの表示（選んだ数・組み合わせの注意・すべて選ぶ）も確かめる
+    await page.evaluate(() => (location.hash = "future")); await page.waitForTimeout(300);
+    for (const sel of ["#pickThis", "button.seg >> nth=1", "#pickThis", "#pickAll", "#pickAll", "#pickAll"]) {
+      const e = await page.$(sel); if (e) { await e.click().catch(() => {}); await page.waitForTimeout(200); await scan(); }
+    }
     assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
     await ctx.close();
   }
