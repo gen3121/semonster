@@ -177,7 +177,12 @@ def _pin_font(root):
 
 
 def apply_font(prs):
-    """Make every run on every slide, table and chart use FONT explicitly."""
+    """Make every run on every slide, table and chart use FONT explicitly.
+    Masters and layouts too: the template's bullets there name Arial, which shows up in page numbers etc."""
+    for master in prs.slide_masters:
+        _pin_font(master._element)
+        for layout in master.slide_layouts:
+            _pin_font(layout._element)
     for slide in prs.slides:
         _pin_font(slide._element)
         for shape in slide.shapes:
@@ -362,7 +367,7 @@ class Deck:
 
     def assumed(self, s, text="想定値：実データで差し替え"):
         """Marks a slide whose numbers are projections, sitting on the footer band."""
-        return self.pill(s, 5.9, 7.09, 3.05, 0.3, "※ " + text, fill="white", color="pink", size=10, line="pink")
+        return self.pill(s, 5.4, 7.09, 3.8, 0.3, "※ " + text, fill="white", color="pink", size=10, line="pink")
 
     def notes(self, s, text):
         s.notes_slide.notes_text_frame.text = text

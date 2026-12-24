@@ -55,6 +55,7 @@ nB, nC = int(cnt["B"]), int(cnt["C"])
 offered = nB + nC
 n_final = len(tr)
 minors = int((b.Q1 < 18).sum())
+minors_ex = int(((b.Q1 < 18) & (b.exclude == 1)).sum())  # 18歳未満のうち、分析から外した人（2026-12-24 に今井の判断で外した）
 
 due_d, got_d = int(g.due_d.sum()), int(g.nd.sum())
 due_w, got_w = int(g.due_w.sum()), int(g.nw.sum())
@@ -167,10 +168,12 @@ d.table(s, L, 1.6, R - L, [
 ], colw=[2.0, R - L - 2.0], rowh=0.52, size=12.5, first_col_bold=True)
 d.text(s, L, 5.95, R - L, 0.9, [
     dict(t="学生が多く、ジャンルは VTuber・アイドル・バンドに分かれている。推しが3人以上の人が多い", bullet=True, size=13),
-] + ([dict(t=f"[[18歳未満の人が {minors}人いる]]（対象は18歳以上）。扱いを先生に相談したい（最後のスライド）", bullet=True, size=13)] if minors else []),
+] + ([dict(t=(f"[[18歳未満と答えた {minors}人は分析から外した]]（対象は18歳以上）。この表だけは外す前の全員" if minors_ex == minors
+             else f"[[18歳未満の人が {minors}人いる]]（対象は18歳以上）。扱いを先生に相談したい（最後のスライド）"), bullet=True, size=13)] if minors else []),
        margin=(0, 0, 0, 0))
 d.assumed(s, FOOT)
-d.notes(s, "参加者は大学生が中心です。対象年齢は18歳以上ですが、17歳と答えた人が1人いるため、扱いを相談させてください。")
+d.notes(s, "参加者は大学生が中心です。対象年齢は18歳以上ですが、17歳と答えた人が1人いたため、この人は分析から外しました。この表は外す前の全員です。"
+        if minors_ex == minors and minors else "参加者は大学生が中心です。対象年齢は18歳以上ですが、17歳と答えた人が1人いるため、扱いを相談させてください。")
 
 # 6 ---------------------------------------------------------------- 群の分かれ方
 s = d.slide("群の分かれ方：ほとんどの人がプランB を選んだ")
@@ -258,17 +261,17 @@ d.notes(s, "いちばんの課題です。開始の日には答えてくれま�
 
 # 10 ---------------------------------------------------------------- 信頼性
 RES = sys.argv[3] if len(sys.argv) > 3 else None  # analysis.run の出力フォルダ（s1_alpha.csv を使う）
-s = d.slide("尺度のまとまり（開始時、Cronbach の α）")
+s = d.slide("尺度のまとまり（開始時、Cronbach の信頼性係数）")
 if RES and os.path.exists(os.path.join(RES, "s1_alpha.csv")):
     al = pd.read_csv(os.path.join(RES, "s1_alpha.csv"))
-    rows = [["尺度", "n", "α", "95%CI"]] + [[r["尺度"], f"{int(r['n'])}", f"{r['alpha']:.2f}", f"{r['CI下']:.2f}〜{r['CI上']:.2f}"]
+    rows = [["尺度", "n", "信頼性係数", "95%CI"]] + [[r["尺度"], f"{int(r['n'])}", f"{r['alpha']:.2f}", f"{r['CI下']:.2f}〜{r['CI上']:.2f}"]
                                           for _, r in al.iterrows()]
     d.table(s, L, 1.55, 6.0, rows, colw=[3.3, 0.6, 0.8, 1.3], rowh=0.42, size=11.5, align=["l", "c", "c", "c"])
 d.text(s, 6.7, 1.6, R - 6.7, 5.1, [
     dict(t="読み取り", size=14, bold=True, color="navy", after=4),
     dict(t="WHO-5・SHS・充実はまとまりがよい", bullet=True, size=12.5),
     dict(t="PSS-J は .6 を下回り、幅も大きい。短縮版・人数の少なさの影響もある", bullet=True, size=12.5),
-    dict(t="負担の組（2項目）は低いものがある。2項目の α は相関だけで決まるので目安", bullet=True, size=12.5),
+    dict(t="負担の組（2項目）は低いものがある。2項目の信頼性係数は相関だけで決まるので目安", bullet=True, size=12.5),
     dict(t="人数がそろったら、因子分析（CFA）で5つの要素の形を確かめる（今回は計算環境の都合で未実行）", bullet=True, size=12.5),
 ], margin=(0, 0, 0, 0))
 d.assumed(s, FOOT)
@@ -322,14 +325,15 @@ d.text(s, L + 0.2, 1.65, 4.1, 5.1, [
 d.box(s, 5.1, 1.55, R - 5.1, 5.25, fill="pinkL", radius=0.12)
 asks = [dict(t="相談したいこと", size=17, bold=True, color="pink", after=12)]
 if minors:
-    asks.append(dict(t=f"18歳未満と答えた人が {minors}人いる。分析から外すか、同意の取り直しが必要か", bullet=True, size=14, after=12))
+    asks.append(dict(t=(f"18歳未満と答えた {minors}人は分析から外した。記録の削除や倫理委員会への報告が要るか" if minors_ex == minors
+                        else f"18歳未満と答えた人が {minors}人いる。分析から外すか、同意の取り直しが必要か"), bullet=True, size=14, after=12))
 asks += [
     dict(t="群C が少ないときの主な分析を、どう変えるか（事前に決めておきたい）", bullet=True, size=14, after=12),
     dict(t="記録の案内を増やすことは、実験の途中の変更に当たるか", bullet=True, size=14, after=12),
     dict(t="CHIIR の結果（12/15）次第で AHs 2027 に出すか", bullet=True, size=14, after=12),
 ]
 d.text(s, 5.3, 1.65, R - 5.5, 5.1, asks, margin=(0, 0, 0, 0))
-d.notes(s, "すぐに行うことは、LINEの案内の確認と、記録が止まっている人への案内です。相談したいのは、18歳未満の人の扱い、群Cが少ないときの分析の方針、案内を増やすことの扱いです。")
+d.notes(s, "すぐに行うことは、LINEの案内の確認と、記録が止まっている人への案内です。相談したいのは、分析から外した18歳未満の人の記録の扱い、群Cが少ないときの分析の方針、案内を増やすことの扱いです。")
 
 d.save(OUT)
 print("saved", OUT)
