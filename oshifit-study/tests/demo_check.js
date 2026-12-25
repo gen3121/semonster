@@ -46,6 +46,12 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
     assert.deepEqual(got2, ["3", "30", "300", "30", "305"], "毎日のアンケートのお金の欄も、高さが変わっても打てる");
     await ac.close();
   }
+  // 推し活ツアー・リンクのカード（2026-12-25）
+  {
+    const html = fs.readFileSync(path.join(dir, "index.html"), "utf8");
+    assert.ok(/property="og:image" content="https:\/\/oshifit-34941\.web\.app\/og\.png"/.test(html), "リンクを貼ったときの画像を指定");
+    assert.ok(fs.existsSync(path.join(dir, "og.png")), "カードの画像がある");
+  }
   // はじめの画面の動き（2026-12-24）：街をめぐる場面が下に進むと切り替わる。「動きを減らす」では、説明がすべて最初から見える
   {
     const lp = await b.newPage({ viewport: { width: 390, height: 780 } }); const lerr = []; lp.on("pageerror", (e) => lerr.push(e.message));
@@ -72,6 +78,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
     assert.equal(await gp.locator('[data-good="band"]').isDisabled(), false, "7日でハチマキがもらえる");
     assert.equal(await gp.locator('[data-good="gold"]').isDisabled(), true, "28日の金のペンライトはまだ");
     assert.doesNotMatch(await gp.locator("#goods-card").innerText(), /連続/, "連続日数は出さない");
+    assert.ok((await gp.locator("#tour-card .tday.tl").count()) >= 6, "推し活ツアー：答えた日のペンライトが光る");
+    assert.equal(await gp.locator("#tour-card .tday").count(), 28, "推し活ツアーは28日分（千秋楽まで）");
+    assert.doesNotMatch(await gp.locator("#tour-card").innerText(), /連続|途切れ/, "推し活ツアーでも連続日数は出さない");
     assert.ok(await gp.locator("#av-live .gd-light").count(), "アバターにペンライトが付く");
     await gp.locator('[data-good="light"]').click(); await gp.waitForTimeout(300);
     assert.equal(await gp.locator("#av-live .gd-light").count(), 0, "外すとアバターから消える");

@@ -16,7 +16,15 @@
 .sw{appearance:none;aspect-ratio:1/1;border-radius:50%;border:2px solid var(--line2);cursor:pointer;padding:0}
 .sw[aria-pressed="true"]{border:3px solid var(--fg);box-shadow:0 0 0 3px var(--primary)}
 </style></head><body>
-<title>OshiFit 画面試作</title>
+<title>OshiFit｜推し活を、長く楽しく。</title>
+<meta name="description" content="推し活の幸福度とストレスを見える化して、あなたに合った工夫を提案する、大阪工業大学大学院の研究アプリです。">
+<meta property="og:type" content="website"><meta property="og:site_name" content="OshiFit">
+<meta property="og:title" content="OshiFit｜推し活を、長く楽しく。">
+<meta property="og:description" content="推し活の幸福度とストレスを見える化して、あなたに合った工夫を提案する、大学の研究アプリです。">
+<meta property="og:url" content="https://oshifit-34941.web.app/">
+<meta property="og:image" content="https://oshifit-34941.web.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ライブ会場でペンライトを振るファンの後ろ姿と、「推し活を、長く楽しく。」の文字">
+<meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -410,6 +418,24 @@ tr:last-child td{border-bottom:0}
 .av-live .gd-light{transform-box:fill-box;transform-origin:50% 100%;animation:gd-wave 1.6s ease-in-out infinite alternate}
 .av-live .gd-l2{animation-delay:-.8s}
 @keyframes gd-wave{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+.tour-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.tday{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--muted)}
+.tday i{width:10px;height:26px;border-radius:6px;background:#d9dbe6;position:relative}
+.tday i::after{content:"";position:absolute;left:1px;right:1px;bottom:-5px;height:8px;border-radius:2px;background:#3a3f4a}
+.tday.tl i{background:#e6007e;box-shadow:0 0 8px 2px rgba(230,0,126,.5)}
+.tday.tl.ts i{background:#ff9f1a;box-shadow:0 0 8px 2px rgba(255,159,26,.6)}
+.tday.tz i{background:#ffcf33}.tday.tz.tf i{background:#f1e3a8}
+.tday.ts span,.tday.tz span{font-weight:700;color:var(--ink)}
+.tday.tn{color:var(--ink);font-weight:700}.tday.tn i{outline:2px solid var(--ink);outline-offset:2px}
+.tday.tf{opacity:.6}
+.tday span{margin-top:6px;white-space:nowrap}
+.tickets{display:flex;gap:6px;flex-wrap:wrap}
+.ticket{flex:1 1 30%;min-width:84px;display:flex;flex-direction:column;align-items:center;padding:6px 4px;border:1.5px dashed var(--line);border-radius:10px;font-size:11px;color:var(--muted)}
+.ticket b{font-size:12px}
+.ticket.got{border:1.5px solid #ff9f1a;background:#fff4e2;color:var(--ink)}
+.cert{text-align:center;align-items:center;background:linear-gradient(160deg,#fff 0,#fff4fb 100%);border:2px solid var(--primary)}
+.cert h3{margin:0 0 4px}.cert-av{display:flex;justify-content:center;margin:4px 0}
+@media (prefers-reduced-motion:no-preference){.cert-av svg{animation:av-in .7s cubic-bezier(.3,1.6,.5,1) both}}
 .avnote{margin:6px 0 0;text-align:center}.avnote .ph{display:inline-block}
 @keyframes floaty{50%{transform:translate(-14px,8px)}}
 /* 帯 */
@@ -1466,6 +1492,22 @@ function goodsCard(){const n=answeredDays(),got=gotGoods(),p=goodsPref(),next=GO
    ${got.some(g=>g.id==="light")?`<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="xs">ペンライトの色（推しの色に）</span>${LIGHT_C.map((c,i)=>`<button type="button" class="swatch${i===p.color?" on":""}" data-lc="${i}" aria-label="色${i+1}" aria-pressed="${i===p.color}" style="background:${c}"></button>`).join("")}</div>`:""}
    ${next?`<p class="xs">あと<b>${next.d-n}日</b>答えると「${next.name}」がもらえます。</p>`:`<p class="xs">すべてのグッズがそろいました。ありがとうございます。</p>`}</section>`}
 function goodIcon(id,color){const{bg,fg}=goodsSVG([id],color);return`<svg viewBox="${({light:"85 84 50 56",gold:"-5 88 50 56",uchiwa:"0 82 45 56",badge:"72 110 24 24",stage:"15 -10 100 150",band:"33 26 64 30",tiara:"45 16 40 24"})[id]}" width="34" height="34" aria-hidden="true" overflow="visible">${bg}${fg}</svg>`}
+/* 推し活ツアー（2026-12-25、今井の依頼「ゲームのように続けたくなる工夫」）：
+   開始から最後の調査までをライブのツアーに見立てる。答えた日はペンライトが光る。振り返りは「公演」で、答えるとチケットがもらえる。最後の調査は「千秋楽」。
+   答えなかった日は暗いままで、減ったり途切れたりはしない（連続日数は数えない）。答えの中身では差をつけない */
+const doneDays=()=>{const D=new Set(),at=t=>{if(t&&S.decidedAt)D.add(Math.max(1,Math.floor((t-S.decidedAt)/DAY)))};S.daily.forEach(d=>at(d.at));S.weekly.forEach(w=>at(w.at));return D}; // 答えた時刻から「開始から何日目か」を出す（その日の分は1日目に含める）
+function tourCard(){const n=fDay(),D=doneDays(),today=dayNo(),g=grp(),shows=g==="A"?[]:Array.from({length:nCk()},(_,i)=>(i+1)*GAP);
+  const cell=d=>{const lit=D.has(d),show=shows.indexOf(d),fin=d===n,cls=["tday",lit?"tl":"",d===today?"tn":"",d>today?"tf":"",show>=0?"ts":"",fin?"tz":""].join(" ");
+    return`<div class="${cls}" title="${d}日目"><i></i><span>${fin?"千秋楽":show>=0?`公演${show+1}`:d}</span></div>`};
+  const tk=shows.map((d,i)=>{const w=S.weekly[i];return`<div class="ticket${w?" got":""}"><b>第${i+1}公演</b><span>${w?(w.at?ymd(w.at).slice(5).replace("-","/"):"済み"):`${d}日目ごろ`}</span></div>`}).join("");
+  const left=Math.max(0,n-today);
+  return`<section class="card" id="tour-card"><div class="sec"><h3>推し活ツアー</h3><span class="xs muted">${S.final?"完走しました":left?`千秋楽まであと${left}日`:"千秋楽の日です"}</span></div>
+   <p class="xs muted">開始から${n}日目の最後の調査（千秋楽）までを、ライブのツアーに見立てています。答えた日はペンライトが光ります。休んだ日は暗いままで、減ったりはしません。</p>
+   <div class="tour-grid">${Array.from({length:n},(_,i)=>cell(i+1)).join("")}</div>
+   ${tk?`<p class="xs" style="margin:10px 0 4px">振り返り（公演）に答えると、チケットがもらえます</p><div class="tickets">${tk}</div>`:""}</section>`}
+/* 久しぶりに開いた人へ：責めずに「おかえりなさい」と伝える（3日以上あいたとき） */
+function welcomeBack(){const k="oshifit_seen_"+(S.id||"demo");let last=0;try{last=+localStorage.getItem(k)||0;localStorage.setItem(k,String(now()))}catch(e){}
+  return last&&now()-last>=3*DAY&&!S.final&&!dailyDone()?`<p class="callout good" id="welcome-back">おかえりなさい。休んでも大丈夫です。今日のアンケートから、また続けられます。</p>`:""}
 /* 答えたあと：新しくもらえたグッズを知らせる */
 function goodsToast(){const p=goodsPref(),got=gotGoods(),nw=got.filter(g=>g.d>p.seen);if(!nw.length)return false;p.seen=Math.max(...got.map(g=>g.d));saveGoods(p);toast(`推し活グッズ「${nw.map(g=>g.name).join("・")}」をもらいました。ホームのアバターに付いています`);return true}
 /* その日の記録からアバターの表情を決める（2026-12-24）。今日の記録、なければ2日以内の最後の記録。
@@ -2121,7 +2163,7 @@ function finalOpen(){return !!S.decidedAt&&dayNo()>=fDay()&&(grp()==="A"||isOB()
 function canCheck(){return !!S.decidedAt&&grp()!=="A"&&nextNo()<=N_CHECK&&daysToNext()===0&&!finalOpen()}
 function vHome(){if(!S.group)ensureGroup();const sc=S.sc,g=grp(),ps=planIds().map(planById);
   const W=S.weekly,pts=k=>W.map((w,i)=>w[k]==null?null:`${20+i*48},${110-w[k]*0.9}`).filter(Boolean).join(" ");
-  app.innerHTML=header(g==="A"?"群A":`群${g}・${W.length}／${nCk()}回`)+`<main class="stack" style="padding-top:14px">
+  app.innerHTML=header(g==="A"?"群A":`群${g}・${W.length}／${nCk()}回`)+`<main class="stack" style="padding-top:14px">${welcomeBack()}
    <section class="hero"><div class="stack" style="gap:8px"><span class="chip">開始から${dayNo()}日目</span>
     ${g==="A"?`<h2>今の推し活は順調です</h2><p class="xs">今のままの推し活を続けてください。${fDay()}日目にもう一度だけ回答をお願いします。</p>`:`<p class="xs">${g==="B"?`取り組み中の提案（プランB・${ps.length}つ）`:"提示された提案（プランAを選択）"}</p>${ps.map(p=>`<h2 style="font-size:15px">・${esc(planTitle(p))}</h2>`).join("")}`}</div>
     ${(()=>{const d=dayFx(),m=d?d.mood:moodOf(sc),deco=m==="bright"?"<i>♪</i><i>♡</i><i>♪</i>":m==="tired"?"<i>…</i><i>ふぅ</i><i>…</i>":"";
@@ -2130,6 +2172,7 @@ function vHome(){if(!S.group)ensureGroup();const sc=S.sc,g=grp(),ps=planIds().ma
    <section class="card" id="daily-card"><div class="sec"><h3>今日のアンケート</h3><span class="xs muted">毎日・約1分</span></div>
     ${S.final?`<p class="small muted">調査はすべて終わりました。</p>`:dailyDone()?`<p class="small">今日は回答済みです。また明日お願いします。</p>`:`<a class="btn primary block" href="#daily">今日のアンケートに答える（約1分）</a>`}</section>
    ${goodsCard()}
+   ${tourCard()}
    ${g!=="A"?`<section class="card"><div class="sec"><h3>振り返り　全${nCk()}回</h3><span class="xs muted">${GAP}日ごと</span></div>
     ${(()=>{const sm=sumDaily(lastCheckAt(),now());return`<p class="xs muted">前回の振り返りから今日まで：お金 ${sm.yen.toLocaleString("ja-JP")}円・時間 ${f1(sm.min/60)}時間（記録 ${sm.n}日）</p>`})()}
     <div class="rounds">${Array.from({length:nCk()},(_,j)=>j+1).map(i=>`<div><span class="xs muted">${i}回</span><div class="c ${i<=W.length?"done":i===nextNo()?"next":""}">${i<=W.length?"✓":i}</div></div>`).join("")}</div>
@@ -2175,6 +2218,9 @@ function vResult(){if(STUDY&&!S.final)return go("home");if(!S.final){ensureGroup
   const a=S.sc,b=S.final.sc,dw=b.wb-a.wb,db=b.burnout-a.burnout,dp=(b.pss??0)-(a.pss??0);
   const tile=(n,d,unit,higher)=>{const good=higher?d>=0:d<=0;return`<div class="ax ${good?"good":"bad"}"><div class="h"><span>${n}</span></div><div class="v">${Math.abs(r0(d))<1?"ほぼ同じ":`${Math.abs(r0(d))}<small>${unit}${d>0?"上がった":"下がった"}</small>`}</div><p class="xs">${Math.abs(r0(d))<1?"":higher?"高いほど良い":"低いほど良い"}</p></div>`};
   app.innerHTML=header()+`<main class="stack" style="padding-top:14px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><p class="eyebrow view-eyebrow">RESULT</p><h2>${fDay()}日間の結果</h2></div>${S.final.sample?'<span class="chip warn">見本の値で表示中</span>':""}</div>
+   <section class="card cert" id="cert"><p class="eyebrow">COMPLETE</p><h3>推し活ツアー 完走証</h3><div class="cert-av">${avatarG(S.avatar,"bright",96)}</div>
+    <p class="small">${fDay()}日間のツアーを完走しました。<br>答えた日：<b>${answeredDays()}日</b>${grp()!=="A"?`・公演（振り返り）：<b>${S.weekly.length}回</b>`:""}・グッズ：<b>${gotGoods().length}個</b></p>
+    <p class="xs muted">最後まで答えてくださり、ありがとうございました。研究の大切な記録になります。</p></section>
    <section class="card">${radar([{v:FV(a),fill:"var(--faint)",stroke:"var(--faint)",dash:true,op:.05},{v:FV(b),fill:"var(--primary)",stroke:"var(--primary)",dots:true}],FN())}
     <p class="xs muted">灰色の点線＝開始時、青＝最後の調査</p>
     ${outBars([["幸福度（WHO-5）",[a.wb,b.wb],true,52,"高いほど良い"],["ストレス度（PSS-J）",[pss100(a),pss100(b)],false,null,"高いほど負担"],["推し活のストレス（推し疲れ）",[a.burnout,b.burnout],false,null,"高いほど負担"]],["開始時","最後"])}</section>
@@ -2266,7 +2312,7 @@ async function boot(){
     try{const saved=await OFStore.init();if(saved){Object.assign(S,saved);if(S.baselineDone&&!S.sc)S.sc=scores(S.answers)}}
     catch(e){console.error(e);app.innerHTML=`<main class="stack" style="padding-top:40px"><p class="callout bad">サーバーにつながりませんでした。通信を確認して、ページを読み込み直してください。</p></main>`;return}}
   addEventListener("hashchange",render);render()}
-if(!STUDY)window.__OSHIFIT_CHECK={plansFor,scores,big5,combos,predictMulti,PLANS,shrink,personalPred,dayFx,answeredDays,GOODS,goodsToast,seedDays:n=>{for(let i=0;i<n;i++){const t=now()-i*DAY,k=ymd(t);if(!S.daily.some(d=>d.date===k))S.daily.push({date:k,day:1,mood:6,joy:6,at:t})}},addDaily:r=>{S.daily=S.daily.filter(d=>d.date!==todayKey());S.daily.push({date:todayKey(),day:dayNo(),...r,at:now()})}}; // 確認用（展示・編集者用だけ）
+if(!STUDY)window.__OSHIFIT_CHECK={plansFor,scores,big5,combos,predictMulti,PLANS,shrink,personalPred,dayFx,answeredDays,GOODS,goodsToast,seedDays:n=>{if(S.decidedAt)S.decidedAt=Math.min(S.decidedAt,now()-n*DAY);for(let i=0;i<n;i++){const t=now()-i*DAY,k=ymd(t);if(!S.daily.some(d=>d.date===k))S.daily.push({date:k,day:1,mood:6,joy:6,at:t})}},addDaily:r=>{S.daily=S.daily.filter(d=>d.date!==todayKey());S.daily.push({date:todayKey(),day:dayNo(),...r,at:now()})}}; // 確認用（展示・編集者用だけ）
 boot();
 })();
 </script>
