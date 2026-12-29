@@ -21,6 +21,16 @@ assert.equal(R.dueCheck(dec(30), [1, 2, 3, 4, 5, 6].map((i) => ({ at: now - i * 
 assert.equal(R.dueCheck({ group: "C", decidedAt: { toMillis: () => now - 5 * DAY } }, [], cfg, now), 1, "Firestore の時刻（toMillis）も読める");
 assert.deepEqual(R.protocolOf({ gapDays: 5, nChecks: "x", finalDay: 999 }), { ...R.DEF, gapDays: 5 }, "範囲外・型違いの条件は初期値");
 assert.equal(R.dueCheck(dec(4), [], R.protocolOf({ gapDays: 5 }), now), null, "間隔を5日にすれば5日目から");
+// 2026-12-29（日本時間）以降に群が決まった人は、最後の調査を14日目に開く。それより前の人は28日のまま
+{
+  const R0 = require(path.join(__dirname, "..", "public", "reminder_rule.js"));
+  const at = (iso) => ({ group: "B", decidedAt: Date.parse(iso) });
+  assert.equal(R0.isShort(at("2026-12-28T23:59:00+09:00")), false, "12/28 までに始めた人は28日のまま");
+  assert.equal(R0.isShort(at("2026-12-29T00:00:00+09:00")), true, "12/29 から始めた人は14日");
+  assert.equal(R0.isShort({ group: "B", decidedAt: Date.parse("2026-12-10T00:00:00+09:00"), joinRoute: "ob" }), true, "OB はいつ始めても14日");
+  assert.equal(R0.forP(at("2027-01-05T10:00:00+09:00"), R0.DEF).finalDay, 14);
+  assert.equal(R0.forP(at("2026-12-20T10:00:00+09:00"), R0.DEF).finalDay, 28);
+}
 // 研究室の OB（joinRoute "ob"、2026-12-24）：最後の調査が14日目に開くので、そこからは知らせない
 const ob = (d) => ({ ...dec(d), joinRoute: "ob" });
 assert.equal(R.dueCheck(ob(13), [1, 2].map((i) => ({ at: now - (13 - i * 4) * DAY - 5 * DAY })), cfg, now), 3, "OB も13日目までは振り返りを知らせる");

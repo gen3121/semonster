@@ -1900,10 +1900,10 @@ function vStart(){app.className="app land";
      <div class="tiles"><button class="tile" data-go="sec-axes"><span class="en">5 FACTORS</span><b>5つの要素</b>${ARROW}</button><button class="tile alt" data-go="sec-flow"><span class="en">HOW IT WORKS</span><b>進め方</b>${ARROW}</button></div></div></div></section>
    <section class="band axes-band" id="sec-axes">${wave("var(--l-band)")}<div class="in"><div class="sechead"><p class="eyebrow">5 FACTORS → WELL-BEING</p><h2 class="jp-xl">5つの要素が、幸福度とストレスを決める</h2><p class="body">街の5つの場所が、推し活の5つの要素です。この5つの状態から、結果として公園の「幸福度」と「ストレス度」が決まると考えます。どの要素も点数が高いほど良い向きで、60点以上を<b class="tb">青</b>、60点未満を<b class="tr">赤</b>で表示します。</p></div>
      <div class="axcards">${axes.map(a=>`<article class="axcard" id="ax-${a.key}"><div class="arch">${miniSVG(a.key)}</div><span class="no">0${a.no}</span><p class="en small-en">${a.d[0]}</p><h3>${a.name}</h3><p class="small muted">${a.d[1]}</p></article>`).join("")}<article class="axcard result" id="ax-wb"><div class="arch">${miniSVG("wb")}</div><span class="no">→</span><p class="en small-en">RESULT ／ 公園</p><h3>幸福度とストレス度</h3><p class="small muted">5つの要素の結果。幸福度はWHO-5（最近2週間の気分）、ストレス度はPSS-J（最近1か月）で測ります。</p></article></div></div></section>
-   <section class="band flow-band" id="sec-flow">${wave("var(--l-ink)")}<div class="in"><div class="sechead inv"><p class="eyebrow">HOW IT WORKS</p><h2 class="jp-xl">最初の質問と、約28日間の振り返り</h2></div>
+   <section class="band flow-band" id="sec-flow">${wave("var(--l-ink)")}<div class="in"><div class="sechead inv"><p class="eyebrow">HOW IT WORKS</p><h2 class="jp-xl">最初の質問と、約${fDay()}日間の振り返り</h2></div>
      <ol class="flowcards">${[["質問に答える","今の推し活と気分について、約"+BASE_ITEMS.length+"問。選ぶと自動で次の質問へ進みます。"],["アバターを作る","顔の形・髪型・色を選んで、自分に似せた分身を作ります。写真は使いません。"],["5つの要素と幸福度を見る","良いところは青、見直したいところは赤。算出の根拠も見られます。"],["2つの未来を比べる","プランA「現在のままの推し活」と、プランB「最適化された推し活」の、28日後の見込みを並べます。"]].map(([t,d],i)=>`<li><span class="big">0${i+1}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol>
-     <div class="road"><p class="eyebrow">28 DAYS</p><div class="track4">${[0,4,8,12,16,20,24,28].map((d,i)=>`<div class="mile ${i===0?"s":i===7?"f":""}"><span class="dot"></span><b>${i===0?"開始":i===7?"最後の調査":`${i}回目`}</b><span>${i===0?"0日目":i===7?"28日目〜":`${d}日目ごろ`}</span></div>`).join("")}</div>
-     <p class="xs" style="color:var(--ink-muted)">振り返りは前回から${GAP}日以上あけて、${GAP}日ごとに${N_CHECK}回（各約1分）。3回目だけ、最近2週間の気分（WHO-5）も答えます。</p></div></div></section>
+     <div class="road"><p class="eyebrow">${fDay()} DAYS</p><div class="track4">${(()=>{const m=[0,...Array.from({length:nCk()},(_,i)=>(i+1)*GAP),fDay()],L=m.length-1;return m.map((d,i)=>`<div class="mile ${i===0?"s":i===L?"f":""}"><span class="dot"></span><b>${i===0?"開始":i===L?"最後の調査":`${i}回目`}</b><span>${i===0?"0日目":i===L?`${d}日目〜`:`${d}日目ごろ`}</span></div>`).join("")})()}</div>
+     <p class="xs" style="color:var(--ink-muted)">振り返りは前回から${GAP}日以上あけて、${GAP}日ごとに${nCk()}回（各約1分）。3回目だけ、最近2週間の気分（WHO-5）も答えます。</p></div></div></section>
    <section class="band about-band" id="sec-about">${wave("var(--bg)")}<div class="in"><div class="sechead"><p class="eyebrow">ABOUT THE STUDY</p><h2 class="jp-xl">安心して参加してもらうために</h2></div>
      <div class="facts-grid">${[["写真は使わない","アバターは写真を使わず、顔の形や髪型を自分で選んで作ります。"],["メールはログインとお知らせだけに使う","メールアドレスはログインと、振り返りのお知らせ（止めることもできます）だけに使い、回答とは別に管理します。名前は集めません。"],["困ったときは連絡を","わからないことや困ったことがあれば、マイページの問い合わせ先にご連絡ください。"],["参加は自由","参加するかどうかは自由です。途中で答えるのをやめても、成績などの不利益はありません。同意を取り消さない限り、それまでの回答は研究に使います。"]].map(([t,d],i)=>`<div class="fact"><span class="fno">${["AVATAR","PRIVACY","CONTACT","FREE"][i]}</span><h3>${t}</h3><p class="small muted">${d}</p></div>`).join("")}</div></div></section>
    <section class="band join-band" id="sec-join"><div class="in"><div class="joincard"><div class="stack" style="gap:12px"><p class="eyebrow">JOIN</p><h2 class="jp-xl">さっそく、はじめてみる</h2>
@@ -2170,14 +2170,16 @@ let N_CHECK=6,GAP=4,FINAL_DAY=28;   // 初期値。CFG で上書き
    アプリ・質問・分析の表は同じで、join_route と最後の調査の日（final の day）で見分ける。振り返りは14日目までにできる回数だけ */
 const OB_FINAL=window.OSHIFIT_REMINDER?window.OSHIFIT_REMINDER.OB_FINAL_DAY:14;
 const isOB=()=>(S.joinRoute||JOIN_ROUTE)==="ob";
-const fDay=()=>isOB()?OB_FINAL:FINAL_DAY;
-const nCk=()=>isOB()?Math.max(Math.min(N_CHECK,Math.floor((OB_FINAL-1)/GAP)),S.weekly.length):N_CHECK;   // 最後の調査までにできる振り返りの回数（画面の表示だけに使う。判定は N_CHECK のまま）
+const SHORT_FROM=window.OSHIFIT_REMINDER?window.OSHIFIT_REMINDER.SHORT_FROM:Date.parse("2026-12-29T00:00:00+09:00");
+const isShort=()=>isOB()||!STUDY||(S.decidedAt||now())>=SHORT_FROM;   // 体験版（保存しない）は、これから始める人と同じ14日で見せる   // 14日で最後の調査（OB と、2026-12-29 以降に始めた人。reminder_rule.js の isShort と同じ）
+const fDay=()=>isShort()?OB_FINAL:FINAL_DAY;
+const nCk=()=>isShort()?Math.max(Math.min(N_CHECK,Math.floor((OB_FINAL-1)/GAP)),S.weekly.length):N_CHECK;   // 最後の調査までにできる振り返りの回数（画面の表示だけに使う。判定は N_CHECK のまま）
 function dayNo(){return S.decidedAt?Math.floor((now()-S.decidedAt)/DAY):0}
 function nextNo(){return S.weekly.length+1}
 function lastAt(){return S.weekly.length?Math.max(...S.weekly.map(x=>x.at)):S.decidedAt}
 function daysToNext(){return Math.max(0,GAP-Math.floor((now()-lastAt())/DAY))}
 function grp(){return S.group}
-function finalOpen(){return !!S.decidedAt&&dayNo()>=fDay()&&(grp()==="A"||isOB()||S.weekly.length>=N_CHECK||dayNo()>=CFG.finalMaxDay)}
+function finalOpen(){return !!S.decidedAt&&dayNo()>=fDay()&&(grp()==="A"||isShort()||S.weekly.length>=N_CHECK||dayNo()>=CFG.finalMaxDay)}
 function canCheck(){return !!S.decidedAt&&grp()!=="A"&&nextNo()<=N_CHECK&&daysToNext()===0&&!finalOpen()}
 function vHome(){if(!S.group)ensureGroup();const sc=S.sc,g=grp(),ps=planIds().map(planById);
   const W=S.weekly,pts=k=>W.map((w,i)=>w[k]==null?null:`${20+i*48},${110-w[k]*0.9}`).filter(Boolean).join(" ");
