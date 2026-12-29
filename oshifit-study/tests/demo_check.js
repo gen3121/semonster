@@ -56,10 +56,12 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
   {
     const lp = await b.newPage({ viewport: { width: 390, height: 780 } }); const lerr = []; lp.on("pageerror", (e) => lerr.push(e.message));
     await lp.goto("file://" + path.join(dir, "index.html")); await lp.waitForTimeout(400);
-    assert.equal(await lp.locator(".tcap.on").getAttribute("data-k"), "", "はじめは街の全体");
+    assert.equal(await lp.locator(".tcap.on").getAttribute("data-k"), "joy", "はじめは1つめの場所（カードと同じ順）");
+    assert.deepEqual(await lp.$$eval(".tcap", (e) => e.map((x) => x.dataset.k)), await lp.$$eval(".axcard", (e) => e.map((x) => x.id.slice(3))), "めぐる順と番号は、5つの要素のカードと同じ");
+    assert.match(await lp.locator(".hfacts").innerText(), /大学の研究/, "最初の画面に、研究であることと時間を出す");
     const t = await lp.locator("#sec-tour").boundingBox(), y0 = await lp.evaluate(() => scrollY);
-    await lp.evaluate((y) => scrollTo(0, y), y0 + t.y + (t.height - 780) * 2.5 / 7); await lp.waitForTimeout(300);
-    assert.equal(await lp.locator(".tcap.on").getAttribute("data-k"), "compare", "下に進むと2つめの場所（SNS の塔）");
+    await lp.evaluate((y) => scrollTo(0, y), y0 + t.y + (t.height - 780) * 4.5 / 6); await lp.waitForTimeout(300);
+    assert.equal(await lp.locator(".tcap.on").getAttribute("data-k"), "compare", "下に進むと5つめの場所（SNS の塔）");
     assert.equal(await lp.locator("#town-hero .spot").count(), 1, "街の絵にペンライトの光がある");
     const rm = await b.newContext({ reducedMotion: "reduce", viewport: { width: 390, height: 780 } }), rp = await rm.newPage();
     await rp.goto("file://" + path.join(dir, "index.html")); await rp.waitForTimeout(300);
