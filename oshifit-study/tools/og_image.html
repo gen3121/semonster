@@ -1,0 +1,50 @@
+<!-- リンクを貼ったときのカードの画像（public/og.png、1200×630）の元。字体は BIZ UDPゴシック。作り直すときは、この HTML を 1200×630 で開いて画面を写す（2026-12-25） -->
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:"BIZ UDPGothic";}
+svg{display:block}
+</style></head><body><svg id="s" width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const S=document.getElementById("s");let o="";
+const C=["#ff2d95","#2f8bff","#19d48a","#ffb020","#a66bff","#ff4d4d"];
+// 背景：ライブ会場
+o+=`<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1446"/><stop offset=".55" stop-color="#2a1660"/><stop offset="1" stop-color="#120d30"/></linearGradient>
+<radialGradient id="sp" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+<rect width="1200" height="630" fill="url(#bg)"/>`;
+// ステージの光
+[[760,"#ff2d95"],[900,"#ffffff"],[1040,"#2f8bff"]].forEach(([x,c],i)=>o+=`<path d="M${x} -10 L${x-170+i*30} 420 L${x+120+i*20} 420Z" fill="${c}" opacity=".13"/>`);
+// ステージ
+o+=`<rect x="600" y="150" width="600" height="18" fill="#3b2a80"/><rect x="600" y="168" width="600" height="70" fill="#251a5a"/>
+<rect x="760" y="40" width="260" height="110" rx="10" fill="#0d0a24" stroke="#5c48c9" stroke-width="3"/>
+<path d="M890 118 c-26 -17 -31 -32 -20 -43 c9 -9 16 -5 20 3 c4 -8 11 -12 20 -3 c11 11 6 26 -20 43z" fill="#ff2d95"/>`;
+// 紙吹雪・星
+let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+for(let i=0;i<46;i++){const x=620+rnd()*580,y=rnd()*330,c=C[i%6];o+=i%3?`<rect x="${x}" y="${y}" width="7" height="12" rx="2" fill="${c}" transform="rotate(${rnd()*180} ${x} ${y})" opacity=".85"/>`:`<circle cx="${x}" cy="${y}" r="3" fill="#fff" opacity=".7"/>`}
+// 観客（後ろから前へ）
+const H=["#3a2a2a","#6b3f2a","#1f1f2e","#8a5a3a","#2e2440"];
+// 後ろ姿のファン（ステージを見ている）。腕を上げてペンライトを振る
+const fan=(x,y,s,shirt,light,ang,uchiwa,hair,style)=>{let g=`<g transform="translate(${x} ${y}) scale(${s})">`;
+  g+=`<path d="M-30 0 V-34 Q-30 -60 0 -60 Q30 -60 30 -34 V0Z" fill="${shirt}"/>`;
+  if(light){g+=`<path d="M18 -50 Q30 -80 ${18+Math.sin(ang*Math.PI/180)*30} -104" fill="none" stroke="${shirt}" stroke-width="11" stroke-linecap="round"/>`+
+    `<g transform="translate(${18+Math.sin(ang*Math.PI/180)*30} -104) rotate(${ang})"><line x1="0" y1="0" x2="0" y2="-74" stroke="${light}" stroke-width="26" stroke-linecap="round" opacity=".45" filter="url(#gl)"/><line x1="0" y1="-4" x2="0" y2="-72" stroke="${light}" stroke-width="10" stroke-linecap="round"/><line x1="0" y1="-8" x2="0" y2="-68" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".75"/><rect x="-6" y="-6" width="12" height="18" rx="3" fill="#2a2a3a"/></g>`}
+  if(uchiwa){g+=`<path d="M-18 -50 Q-34 -76 -36 -96" fill="none" stroke="${shirt}" stroke-width="11" stroke-linecap="round"/><g transform="translate(-38 -128)"><line x1="0" y1="22" x2="0" y2="40" stroke="#c99400" stroke-width="5"/><circle r="27" fill="#fff"/><path d="M0 13 c-14 -10 -17 -18 -11 -23 c4.5 -4.5 9 -2.2 11 1.2 c2 -3.4 6.5 -5.7 11 -1.2 c6 5 3 13 -11 23z" fill="${uchiwa}"/></g>`}
+  g+=`<ellipse cx="-21" cy="-76" rx="4" ry="6" fill="#e9bb95"/><ellipse cx="21" cy="-76" rx="4" ry="6" fill="#e9bb95"/><circle cx="0" cy="-80" r="22" fill="${hair}"/>`;
+  if(style===1)g+=`<circle cx="0" cy="-104" r="9" fill="${hair}"/>`;          // おだんご
+  if(style===2)g+=`<path d="M-6 -62 Q0 -40 6 -62Z" fill="${hair}"/>`;           // ひとつ結び
+  if(style===3)g+=`<path d="M-24 -78 Q-28 -50 -18 -52 L18 -52 Q28 -50 24 -78Z" fill="${hair}"/>`; // 長い髪
+  return g+`</g>`};
+for(let row=0;row<3;row++){const y=[372,470,600][row],s=[.58,.8,1.08][row],n=[10,8,6][row];
+  for(let i=0;i<n;i++){const x=650+(i+(row%2?.5:0))*(560/n)+rnd()*12,c=C[(i+row*2)%6];
+    o+=fan(x,y,s,["#3a3f8a","#4b2f7a","#2c4f86","#5a2f6a"][(i+row)%4],row===2&&i===2?null:c,(rnd()-.5)*36,row===2&&i===2?"#ff2d95":null,H[(i*3+row)%5],(i+row*2)%4)}}
+// 左の文字の面
+o+=`<rect x="0" y="0" width="600" height="630" fill="#120d30" opacity=".0"/>`;
+o+=`<text x="64" y="118" font-size="30" font-weight="700" fill="#ff7cc0" letter-spacing="2">OSHI-KATSU × WELL-BEING</text>
+<text x="60" y="230" font-size="76" font-weight="700" fill="#fff">推し活を、</text>
+<text x="60" y="326" font-size="76" font-weight="700" fill="#fff">長く楽しく。</text>
+<text x="64" y="398" font-size="25" fill="#d9d4ff">幸福度とストレスを見える化して、</text>
+<text x="64" y="436" font-size="25" fill="#d9d4ff">あなたに合った工夫を提案する研究アプリ</text>
+<rect x="60" y="486" width="280" height="76" rx="38" fill="#ff2d95"/><rect x="70" y="512" width="8" height="26" rx="3" fill="#fff"/>
+<text x="92" y="537" font-size="38" font-weight="700" fill="#fff">OshiFit</text>
+<text x="362" y="520" font-size="20" fill="#b9b2e8">大阪工業大学大学院</text><text x="362" y="548" font-size="20" fill="#b9b2e8">情報科学研究科</text>`;
+S.innerHTML=o;
+</script></body></html>

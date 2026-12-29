@@ -16,7 +16,15 @@
 .sw{appearance:none;aspect-ratio:1/1;border-radius:50%;border:2px solid var(--line2);cursor:pointer;padding:0}
 .sw[aria-pressed="true"]{border:3px solid var(--fg);box-shadow:0 0 0 3px var(--primary)}
 </style></head><body>
-<title>OshiFit 画面試作</title>
+<title>OshiFit｜推し活を、長く楽しく。</title>
+<meta name="description" content="推し活の幸福度とストレスを見える化して、あなたに合った工夫を提案する、大阪工業大学大学院の研究アプリです。">
+<meta property="og:type" content="website"><meta property="og:site_name" content="OshiFit">
+<meta property="og:title" content="OshiFit｜推し活を、長く楽しく。">
+<meta property="og:description" content="推し活の幸福度とストレスを見える化して、あなたに合った工夫を提案する、大学の研究アプリです。">
+<meta property="og:url" content="https://oshifit-34941.web.app/">
+<meta property="og:image" content="https://oshifit-34941.web.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ライブ会場でペンライトを振るファンの後ろ姿と、「推し活を、長く楽しく。」の文字">
+<meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -327,7 +335,7 @@ tr:last-child td{border-bottom:0}
 .town{display:block;width:100%;height:auto}
 .lhero{overflow:hidden;overflow:clip}
 .hero-copy{display:flex;flex-direction:column;gap:14px;padding:4px 0 36px}
-.lhero .display{font-size:clamp(52px,19vw,190px)}
+.lhero .display{font-size:clamp(52px,17vw,190px)}
 @media (max-width:899px){.town-wrap{width:136%;margin-left:-18%;margin-right:0}}
 .lhero .lead2{font-size:14px;line-height:1.9;color:var(--muted);max-width:30em;margin:0}
 .motto{margin:4px 0 0;font:900 clamp(20px,5.2vw,30px)/1.5 "Zen Kaku Gothic New",var(--head);letter-spacing:.06em}
@@ -355,6 +363,46 @@ tr:last-child td{border-bottom:0}
 @keyframes t-drift{to{transform:translateX(40px)}}
 .town .t-flap{animation:t-flap .7s ease-in-out infinite alternate}
 @keyframes t-flap{to{transform:translateY(-3px)}}
+/* ① ペンライトの光（明るい画面のまま、まわりを少しだけ落とす） */
+.town-wrap{position:relative}
+.spot{position:absolute;inset:0;pointer-events:none;--x:50%;--y:45%;--c:#e6007e;
+  background:radial-gradient(circle at var(--x) var(--y),color-mix(in srgb,var(--c) 22%,transparent) 0,color-mix(in srgb,var(--c) 8%,transparent) 70px,transparent 120px),
+             radial-gradient(circle at var(--x) var(--y),transparent 0 110px,rgba(20,26,48,.10) 220px);
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 52%,#000 62%,transparent 100%)}
+@media (max-width:899px){.spot{background:radial-gradient(circle at var(--x) var(--y),color-mix(in srgb,var(--c) 22%,transparent) 0,color-mix(in srgb,var(--c) 8%,transparent) 50px,transparent 90px),radial-gradient(circle at var(--x) var(--y),transparent 0 80px,rgba(20,26,48,.10) 170px)}}
+.town [data-act].lit{animation:t-hop .42s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(230,0,126,.55))}
+@media (prefers-reduced-motion:reduce){.spot{display:none}}
+/* ② 街をめぐる */
+.tour{position:relative;height:calc(100vh + 6*30vh);height:calc(100svh + 6*30svh);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)))}
+.tour-stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-rows:1fr auto;background:var(--bg)}
+.tour-view{position:relative;overflow:hidden}
+.tour-view svg{position:absolute;inset:0;width:100%;height:100%;transform-origin:0 0;transition:transform .9s cubic-bezier(.65,0,.25,1)}
+.tour-cap{position:relative;padding:14px 72px calc(22px + env(safe-area-inset-bottom,0px)) 20px;max-width:720px;margin:0 auto;width:100%;min-height:128px}
+.tcap{position:absolute;inset:14px 72px auto 20px;display:flex;flex-direction:column;gap:6px;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+.tcap.on{opacity:1;transform:none}
+.tcap b{font:900 clamp(18px,4.6vw,26px)/1.4 "Zen Kaku Gothic New",var(--head)}
+.tcap span{font-size:14px;line-height:1.8;color:var(--muted)}
+.tdots{position:absolute;right:20px;top:-22px;display:flex;gap:6px}.tdots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .3s,transform .3s}.tdots i.on{background:var(--primary);transform:scale(1.3)}
+.app.land{--act:#e6007e;--act-h:#b8005f}
+.land .btn.primary{background:var(--act);border-color:var(--act);color:#fff}
+.land .btn.primary:hover{background:var(--act-h);border-color:var(--act-h)}
+.land .btn.primary:focus-visible,.joinbar:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.land .totop{background:var(--card);color:var(--fg)}
+.land .tile{background:var(--card);color:var(--fg);border:1.5px solid var(--fg);box-shadow:0 8px 0 var(--fg)}
+.land .tile:hover{box-shadow:0 5px 0 var(--fg)}
+.hfacts{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 0;padding:0;font-size:13px;line-height:1.4}
+.hfacts>*{padding:5px 10px;border:1.5px solid var(--fg);border-radius:999px;background:var(--card)}
+.hfacts b{background:var(--fg);color:var(--card)}
+.joinbar{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:21;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;border-radius:999px;background:var(--act);color:#fff;text-decoration:none;font:900 17px "Zen Kaku Gothic New",var(--head);border:1.5px solid var(--fg);box-shadow:0 4px 0 var(--fg)}
+.joinbar span{display:flex;flex-direction:column;line-height:1.25}
+.joinbar small{font:400 11.5px var(--sans);opacity:.95}
+.joinbar[hidden]{display:none}
+@media (max-width:899px){.land .totop{display:none}.tour-cap{min-height:calc(160px + env(safe-area-inset-bottom,0px));padding-right:20px}.tcap{inset:14px 20px auto}.lfoot{padding-bottom:84px}}
+@media (min-width:900px){.joinbar{display:none!important}}
+.tour.still{height:auto}.tour.still .tour-stick{position:static;height:auto;display:block}.tour.still .tour-view{height:60vh}.tour.still .tour-cap{min-height:0}.tour.still .tcap{position:static;opacity:1;transform:none;margin-bottom:14px}
+/* ③ ふわっと出る */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease-out var(--d,0ms),transform .7s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
 /* ホームのアバター：開いたときに出てきて、その日の記録で動きが変わる */
 .av-live{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .av-live .av-body>svg{display:block;transform-origin:50% 100%;animation:av-in .7s cubic-bezier(.3,1.6,.5,1) both}
@@ -386,6 +434,24 @@ tr:last-child td{border-bottom:0}
 .av-live .gd-light{transform-box:fill-box;transform-origin:50% 100%;animation:gd-wave 1.6s ease-in-out infinite alternate}
 .av-live .gd-l2{animation-delay:-.8s}
 @keyframes gd-wave{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+.tour-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.tday{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--muted)}
+.tday i{width:10px;height:26px;border-radius:6px;background:#d9dbe6;position:relative}
+.tday i::after{content:"";position:absolute;left:1px;right:1px;bottom:-5px;height:8px;border-radius:2px;background:#3a3f4a}
+.tday.tl i{background:#e6007e;box-shadow:0 0 8px 2px rgba(230,0,126,.5)}
+.tday.tl.ts i{background:#ff9f1a;box-shadow:0 0 8px 2px rgba(255,159,26,.6)}
+.tday.tz i{background:#ffcf33}.tday.tz.tf i{background:#f1e3a8}
+.tday.ts span,.tday.tz span{font-weight:700;color:var(--ink)}
+.tday.tn{color:var(--ink);font-weight:700}.tday.tn i{outline:2px solid var(--ink);outline-offset:2px}
+.tday.tf{opacity:.6}
+.tday span{margin-top:6px;white-space:nowrap}
+.tickets{display:flex;gap:6px;flex-wrap:wrap}
+.ticket{flex:1 1 30%;min-width:84px;display:flex;flex-direction:column;align-items:center;padding:6px 4px;border:1.5px dashed var(--line);border-radius:10px;font-size:11px;color:var(--muted)}
+.ticket b{font-size:12px}
+.ticket.got{border:1.5px solid #ff9f1a;background:#fff4e2;color:var(--ink)}
+.cert{text-align:center;align-items:center;background:linear-gradient(160deg,#fff 0,#fff4fb 100%);border:2px solid var(--primary)}
+.cert h3{margin:0 0 4px}.cert-av{display:flex;justify-content:center;margin:4px 0}
+@media (prefers-reduced-motion:no-preference){.cert-av svg{animation:av-in .7s cubic-bezier(.3,1.6,.5,1) both}}
 .avnote{margin:6px 0 0;text-align:center}.avnote .ph{display:inline-block}
 @keyframes floaty{50%{transform:translate(-14px,8px)}}
 /* 帯 */
@@ -414,7 +480,7 @@ tr:last-child td{border-bottom:0}
 .axcard .no{position:absolute;top:14px;left:18px;font:400 30px var(--display);color:var(--primary)}
 .small-en{font:700 11px var(--en);letter-spacing:.12em;color:var(--faint);margin:0}
 .axcard.result{border-color:var(--primary);box-shadow:0 6px 0 var(--primary)}
-.axcard.result .no{color:var(--bad)}
+.axcard.result .no{color:var(--fg)}
 .axcard h3{font:900 20px "Zen Kaku Gothic New",var(--head)}
 .flow-band{background:var(--l-ink);color:#e2e8f0}
 .flowcards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -1442,6 +1508,22 @@ function goodsCard(){const n=answeredDays(),got=gotGoods(),p=goodsPref(),next=GO
    ${got.some(g=>g.id==="light")?`<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="xs">ペンライトの色（推しの色に）</span>${LIGHT_C.map((c,i)=>`<button type="button" class="swatch${i===p.color?" on":""}" data-lc="${i}" aria-label="色${i+1}" aria-pressed="${i===p.color}" style="background:${c}"></button>`).join("")}</div>`:""}
    ${next?`<p class="xs">あと<b>${next.d-n}日</b>答えると「${next.name}」がもらえます。</p>`:`<p class="xs">すべてのグッズがそろいました。ありがとうございます。</p>`}</section>`}
 function goodIcon(id,color){const{bg,fg}=goodsSVG([id],color);return`<svg viewBox="${({light:"85 84 50 56",gold:"-5 88 50 56",uchiwa:"0 82 45 56",badge:"72 110 24 24",stage:"15 -10 100 150",band:"33 26 64 30",tiara:"45 16 40 24"})[id]}" width="34" height="34" aria-hidden="true" overflow="visible">${bg}${fg}</svg>`}
+/* 推し活ツアー（2026-12-25、今井の依頼「ゲームのように続けたくなる工夫」）：
+   開始から最後の調査までをライブのツアーに見立てる。答えた日はペンライトが光る。振り返りは「公演」で、答えるとチケットがもらえる。最後の調査は「千秋楽」。
+   答えなかった日は暗いままで、減ったり途切れたりはしない（連続日数は数えない）。答えの中身では差をつけない */
+const doneDays=()=>{const D=new Set(),at=t=>{if(t&&S.decidedAt)D.add(Math.max(1,Math.floor((t-S.decidedAt)/DAY)))};S.daily.forEach(d=>at(d.at));S.weekly.forEach(w=>at(w.at));return D}; // 答えた時刻から「開始から何日目か」を出す（その日の分は1日目に含める）
+function tourCard(){const n=fDay(),D=doneDays(),today=dayNo(),g=grp(),shows=g==="A"?[]:Array.from({length:nCk()},(_,i)=>(i+1)*GAP);
+  const cell=d=>{const lit=D.has(d),show=shows.indexOf(d),fin=d===n,cls=["tday",lit?"tl":"",d===today?"tn":"",d>today?"tf":"",show>=0?"ts":"",fin?"tz":""].join(" ");
+    return`<div class="${cls}" title="${d}日目"><i></i><span>${fin?"千秋楽":show>=0?`公演${show+1}`:d}</span></div>`};
+  const tk=shows.map((d,i)=>{const w=S.weekly[i];return`<div class="ticket${w?" got":""}"><b>第${i+1}公演</b><span>${w?(w.at?ymd(w.at).slice(5).replace("-","/"):"済み"):`${d}日目ごろ`}</span></div>`}).join("");
+  const left=Math.max(0,n-today);
+  return`<section class="card" id="tour-card"><div class="sec"><h3>推し活ツアー</h3><span class="xs muted">${S.final?"完走しました":left?`千秋楽まであと${left}日`:"千秋楽の日です"}</span></div>
+   <p class="xs muted">開始から${n}日目の最後の調査（千秋楽）までを、ライブのツアーに見立てています。答えた日はペンライトが光ります。休んだ日は暗いままで、減ったりはしません。</p>
+   <div class="tour-grid">${Array.from({length:n},(_,i)=>cell(i+1)).join("")}</div>
+   ${tk?`<p class="xs" style="margin:10px 0 4px">振り返り（公演）に答えると、チケットがもらえます</p><div class="tickets">${tk}</div>`:""}</section>`}
+/* 久しぶりに開いた人へ：責めずに「おかえりなさい」と伝える（3日以上あいたとき） */
+function welcomeBack(){const k="oshifit_seen_"+(S.id||"demo");let last=0;try{last=+localStorage.getItem(k)||0;localStorage.setItem(k,String(now()))}catch(e){}
+  return last&&now()-last>=3*DAY&&!S.final&&!dailyDone()?`<p class="callout good" id="welcome-back">おかえりなさい。休んでも大丈夫です。今日のアンケートから、また続けられます。</p>`:""}
 /* 答えたあと：新しくもらえたグッズを知らせる */
 function goodsToast(){const p=goodsPref(),got=gotGoods(),nw=got.filter(g=>g.d>p.seen);if(!nw.length)return false;p.seen=Math.max(...got.map(g=>g.d));saveGoods(p);toast(`推し活グッズ「${nw.map(g=>g.name).join("・")}」をもらいました。ホームのアバターに付いています`);return true}
 /* その日の記録からアバターの表情を決める（2026-12-24）。今日の記録、なければ2日以内の最後の記録。
@@ -1734,10 +1816,10 @@ function townSVG(){
     K.box(6.5,6.4,10,7,.2,1,{left:"var(--il-amber)",right:"var(--il-amber)",top:"var(--il-amber)"});
     K.pin(10,6,13.5,"推し活の充実","joy")});
   at(10,15,()=>{const C=["var(--il-blue)","var(--il-red)","var(--il-green)","var(--il-amber)","var(--il-blue)","var(--il-red)","var(--il-amber)"];
-    [[5,13.6],[7.2,14.6],[9.4,13.5],[11.6,14.7],[13.8,13.6],[6.4,16.2],[12.6,16.3]].forEach(([x,y],i)=>{K.add(`<g class="t-hop" style="animation-delay:-${(i*.27).toFixed(2)}s">`);K.person(x,y,0,C[i],["#2170e4","#ff5a7a","#00c27a","#ffb020"][i%4],i%2,false);K.add("</g>")});
+    [[5,13.6],[7.2,14.6],[9.4,13.5],[11.6,14.7],[13.8,13.6],[6.4,16.2],[12.6,16.3]].forEach(([x,y],i)=>{K.add(`<g class="t-hop" data-act style="animation-delay:-${(i*.27).toFixed(2)}s">`);K.person(x,y,0,C[i],["#2170e4","#ff5a7a","#00c27a","#ffb020"][i%4],i%2,false);K.add("</g>")});
     const[a,b]=K.P(10,6,11.5);[[-30,0,"var(--il-pink)",0],[24,-6,"var(--il-amber)",1.1],[-6,-10,"var(--il-pink)",2.2]].forEach(([dx,dy,c,d])=>K.add(HEART(a+dx,b+dy,c,"t-up",d)))});
   // SNS を見ている人：スマホからハートが上がる
-  at(22,9,()=>{K.add(fan(22,9,"var(--il-green)","phone",0));const[a,b]=K.P(22,9,0);[0,1.2,2.4].forEach((d,i)=>K.add(HEART(a+10+i*4,b-40,i===1?"var(--il-amber)":"var(--il-pink)","t-up",d)))});
+  at(22,9,()=>{K.add(`<g data-act>${fan(22,9,"var(--il-green)","phone",0)}</g>`);const[a,b]=K.P(22,9,0);[0,1.2,2.4].forEach((d,i)=>K.add(HEART(a+10+i*4,b-40,i===1?"var(--il-amber)":"var(--il-pink)","t-up",d)))});
   // 2 SNSの塔（SNS・比較）
   at(23,5,()=>{K.box(20,3,0,4.2,3.2,15,{right:"var(--il-ink)"});K.onX(24.2,3.45,1.5,2.3,12,"var(--il-blue)");
     [[3.8,11],[4.4,8.6],[3.8,6.2]].forEach(([y,z],i)=>K.onX(24.2,y,z,1.5,1.6,i===1?"var(--il-amber)":"var(--il-white)"));
@@ -1747,7 +1829,7 @@ function townSVG(){
     for(let i=0;i<8;i++)K.poly([[30+i,11,4.4],[31+i,11,4.4],[31+i,12.6,3.6],[30+i,12.6,3.6]],i%2?"var(--il-white)":"var(--il-red)");
     K.box(31,6,6,6,.4,2,{left:"var(--il-amber)",right:"var(--il-amber)",top:"var(--il-amber)"})});
   // グッズを買って歩く人
-  at(33,15,()=>{const[a0,b0]=K.P(29.5,15,0),[a1,b1]=K.P(37,15,0);K.add(`<g class="t-walk" style="--dx:${(a1-a0).toFixed(1)}px;--dy:${(b1-b0).toFixed(1)}px"><g class="t-step">${fan(29.5,15,"var(--il-blue)","bag",0)}</g></g>`)});
+  at(33,15,()=>{const[a0,b0]=K.P(29.5,15,0),[a1,b1]=K.P(37,15,0);K.add(`<g class="t-walk" style="--dx:${(a1-a0).toFixed(1)}px;--dy:${(b1-b0).toFixed(1)}px"><g class="t-step" data-act>${fan(29.5,15,"var(--il-blue)","bag",0)}</g></g>`)});
   // 4 時計の塔（義務感：時間の使い方）
   at(20,15,()=>{K.box(18.6,13.2,0,3,3,11,{});K.circleY(16.2,20.1,8.6,1.05,"var(--il-white)");
     const[a,b]=K.P(20.1,16.2,8.6);K.add(`<path d="M${a} ${b} l0 -8 M${a} ${b} l6 2" stroke-width="2"/>`);K.pyramid(18.6,13.2,11,3,3,3.2,"var(--il-red)")});
@@ -1763,18 +1845,18 @@ function townSVG(){
     K.pin(16,26,10,"お金","money")});
   // 7 カフェ（仲間・人間関係）
   at(33,26,()=>{K.box(30,23.5,0,6,5,4.4,{});for(let i=0;i<6;i++)K.poly([[30+i,28.5,3.8],[31+i,28.5,3.8],[31+i,30,3],[30+i,30,3]],i%2?"var(--il-white)":"var(--il-green)");K.onY(28.5,31,0,1.6,2.8,"var(--il-blue2)");
-    K.person(32.2,31.6,0,"var(--il-blue)",null,0,false);K.person(35,32.6,0,"var(--il-red)",null,1,false);
+    K.add("<g data-act>");K.person(32.2,31.6,0,"var(--il-blue)",null,0,false);K.add("</g><g data-act>");K.person(35,32.6,0,"var(--il-red)",null,1,false);K.add("</g>");
     const[a,b]=K.P(33.6,31.8,4.4);K.add(`<g class="bob"><rect x="${a-14}" y="${b-16}" width="28" height="20" rx="8" fill="var(--il-white)"/><path d="M${a} ${b+0} l-3 6 l8 -6" fill="var(--il-white)"/><path d="M${a} ${b-2.5} c-6 -4 -7 -7.5 -4.5 -10 c2 -2 3.6 -1.2 4.5 .6 c.9 -1.8 2.5 -2.6 4.5 -.6 c2.5 2.5 1.5 6 -4.5 10z" fill="var(--il-pink)" stroke="none"/></g>`);
     K.pin(31,24,8.5,"義務感・人間関係","duty")});
   // 8 公園（幸福度）
   at(13,35,()=>{[[4,32.5,1],[8,36.5,.9],[19.5,33,1.1]].forEach(([x,y,s])=>K.tree(x,y,s));K.cone(15.5,32.2,.8);
-    K.box(10.5,35,0,4,1.2,.8,{top:"var(--il-amber)"});K.person(11.6,35.4,.8,"var(--il-green)",null,0,true);K.person(13.4,35.4,.8,"var(--il-amber)",null,1,true);
+    K.box(10.5,35,0,4,1.2,.8,{top:"var(--il-amber)"});K.add("<g data-act>");K.person(11.6,35.4,.8,"var(--il-green)",null,0,true);K.person(13.4,35.4,.8,"var(--il-amber)",null,1,true);K.add("</g>");
     {const[a,b]=K.P(12.5,35.4,4);[0,1.6].forEach(d=>K.add(HEART(a,b,"var(--il-pink)","t-up",d)))}
     K.pin(12,34,5.5,"幸福度（結果）","wb")});
   // 遠征バス
   at(27,30,()=>{K.box(25.2,27,0,2.4,6,2.6,{left:"var(--il-blue)",right:"var(--il-blue)",top:"var(--il-white)"});for(let i=0;i<4;i++)K.onX(27.6,27.6+i*1.3,1.3,.9,.9,"var(--il-white)")});
   // 遠征に出かける人（スーツケース）
-  at(23.4,35.6,()=>{K.add(`<g class="t-flap">${fan(23.4,35.6,"var(--il-red)","case",1)}</g>`)});
+  at(23.4,35.6,()=>{K.add(`<g class="t-flap" data-act>${fan(23.4,35.6,"var(--il-red)","case",1)}</g>`)});
   // 木
   at(2,15,()=>{K.cone(1.6,14.4,.9);K.tree(1.8,17.2,.8)});at(30,2,()=>{K.tree(28.6,1.6,.8);K.cone(39,2,.8)});at(38,15,()=>{K.tree(38.4,14.6,.9);K.cone(36.3,15.6,.7)});at(37,37,()=>{K.tree(37.2,36,.8)});
   O.sort((a,b)=>a.k-b.k).forEach(o=>o.fn());
@@ -1806,9 +1888,11 @@ function vStart(){app.className="app land";
   app.innerHTML=`<header class="lnav"><div class="in"><button class="logo" id="logo" aria-label="OshiFit"><i aria-hidden="true"></i>OshiFit</button>
      <nav class="pillnav" aria-label="ページ内"><button data-go="sec-axes">5つの要素</button><button data-go="sec-flow">進め方</button><button data-go="sec-about">研究について</button></nav>
      <button class="btn primary pill" data-go="sec-join">参加する${ARROW}</button></div></header>${editbar()}
-   <section class="lhero"><div class="town-wrap">${townSVG()}</div>
+   <section class="lhero"><div class="town-wrap" id="town-hero">${townSVG()}<div class="spot" aria-hidden="true"></div></div>
      <div class="hero-copy"><p class="eyebrow">OSHI-KATSU × WELL-BEING</p><h1 class="display" aria-label="LOVE LONG"><span>LOVE</span><span>LONG</span></h1>
-     <p class="motto">OshiFitで推し活を<br class="sp">持続可能に！</p><p class="lead2">好きな気持ちを長く続けるための、推し活のセルフチェックと小さな工夫。大学の研究アプリです。</p></div></section>
+     <p class="motto">OshiFitで推し活を<br class="sp">持続可能に！</p><p class="hfacts"><b>大学の研究</b><span>最初に約${Math.max(8,Math.round(BASE_ITEMS.length*10/60))}分</span><span>そのあと約${fDay()}日間・毎日1分</span></p><p class="lead2">好きな気持ちを長く続けるための、推し活のセルフチェックと小さな工夫。大学の研究アプリです。</p></div></section>
+   <section class="tour" id="sec-tour" aria-label="推し活の街をめぐる"><div class="tour-stick"><div class="tour-view">${townSVG()}</div>
+     <div class="tour-cap">${[...[...axes.map(a=>a.key),"wb"].map((k,i)=>{const a=SC.axes.find(x=>x.key===k),d=AXDESC[k];return[k,`${k==="wb"?"→":"0"+(i+1)} ${d[0]}：${a?a.name:""}`,d[1]]})].map(([k,h,t],i)=>`<div class="tcap${i?"":" on"}" data-k="${k}"><b>${h}</b><span>${t}</span></div>`).join("")}<div class="tdots" aria-hidden="true">${Array.from({length:6},(_,i)=>`<i${i?"":' class="on"'}></i>`).join("")}</div></div></div></section>
    <section class="band message"><div class="in"><div class="msg-grid"><div class="stack" style="gap:18px">
      <h2 class="jp-xl">好きな気持ちを、<br>すり減らさないために。</h2>
      <p class="body">推し活は、毎日を明るくしてくれます。一方で、グッズや遠征のお金、夜ふかし、SNSでのほかの人との比較、「行かなきゃ」という義務感で、知らないうちに疲れてしまうこともあります。</p>
@@ -1817,7 +1901,7 @@ function vStart(){app.className="app land";
    <section class="band axes-band" id="sec-axes">${wave("var(--l-band)")}<div class="in"><div class="sechead"><p class="eyebrow">5 FACTORS → WELL-BEING</p><h2 class="jp-xl">5つの要素が、幸福度とストレスを決める</h2><p class="body">街の5つの場所が、推し活の5つの要素です。この5つの状態から、結果として公園の「幸福度」と「ストレス度」が決まると考えます。どの要素も点数が高いほど良い向きで、60点以上を<b class="tb">青</b>、60点未満を<b class="tr">赤</b>で表示します。</p></div>
      <div class="axcards">${axes.map(a=>`<article class="axcard" id="ax-${a.key}"><div class="arch">${miniSVG(a.key)}</div><span class="no">0${a.no}</span><p class="en small-en">${a.d[0]}</p><h3>${a.name}</h3><p class="small muted">${a.d[1]}</p></article>`).join("")}<article class="axcard result" id="ax-wb"><div class="arch">${miniSVG("wb")}</div><span class="no">→</span><p class="en small-en">RESULT ／ 公園</p><h3>幸福度とストレス度</h3><p class="small muted">5つの要素の結果。幸福度はWHO-5（最近2週間の気分）、ストレス度はPSS-J（最近1か月）で測ります。</p></article></div></div></section>
    <section class="band flow-band" id="sec-flow">${wave("var(--l-ink)")}<div class="in"><div class="sechead inv"><p class="eyebrow">HOW IT WORKS</p><h2 class="jp-xl">最初の質問と、約28日間の振り返り</h2></div>
-     <ol class="flowcards">${[["質問に答える","今の推し活と気分について、約"+BASE_ITEMS.length+"問。選ぶと自動で次の質問へ進みます。"],["アバターを作る","顔の形・髪型・色を選んで、自分に似せた分身を作ります。写真は使いません。"],["6つの軸を見る","良いところは青、見直したいところは赤。算出の根拠も見られます。"],["2つの未来を比べる","プランA「現在のままの推し活」と、プランB「最適化された推し活」の、28日後の見込みを並べます。"]].map(([t,d],i)=>`<li><span class="big">0${i+1}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol>
+     <ol class="flowcards">${[["質問に答える","今の推し活と気分について、約"+BASE_ITEMS.length+"問。選ぶと自動で次の質問へ進みます。"],["アバターを作る","顔の形・髪型・色を選んで、自分に似せた分身を作ります。写真は使いません。"],["5つの要素と幸福度を見る","良いところは青、見直したいところは赤。算出の根拠も見られます。"],["2つの未来を比べる","プランA「現在のままの推し活」と、プランB「最適化された推し活」の、28日後の見込みを並べます。"]].map(([t,d],i)=>`<li><span class="big">0${i+1}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol>
      <div class="road"><p class="eyebrow">28 DAYS</p><div class="track4">${[0,4,8,12,16,20,24,28].map((d,i)=>`<div class="mile ${i===0?"s":i===7?"f":""}"><span class="dot"></span><b>${i===0?"開始":i===7?"最後の調査":`${i}回目`}</b><span>${i===0?"0日目":i===7?"28日目〜":`${d}日目ごろ`}</span></div>`).join("")}</div>
      <p class="xs" style="color:var(--ink-muted)">振り返りは前回から${GAP}日以上あけて、${GAP}日ごとに${N_CHECK}回（各約1分）。3回目だけ、最近2週間の気分（WHO-5）も答えます。</p></div></div></section>
    <section class="band about-band" id="sec-about">${wave("var(--bg)")}<div class="in"><div class="sechead"><p class="eyebrow">ABOUT THE STUDY</p><h2 class="jp-xl">安心して参加してもらうために</h2></div>
@@ -1827,13 +1911,56 @@ function vStart(){app.className="app land";
        <div class="row" style="flex-wrap:wrap;gap:10px"><a class="btn primary pill big" id="go" href="#signup">新規登録してはじめる${ARROW}</a><a class="btn pill big" id="to-login" href="#login">ログイン</a></div></div><div class="joinart">${miniSVG("home")}</div></div></div></section>
    <footer class="lfoot">${wave("var(--l-ink)")}<div class="in"><div class="fgrid"><div><p class="display sm">OshiFit</p><p class="small">OshiFitで推し活を持続可能に！</p></div>
      <div class="small"><b>大阪工業大学大学院 情報科学研究科</b><br>倫理審査 承認済みの研究です<br>問い合わせ先：<span class="mono">m1m02530106@oit.ac.jp</span></div></div><p class="xs" style="color:var(--ink-muted)">© 2026 OshiFit 研究プロジェクト</p></div></footer>
-   <button class="totop" id="totop" aria-label="ページの先頭へ" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+   <a class="joinbar" id="joinbar" href="#signup" hidden><span>参加する<small>最初に約${Math.max(8,Math.round(BASE_ITEMS.length*10/60))}分・そのあと毎日1分</small></span>${ARROW}</a><button class="totop" id="totop" aria-label="ページの先頭へ" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   const to=id=>{const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
   app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>to(b.dataset.go));
   app.querySelectorAll(".pin").forEach(p=>{const g=()=>{to("sec-axes");const c=document.getElementById("ax-"+p.dataset.ax);if(c){c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1600)}};p.onclick=g;p.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();g()}}});
   $("#totop").onclick=()=>scrollTo({top:0,behavior:"smooth"});
-  const tt=$("#totop"),ln=document.querySelector(".lnav");onscroll=()=>{if(tt.isConnected)tt.hidden=scrollY<500;if(ln&&ln.isConnected)ln.classList.toggle("scrolled",scrollY>40)};
+  landFx();
+  const tt=$("#totop"),ln=document.querySelector(".lnav");onscroll=()=>{if(tt.isConnected)tt.hidden=scrollY<500;if(ln&&ln.isConnected)ln.classList.toggle("scrolled",scrollY>40);const jb=document.getElementById("joinbar"),js=document.getElementById("sec-join");if(jb&&js){const r=js.getBoundingClientRect();jb.hidden=scrollY<innerHeight*.5||(r.top<innerHeight&&r.bottom>0)}};
   wire()}
+
+/* はじめの画面の動き（2026-12-24、今井の依頼。参考：Claude Code で動くサイトを作る記事の「懐中電灯」）
+   ① 街の絵の上で、指・マウスの位置がペンライトの光になる。光の当たった人は跳ねる。触らないときは光がゆっくり自動で動く
+   ② 下に進むと、街の場所を順にめぐる（拡大して、その場所の説明を出す）
+   ③ まとまりが、見えたときに下からふわっと出る
+   端末で「動きを減らす」にしている人には、どれも動かさない（説明はすべて最初から見える） */
+function landFx(){const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tour=$("#sec-tour");if(tour)tourFx(tour,RM);
+  if(RM)return;
+  // ③ ふわっと出る
+  if("IntersectionObserver"in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"});
+    app.querySelectorAll(".sechead,.message .stack,.tiles,.axcard,.flowcards>li,.road,.facts-grid>*,.joincard").forEach((el,i)=>{el.classList.add("rv");el.style.setProperty("--d",(el.matches(".axcard,.flowcards>li,.facts-grid>*")?[...el.parentNode.children].indexOf(el)%6*90:0)+"ms");io.observe(el)})}
+  // ① ペンライトの光
+  const wrap=$("#town-hero"),spot=wrap&&wrap.querySelector(".spot");if(!wrap||!spot)return;
+  const acts=[...wrap.querySelectorAll("[data-act]")],C=["#e6007e","#2170e4","#00a86b","#ff9f1a"];
+  let tx=.5,ty=.45,x=tx,y=ty,user=0,t0=performance.now(),last=0;
+  const setT=(cx,cy)=>{const r=wrap.getBoundingClientRect();tx=(cx-r.left)/r.width;ty=(cy-r.top)/r.height;user=performance.now()};
+  wrap.addEventListener("pointermove",e=>setT(e.clientX,e.clientY),{passive:true});
+  wrap.addEventListener("pointerdown",e=>setT(e.clientX,e.clientY),{passive:true});
+  wrap.addEventListener("pointerleave",()=>{user=0},{passive:true});
+  const tick=now=>{if(!spot.isConnected)return;
+    if(!user||now-user>4000){const t=(now-t0)/1000;tx=.5+.3*Math.sin(t*.45);ty=.5+.2*Math.sin(t*.7+1)}
+    x+=(tx-x)*.22;y+=(ty-y)*.22;   // 遅れすぎないように、毎回の差の2割ずつ寄せる
+    const r=wrap.getBoundingClientRect(),px=x*r.width,py=y*r.height,c=C[Math.floor((now-t0)/2600)%C.length];
+    spot.style.setProperty("--x",px.toFixed(0)+"px");spot.style.setProperty("--y",py.toFixed(0)+"px");spot.style.setProperty("--c",c);
+    if(now-last>120){last=now;const R=Math.max(70,r.width*.13);acts.forEach(a=>{const b=a.getBoundingClientRect(),d=Math.hypot(b.left+b.width/2-r.left-px,b.top+b.height/2-r.top-py);a.classList.toggle("lit",d<R)})}
+    requestAnimationFrame(tick)};
+  requestAnimationFrame(tick)}
+/* ② 街をめぐる：スクロールの進み具合で、7つの場面（全体＋6か所）を順に出す */
+function tourFx(sec,RM){const view=sec.querySelector(".tour-view"),svg=view&&view.querySelector("svg"),caps=[...sec.querySelectorAll(".tcap")],dots=[...sec.querySelectorAll(".tdots i")];if(!svg)return;
+  const VB=svg.viewBox.baseVal,P={};svg.querySelectorAll(".pin").forEach(p=>{const m=p.transform.baseVal.consolidate();if(m)P[p.dataset.ax]=[m.matrix.e,m.matrix.f-18]});
+  let cur=-1;
+  const show=i=>{if(i===cur)return;cur=i;caps.forEach((c,j)=>c.classList.toggle("on",j===i));dots.forEach((d,j)=>d.classList.toggle("on",j===i));
+    const k=caps[i].dataset.k,w=view.clientWidth,h=view.clientHeight;
+    if(!k||!P[k]){svg.style.transform="";return}
+    const s=w<600?2.4:1.9,sx=w/VB.width,sy=h/VB.height,sc=Math.min(sx,sy),ox=(w-VB.width*sc)/2,oy=(h-VB.height*sc)/2;
+    const px=ox+(P[k][0]-VB.x)*sc,py=oy+(P[k][1]-VB.y)*sc;
+    svg.style.transform=`translate(${(w/2-px*s).toFixed(0)}px,${(h*.42-py*s).toFixed(0)}px) scale(${s})`};
+  const on=()=>{if(!sec.isConnected){removeEventListener("scroll",on);return}const r=sec.getBoundingClientRect(),span=r.height-innerHeight;
+    const p=span>0?Math.min(.999,Math.max(0,-r.top/span)):0;show(Math.floor(p*caps.length))};
+  if(RM){sec.classList.add("still");return}
+  addEventListener("scroll",on,{passive:true});addEventListener("resize",()=>{cur=-1;on()},{passive:true});on()}
 
 /* ---------- 新規登録・ログイン（メールアドレスとパスワード。Firebase Authentication） ---------- */
 const AUTH_ERR={"auth/email-already-in-use":"このメールアドレスは登録済みです。「ログイン」から入ってください。","auth/invalid-email":"メールアドレスの形が正しくありません。","auth/weak-password":"パスワードは8文字以上にしてください。","auth/invalid-credential":"メールアドレスかパスワードが違います。","auth/wrong-password":"メールアドレスかパスワードが違います。","auth/user-not-found":"このメールアドレスは登録されていません。","auth/too-many-requests":"試行が多すぎます。しばらくしてからお試しください。","auth/network-request-failed":"通信できませんでした。通信を確認してください。","auth/popup-closed-by-user":"ログインの画面が閉じられました。もう一度お試しください。","auth/popup-blocked":"ポップアップが止められました。ブラウザの設定でこのサイトのポップアップを許可してください。","auth/account-exists-with-different-credential":"このメールアドレスは別の方法（メール・Google・Microsoft のどれか）で登録済みです。登録したときの方法でログインしてください。"};
@@ -2052,7 +2179,7 @@ function finalOpen(){return !!S.decidedAt&&dayNo()>=fDay()&&(grp()==="A"||isOB()
 function canCheck(){return !!S.decidedAt&&grp()!=="A"&&nextNo()<=N_CHECK&&daysToNext()===0&&!finalOpen()}
 function vHome(){if(!S.group)ensureGroup();const sc=S.sc,g=grp(),ps=planIds().map(planById);
   const W=S.weekly,pts=k=>W.map((w,i)=>w[k]==null?null:`${20+i*48},${110-w[k]*0.9}`).filter(Boolean).join(" ");
-  app.innerHTML=header(g==="A"?"群A":`群${g}・${W.length}／${nCk()}回`)+`<main class="stack" style="padding-top:14px">
+  app.innerHTML=header(g==="A"?"群A":`群${g}・${W.length}／${nCk()}回`)+`<main class="stack" style="padding-top:14px">${welcomeBack()}
    <section class="hero"><div class="stack" style="gap:8px"><span class="chip">開始から${dayNo()}日目</span>
     ${g==="A"?`<h2>今の推し活は順調です</h2><p class="xs">今のままの推し活を続けてください。${fDay()}日目にもう一度だけ回答をお願いします。</p>`:`<p class="xs">${g==="B"?`取り組み中の提案（プランB・${ps.length}つ）`:"提示された提案（プランAを選択）"}</p>${ps.map(p=>`<h2 style="font-size:15px">・${esc(planTitle(p))}</h2>`).join("")}`}</div>
     ${(()=>{const d=dayFx(),m=d?d.mood:moodOf(sc),deco=m==="bright"?"<i>♪</i><i>♡</i><i>♪</i>":m==="tired"?"<i>…</i><i>ふぅ</i><i>…</i>":"";
@@ -2061,6 +2188,7 @@ function vHome(){if(!S.group)ensureGroup();const sc=S.sc,g=grp(),ps=planIds().ma
    <section class="card" id="daily-card"><div class="sec"><h3>今日のアンケート</h3><span class="xs muted">毎日・約1分</span></div>
     ${S.final?`<p class="small muted">調査はすべて終わりました。</p>`:dailyDone()?`<p class="small">今日は回答済みです。また明日お願いします。</p>`:`<a class="btn primary block" href="#daily">今日のアンケートに答える（約1分）</a>`}</section>
    ${goodsCard()}
+   ${tourCard()}
    ${g!=="A"?`<section class="card"><div class="sec"><h3>振り返り　全${nCk()}回</h3><span class="xs muted">${GAP}日ごと</span></div>
     ${(()=>{const sm=sumDaily(lastCheckAt(),now());return`<p class="xs muted">前回の振り返りから今日まで：お金 ${sm.yen.toLocaleString("ja-JP")}円・時間 ${f1(sm.min/60)}時間（記録 ${sm.n}日）</p>`})()}
     <div class="rounds">${Array.from({length:nCk()},(_,j)=>j+1).map(i=>`<div><span class="xs muted">${i}回</span><div class="c ${i<=W.length?"done":i===nextNo()?"next":""}">${i<=W.length?"✓":i}</div></div>`).join("")}</div>
@@ -2106,6 +2234,9 @@ function vResult(){if(STUDY&&!S.final)return go("home");if(!S.final){ensureGroup
   const a=S.sc,b=S.final.sc,dw=b.wb-a.wb,db=b.burnout-a.burnout,dp=(b.pss??0)-(a.pss??0);
   const tile=(n,d,unit,higher)=>{const good=higher?d>=0:d<=0;return`<div class="ax ${good?"good":"bad"}"><div class="h"><span>${n}</span></div><div class="v">${Math.abs(r0(d))<1?"ほぼ同じ":`${Math.abs(r0(d))}<small>${unit}${d>0?"上がった":"下がった"}</small>`}</div><p class="xs">${Math.abs(r0(d))<1?"":higher?"高いほど良い":"低いほど良い"}</p></div>`};
   app.innerHTML=header()+`<main class="stack" style="padding-top:14px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><p class="eyebrow view-eyebrow">RESULT</p><h2>${fDay()}日間の結果</h2></div>${S.final.sample?'<span class="chip warn">見本の値で表示中</span>':""}</div>
+   <section class="card cert" id="cert"><p class="eyebrow">COMPLETE</p><h3>推し活ツアー 完走証</h3><div class="cert-av">${avatarG(S.avatar,"bright",96)}</div>
+    <p class="small">${fDay()}日間のツアーを完走しました。<br>答えた日：<b>${answeredDays()}日</b>${grp()!=="A"?`・公演（振り返り）：<b>${S.weekly.length}回</b>`:""}・グッズ：<b>${gotGoods().length}個</b></p>
+    <p class="xs muted">最後まで答えてくださり、ありがとうございました。研究の大切な記録になります。</p></section>
    <section class="card">${radar([{v:FV(a),fill:"var(--faint)",stroke:"var(--faint)",dash:true,op:.05},{v:FV(b),fill:"var(--primary)",stroke:"var(--primary)",dots:true}],FN())}
     <p class="xs muted">灰色の点線＝開始時、青＝最後の調査</p>
     ${outBars([["幸福度（WHO-5）",[a.wb,b.wb],true,52,"高いほど良い"],["ストレス度（PSS-J）",[pss100(a),pss100(b)],false,null,"高いほど負担"],["推し活のストレス（推し疲れ）",[a.burnout,b.burnout],false,null,"高いほど負担"]],["開始時","最後"])}</section>
@@ -2197,7 +2328,7 @@ async function boot(){
     try{const saved=await OFStore.init();if(saved){Object.assign(S,saved);if(S.baselineDone&&!S.sc)S.sc=scores(S.answers)}}
     catch(e){console.error(e);app.innerHTML=`<main class="stack" style="padding-top:40px"><p class="callout bad">サーバーにつながりませんでした。通信を確認して、ページを読み込み直してください。</p></main>`;return}}
   addEventListener("hashchange",render);render()}
-if(!STUDY)window.__OSHIFIT_CHECK={plansFor,scores,big5,combos,predictMulti,PLANS,shrink,personalPred,dayFx,answeredDays,GOODS,goodsToast,seedDays:n=>{for(let i=0;i<n;i++){const t=now()-i*DAY,k=ymd(t);if(!S.daily.some(d=>d.date===k))S.daily.push({date:k,day:1,mood:6,joy:6,at:t})}},addDaily:r=>{S.daily=S.daily.filter(d=>d.date!==todayKey());S.daily.push({date:todayKey(),day:dayNo(),...r,at:now()})}}; // 確認用（展示・編集者用だけ）
+if(!STUDY)window.__OSHIFIT_CHECK={plansFor,scores,big5,combos,predictMulti,PLANS,shrink,personalPred,dayFx,answeredDays,GOODS,goodsToast,seedDays:n=>{if(S.decidedAt)S.decidedAt=Math.min(S.decidedAt,now()-n*DAY);for(let i=0;i<n;i++){const t=now()-i*DAY,k=ymd(t);if(!S.daily.some(d=>d.date===k))S.daily.push({date:k,day:1,mood:6,joy:6,at:t})}},addDaily:r=>{S.daily=S.daily.filter(d=>d.date!==todayKey());S.daily.push({date:todayKey(),day:dayNo(),...r,at:now()})}}; // 確認用（展示・編集者用だけ）
 boot();
 })();
 </script>

@@ -46,6 +46,29 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
     assert.deepEqual(got2, ["3", "30", "300", "30", "305"], "毎日のアンケートのお金の欄も、高さが変わっても打てる");
     await ac.close();
   }
+  // 推し活ツアー・リンクのカード（2026-12-25）
+  {
+    const html = fs.readFileSync(path.join(dir, "index.html"), "utf8");
+    assert.ok(/property="og:image" content="https:\/\/oshifit-34941\.web\.app\/og\.png"/.test(html), "リンクを貼ったときの画像を指定");
+    assert.ok(fs.existsSync(path.join(dir, "og.png")), "カードの画像がある");
+  }
+  // はじめの画面の動き（2026-12-24）：街をめぐる場面が下に進むと切り替わる。「動きを減らす」では、説明がすべて最初から見える
+  {
+    const lp = await b.newPage({ viewport: { width: 390, height: 780 } }); const lerr = []; lp.on("pageerror", (e) => lerr.push(e.message));
+    await lp.goto("file://" + path.join(dir, "index.html")); await lp.waitForTimeout(400);
+    assert.equal(await lp.locator(".tcap.on").getAttribute("data-k"), "joy", "はじめは1つめの場所（カードと同じ順）");
+    assert.deepEqual(await lp.$$eval(".tcap", (e) => e.map((x) => x.dataset.k)), await lp.$$eval(".axcard", (e) => e.map((x) => x.id.slice(3))), "めぐる順と番号は、5つの要素のカードと同じ");
+    assert.match(await lp.locator(".hfacts").innerText(), /大学の研究/, "最初の画面に、研究であることと時間を出す");
+    const t = await lp.locator("#sec-tour").boundingBox(), y0 = await lp.evaluate(() => scrollY);
+    await lp.evaluate((y) => scrollTo(0, y), y0 + t.y + (t.height - 780) * 4.5 / 6); await lp.waitForTimeout(300);
+    assert.equal(await lp.locator(".tcap.on").getAttribute("data-k"), "compare", "下に進むと5つめの場所（SNS の塔）");
+    assert.equal(await lp.locator("#town-hero .spot").count(), 1, "街の絵にペンライトの光がある");
+    const rm = await b.newContext({ reducedMotion: "reduce", viewport: { width: 390, height: 780 } }), rp = await rm.newPage();
+    await rp.goto("file://" + path.join(dir, "index.html")); await rp.waitForTimeout(300);
+    assert.equal(await rp.locator("#sec-tour.still").count(), 1, "動きを減らす設定では、めぐる場面を止める");
+    assert.equal(await rp.locator(".rv").count(), 0, "動きを減らす設定では、ふわっと出す仕掛けを付けない");
+    assert.deepEqual(lerr, []); await lp.close(); await rm.close();
+  }
   // 推し活グッズ（2026-12-24）：答えた日の合計でもらえる。連続日数は数えない。付ける・外すは端末の中だけ
   {
     const gp = await b.newPage(); const gerr = []; gp.on("pageerror", (e) => gerr.push(e.message));
@@ -57,6 +80,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
     assert.equal(await gp.locator('[data-good="band"]').isDisabled(), false, "7日でハチマキがもらえる");
     assert.equal(await gp.locator('[data-good="gold"]').isDisabled(), true, "28日の金のペンライトはまだ");
     assert.doesNotMatch(await gp.locator("#goods-card").innerText(), /連続/, "連続日数は出さない");
+    assert.ok((await gp.locator("#tour-card .tday.tl").count()) >= 6, "推し活ツアー：答えた日のペンライトが光る");
+    assert.equal(await gp.locator("#tour-card .tday").count(), 28, "推し活ツアーは28日分（千秋楽まで）");
+    assert.doesNotMatch(await gp.locator("#tour-card").innerText(), /連続|途切れ/, "推し活ツアーでも連続日数は出さない");
     assert.ok(await gp.locator("#av-live .gd-light").count(), "アバターにペンライトが付く");
     await gp.locator('[data-good="light"]').click(); await gp.waitForTimeout(300);
     assert.equal(await gp.locator("#av-live .gd-light").count(), 0, "外すとアバターから消える");
