@@ -81,7 +81,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
     assert.equal(await gp.locator('[data-good="gold"]').isDisabled(), true, "28日の金のペンライトはまだ");
     assert.doesNotMatch(await gp.locator("#goods-card").innerText(), /連続/, "連続日数は出さない");
     assert.ok((await gp.locator("#tour-card .tday.tl").count()) >= 6, "推し活ツアー：答えた日のペンライトが光る");
-    assert.equal(await gp.locator("#tour-card .tday").count(), 28, "推し活ツアーは28日分（千秋楽まで）");
+    assert.equal(await gp.locator("#tour-card .tday").count(), 14, "推し活ツアーは14日分（千秋楽まで。体験版はこれから始める人と同じ）");
     assert.doesNotMatch(await gp.locator("#tour-card").innerText(), /連続|途切れ/, "推し活ツアーでも連続日数は出さない");
     assert.ok(await gp.locator("#av-live .gd-light").count(), "アバターにペンライトが付く");
     await gp.locator('[data-good="light"]').click(); await gp.waitForTimeout(300);
@@ -100,8 +100,13 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
     await op.evaluate(() => (location.hash = "mypage")); await op.waitForTimeout(150); await op.evaluate(() => (location.hash = "home")); await op.waitForTimeout(400);
     const day = await op.evaluate(() => +(document.querySelector(".chip")?.textContent.match(/(\d+)日目/) || [0, 0])[1]);
     assert.ok(day >= 14 && day < 28, `14〜27日目にした（${day}日目）`);
-    assert.equal(await op.locator('a[href="#final"]').count() > 0, want, want ? "OB は14日目以降に最後の調査が開く" : "OB でない人は28日目まで開かない");
+    assert.equal(await op.locator('a[href="#final"]').count() > 0, true, "14日目以降に最後の調査が開く（OB も、2026-12-29 以降に始めた人も）");
     assert.deepEqual(oerr, []); await op.close();
+  }
+  {
+    const rp = await b.newPage(); await rp.goto("file://" + path.join(dir, "index.html"));
+    assert.match(await rp.locator(".road").innerText(), /最後の調査[\s\S]*14日目〜/, "はじめの画面の日程は14日目に最後の調査");
+    assert.match(await rp.locator("#sec-join").innerText(), /約14日間/, "参加の欄も14日間"); await rp.close();
   }
   await b.close(); console.log("OK demo");
 })().catch((e) => { console.error(e); process.exit(1); });

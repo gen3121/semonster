@@ -12,9 +12,12 @@
   const DEF = { gapDays: 4, nChecks: 6, finalDay: 28, finalMaxDay: 35 };
   // 研究室の OB（joinRoute "ob"、2026-12-24）は最後の調査を14日目に開く（index.html の fDay と同じ）
   const OB_FINAL_DAY = 14;
-  const forP = (p, cfg) => (p && p.joinRoute === "ob" ? { ...cfg, finalDay: OB_FINAL_DAY, finalMaxDay: OB_FINAL_DAY } : cfg);
-  const RANGE = { gapDays: [1, 14], nChecks: [1, 6], finalDay: [7, 60], finalMaxDay: [7, 90] };   // settings.js と同じ
+  // 2026-12-29（日本時間）以降に群が決まった人も、最後の調査を14日目に開く（今井・大井先生と決定。人数を増やすため）。それより前に始めた人は28日のまま
+  const SHORT_FROM = Date.parse("2026-12-29T00:00:00+09:00");
   const ms = (t) => (t && typeof t.toMillis === "function" ? t.toMillis() : typeof t === "number" ? t : t instanceof Date ? +t : null);
+  const isShort = (p, now) => !!p && (p.joinRoute === "ob" || (ms(p.decidedAt) ?? (now ?? Date.now())) >= SHORT_FROM);
+  const forP = (p, cfg) => (isShort(p) ? { ...cfg, finalDay: OB_FINAL_DAY, finalMaxDay: OB_FINAL_DAY } : cfg);
+  const RANGE = { gapDays: [1, 14], nChecks: [1, 6], finalDay: [7, 60], finalMaxDay: [7, 90] };   // settings.js と同じ
 
   // 実験の条件。範囲外・型の違う値は初期値を使う
   function protocolOf(d) {
@@ -81,7 +84,7 @@
     return `mailto:${encodeURIComponent(self)}?bcc=${bcc.map(encodeURIComponent).join(",")}&subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.text)}`;
   }
 
-  const api = { DEF, OB_FINAL_DAY, forP, protocolOf, dueCheck, dueList, mailText, mailtoLink };
+  const api = { DEF, OB_FINAL_DAY, SHORT_FROM, isShort, forP, protocolOf, dueCheck, dueList, mailText, mailtoLink };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.OSHIFIT_REMINDER = api;
 })(typeof window !== "undefined" ? window : globalThis);

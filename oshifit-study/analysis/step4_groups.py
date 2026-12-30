@@ -196,6 +196,20 @@ def run(ctx: Ctx):
                "OB は最後の調査が14日目で、ほかの人（28日目以降）より期間が短い。PSS-J は「最近1か月」を聞くため、"
                "14日目の値には開始前の期間も入る。主要の結論がこの表でも変わらないかを見る。", "")
 
+    # 感度分析：最後の調査が14日目の人（OB と、2026-12-29 以降に始めた人）と、28日目以降の人に分ける
+    if "final_day" in df.columns:
+        fdx = pd.to_numeric(df["final_day"], errors="coerce")
+        short = fdx < 21
+        if short.any() and (fdx >= 21).any():
+            rows = []
+            for lab, m in [("14日コース（final_day 21未満）", short), ("28日コース（final_day 21以上）", fdx >= 21)]:
+                t = primary_b(df[m]).copy(); t.insert(0, "コース", lab); rows.append(t)
+            pbf = pd.concat(rows, ignore_index=True)
+            ctx.save_csv("s4_primary_B_by_course.csv", pbf)
+            ctx.md("### 4-0d 感度分析：最後の調査の日（14日・28日）で分けた主要", "",
+                   *md_table(pbf, 2), "",
+                   "2026-12-29 以降に始めた人と OB は、最後の調査が14日目。期間の長さで前後差の向きが変わらないかを見る。人数が少ないので、幅（95%CI）で読む。", "")
+
     if "choice_order" in df.columns:
         bc = df[df["group"].isin(["B", "C"]) & df["choice_order"].isin(["AB", "BA"])]
         if len(bc):
