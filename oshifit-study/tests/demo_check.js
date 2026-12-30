@@ -52,22 +52,30 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
     assert.ok(/property="og:image" content="https:\/\/oshifit-34941\.web\.app\/og\.png"/.test(html), "リンクを貼ったときの画像を指定");
     assert.ok(fs.existsSync(path.join(dir, "og.png")), "カードの画像がある");
   }
-  // はじめの画面の動き（2026-12-24）：街をめぐる場面が下に進むと切り替わる。「動きを減らす」では、説明がすべて最初から見える
+  // はじめの画面（2026-12-30 作り直し）：推し疲れの背景 → OshiFit がすること。街をめぐる場面と、上の大きなタイルはなくした
   {
     const lp = await b.newPage({ viewport: { width: 390, height: 780 } }); const lerr = []; lp.on("pageerror", (e) => lerr.push(e.message));
     await lp.goto("file://" + path.join(dir, "index.html")); await lp.waitForTimeout(400);
-    assert.equal(await lp.locator(".tcap.on").getAttribute("data-k"), "joy", "はじめは1つめの場所（カードと同じ順）");
-    assert.deepEqual(await lp.$$eval(".tcap", (e) => e.map((x) => x.dataset.k)), await lp.$$eval(".axcard", (e) => e.map((x) => x.id.slice(3))), "めぐる順と番号は、5つの要素のカードと同じ");
+    assert.equal(await lp.locator("#sec-tour").count(), 0, "街をめぐる場面はない（長すぎたため）");
+    assert.equal(await lp.locator(".tiles").count(), 0, "上の大きなタイルはない");
+    assert.match(await lp.locator("#sec-why").innerText(), /推し疲れ/, "背景：推し疲れ");
+    assert.match(await lp.locator("#sec-why").innerText(), /内向的[\s\S]*外向的/, "性格で合う推し活が違う");
+    assert.equal(await lp.locator(".solsteps li").count(), 3, "OshiFit がすること 3つ");
     assert.match(await lp.locator(".hfacts").innerText(), /大学の研究/, "最初の画面に、研究であることと時間を出す");
-    const t = await lp.locator("#sec-tour").boundingBox(), y0 = await lp.evaluate(() => scrollY);
-    await lp.evaluate((y) => scrollTo(0, y), y0 + t.y + (t.height - 780) * 4.5 / 6); await lp.waitForTimeout(300);
-    assert.equal(await lp.locator(".tcap.on").getAttribute("data-k"), "compare", "下に進むと5つめの場所（SNS の塔）");
     assert.equal(await lp.locator("#town-hero .spot").count(), 1, "街の絵にペンライトの光がある");
+    const h = await lp.evaluate(() => document.documentElement.scrollHeight);
+    assert.ok(h < 8000, `スマホでのページの長さ（${h}px）が短くなった`);
     const rm = await b.newContext({ reducedMotion: "reduce", viewport: { width: 390, height: 780 } }), rp = await rm.newPage();
     await rp.goto("file://" + path.join(dir, "index.html")); await rp.waitForTimeout(300);
-    assert.equal(await rp.locator("#sec-tour.still").count(), 1, "動きを減らす設定では、めぐる場面を止める");
     assert.equal(await rp.locator(".rv").count(), 0, "動きを減らす設定では、ふわっと出す仕掛けを付けない");
     assert.deepEqual(lerr, []); await lp.close(); await rm.close();
+  }
+  // 呼びかけた場所ごとの URL（2026-12-30）
+  {
+    const fp = await b.newPage(); await fp.goto("file://" + path.join(dir, "index.html") + "?from=x");
+    assert.equal(await fp.evaluate(() => sessionStorage.getItem("oshifit_from")), "x", "?from=x を覚える");
+    await fp.goto("file://" + path.join(dir, "index.html") + "?from=spam");
+    assert.equal(await fp.evaluate(() => sessionStorage.getItem("oshifit_from")), "x", "決めた値のほかは受け付けない"); await fp.close();
   }
   // 推し活グッズ（2026-12-24）：答えた日の合計でもらえる。連続日数は数えない。付ける・外すは端末の中だけ
   {

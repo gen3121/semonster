@@ -69,7 +69,7 @@ window.OSHIFIT_EMULATOR={auth:"http://127.0.0.1:9099",firestore:["127.0.0.1",808
   await page.screenshot({ path: path.join(OUT, "12_admin_full.png"), fullPage: true });
   for (const id of ["d-flow", "d-group", "d-reg", "d-daily", "d-prog", "d-who5", "d-plans"]) assert.equal(await page.locator(`#${id} svg`).count(), 1, id + " のグラフがある");
   assert.ok((await page.locator("#d-flow").innerText()).includes("群が決まった") , "参加の流れ");
-  assert.ok((await page.locator("#d-reg").innerText()).includes("SNS 1人"), "経路ごとの人数（除外した人は数えない）");
+  assert.ok((await page.locator("#d-reg").innerText()).includes("SNS（どれか不明） 1人"), "経路ごとの人数（除外した人は数えない。0人の経路は出さない）");
   assert.equal(await page.locator("#d-prog [data-tip*='AAAA-1111']").count(), 6, "振り返りの進み具合：1人6つ");
   assert.equal(await page.locator("#d-prog [data-tip*='BBBB-2222']").count(), 0, "除外した人は出さない");
   await page.locator("#d-prog circle").first().hover(); await page.waitForTimeout(150);

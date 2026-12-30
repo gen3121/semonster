@@ -175,11 +175,12 @@ test("プレ実験の参加ID（pilots）は研究者だけが読み書きでき
   await assertFails(getDoc(doc(me(), "pilots", "AAAA-1111")));
   await assertSucceeds(deleteDoc(doc(admin(), "pilots", "AAAA-1111")));
 });
-test("どこから来たか（joinRoute）：line・sns・ob・空だけ。あとから変えられない。参加コードは要らない", async () => {
+test("どこから来たか（joinRoute）：line・sns・ob・x などの決めた値と空だけ。あとから変えられない。参加コードは要らない", async () => {
   await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), "ops", "join"), { code: "OSHI42" }); });   // 昔の設定が残っていても関係ない
   await assertFails(setDoc(doc(me(), "participants", "u1"), { ...base, joinRoute: "spam" }));
   await assertSucceeds(setDoc(doc(me(), "participants", "u1"), { ...base, joinRoute: "sns" }));
   await assertSucceeds(setDoc(doc(other(), "participants", "u2"), { ...base, joinRoute: "ob" }));   // 研究室の OB（2026-12-24）
+  await assertSucceeds(setDoc(doc(env.authenticatedContext("u3").firestore(), "participants", "u3"), { ...base, joinRoute: "x" }));   // 呼びかけた場所ごと（2026-12-30）
   await assertFails(updateDoc(doc(me(), "participants", "u1"), { joinRoute: "line" }));
   await assertFails(updateDoc(doc(other(), "participants", "u2"), { joinRoute: "" }));
 });
