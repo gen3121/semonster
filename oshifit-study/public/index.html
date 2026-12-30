@@ -338,7 +338,7 @@ tr:last-child td{border-bottom:0}
 .lhero .display{font-size:clamp(52px,17vw,190px)}
 @media (max-width:899px){.town-wrap{width:136%;margin-left:-18%;margin-right:0}}
 .lhero .lead2{font-size:14px;line-height:1.9;color:var(--muted);max-width:30em;margin:0}
-.motto{margin:4px 0 0;font:900 clamp(20px,5.2vw,30px)/1.5 "Zen Kaku Gothic New",var(--head);letter-spacing:.06em}
+.motto{margin:4px 0 0;font:900 clamp(32px,8.6vw,56px)/1.3 "Zen Kaku Gothic New",var(--head);letter-spacing:.02em;color:var(--fg)}
 @media (min-width:900px){.lhero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);align-items:end;gap:0;min-height:640px}.town-wrap{grid-column:2;grid-row:1;margin:0 -2% 0 -6%}.hero-copy{grid-column:1;grid-row:1;position:relative;z-index:2;padding:0 0 56px}.lhero .display{font-size:clamp(100px,10vw,150px)}}
 .pin{cursor:pointer}.pin:focus-visible{outline:none}.pin:focus-visible path:first-child{stroke-width:3;stroke:var(--primary-c)}
 .pin .bob,.bob{animation:bob 2.8s ease-in-out infinite}
@@ -391,7 +391,7 @@ tr:last-child td{border-bottom:0}
 .solve{margin-top:56px}
 .solsteps{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:14px}
 .solsteps li{display:flex;gap:14px;align-items:flex-start}
-.solsteps .sn{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--act);color:#fff;font:900 18px var(--display)}
+.solsteps .sn{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--act);color:#fff;font:700 20px/1 "BIZ UDPGothic",var(--sans)}
 .solsteps h3{margin:4px 0 4px;font:900 18px "Zen Kaku Gothic New",var(--head)}
 .solsteps p{margin:0;line-height:1.8}
 @media (max-width:599px){.axcards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}.axcard{padding:10px 12px 14px}.axcard h3{font-size:15px}.axcard .no{font-size:28px}.axcard .small{font-size:12px;line-height:1.6}}
@@ -489,7 +489,7 @@ tr:last-child td{border-bottom:0}
 .axcard.flash{transform:translateY(-6px);box-shadow:0 12px 0 var(--primary)}
 .axcard .arch{background:var(--low);border-radius:200px 200px 14px 14px;padding:10px 0 0;margin-bottom:10px}
 .mini{display:block;width:100%;height:auto;max-width:260px;margin:0 auto}
-.axcard .no{position:absolute;top:14px;left:18px;font:400 30px var(--display);color:var(--primary)}
+.axcard .no{position:absolute;top:14px;left:18px;font:700 26px/1 "BIZ UDPGothic",var(--sans);color:var(--primary)}
 .small-en{font:700 11px var(--en);letter-spacing:.12em;color:var(--faint);margin:0}
 .axcard.result{border-color:var(--primary);box-shadow:0 6px 0 var(--primary)}
 .axcard.result .no{color:var(--fg)}
@@ -1901,8 +1901,7 @@ function vStart(){app.className="app land";
      <nav class="pillnav" aria-label="ページ内"><button data-go="sec-axes">5つの要素</button><button data-go="sec-flow">進め方</button><button data-go="sec-about">研究について</button></nav>
      <button class="btn primary pill" data-go="sec-join">参加する${ARROW}</button></div></header>${editbar()}
    <section class="lhero"><div class="town-wrap" id="town-hero">${townSVG()}<div class="spot" aria-hidden="true"></div></div>
-     <div class="hero-copy"><p class="eyebrow">OSHI-KATSU × WELL-BEING</p><h1 class="display" aria-label="LOVE LONG"><span>LOVE</span><span>LONG</span></h1>
-     <p class="motto">OshiFitで推し活を<br class="sp">持続可能に！</p><p class="hfacts"><b>大学の研究</b><span>最初に約${Math.max(8,Math.round(BASE_ITEMS.length*10/60))}分</span><span>そのあと約${fDay()}日間・毎日1分</span></p><p class="lead2">好きな気持ちを長く続けるための、推し活のセルフチェックと小さな工夫。大学の研究アプリです。</p></div></section>
+     <div class="hero-copy"><p class="eyebrow">OSHI-KATSU × WELL-BEING</p><h1 class="motto">OshiFitで推し活を<br class="sp">持続可能に！</h1><p class="hfacts"><b>大学の研究</b><span>最初に約${Math.max(8,Math.round(BASE_ITEMS.length*10/60))}分</span><span>そのあと約${fDay()}日間・毎日1分</span></p><p class="lead2">好きな気持ちを長く続けるための、推し活のセルフチェックと小さな工夫。大学の研究アプリです。</p></div></section>
    <section class="band message" id="sec-why"><div class="in">
      <div class="sechead"><h2 class="jp-xl">推し活が、<br class="sp">つらくなっていませんか。</h2>
      <p class="body">推し活は、毎日のストレスをやわらげてくれる楽しみとして広がっています。一方で、自分が持っている以上のお金や時間を使ってしまい、知らないうちに疲れてしまう人もいます。これが<b>「推し疲れ」</b>です。</p></div>
@@ -1911,7 +1910,7 @@ function vStart(){app.className="app land";
      <ol class="solsteps">${[["性格と、今の推し活を知る","内向的な人もいれば、外向的な人もいます。合う推し活は人によって違います。約"+Math.max(8,Math.round(BASE_ITEMS.length*10/60))+"分の質問で、あなたの性格と、推し活のどこで無理をしているかを見ます。"],["あなたに合ったやり方を提案する","推し活をやめるのではなく、ストレスが少なく長く続けられるやり方（推し活の仕方）を提案します。"],["未来の幸福度とストレスを見せる","「今のまま」と「提案したやり方」を続けたら、幸福度とストレスがどう変わりそうかを、あなたのアバターで並べて見せます。どちらにするかは、あなたが選びます。"]].map(([t,d],i)=>`<li><span class="sn">${i+1}</span><div><h3>${t}</h3><p class="small">${d}</p></div></li>`).join("")}</ol></div>
    </div></section>
    <section class="band axes-band" id="sec-axes">${wave("var(--l-band)")}<div class="in"><div class="sechead"><p class="eyebrow">5 FACTORS → WELL-BEING</p><h2 class="jp-xl">5つの要素が、幸福度とストレスを決める</h2><p class="body">街の5つの場所が、推し活の5つの要素です。この5つの状態から、結果として公園の「幸福度」と「ストレス度」が決まると考えます。どの要素も点数が高いほど良い向きで、60点以上を<b class="tb">青</b>、60点未満を<b class="tr">赤</b>で表示します。</p></div>
-     <div class="axcards">${axes.map(a=>`<article class="axcard" id="ax-${a.key}"><div class="arch">${miniSVG(a.key)}</div><span class="no">0${a.no}</span><p class="en small-en">${a.d[0]}</p><h3>${a.name}</h3><p class="small muted">${a.d[1]}</p></article>`).join("")}<article class="axcard result" id="ax-wb"><div class="arch">${miniSVG("wb")}</div><span class="no">→</span><p class="en small-en">5つの要素の結果</p><h3>幸福度とストレス度</h3><p class="small muted">5つの要素の結果。幸福度はWHO-5（最近2週間の気分）、ストレス度はPSS-J（最近1か月）で測ります。</p></article></div></div></section>
+     <div class="axcards">${axes.map(a=>`<article class="axcard" id="ax-${a.key}"><div class="arch">${miniSVG(a.key)}</div><span class="no">0${a.no}</span><p class="en small-en">${a.d[0]}</p><h3>${a.name}</h3><p class="small muted">${a.d[1]}</p></article>`).join("")}<article class="axcard result" id="ax-wb"><div class="arch">${miniSVG("wb")}</div><p class="en small-en">5つの要素の結果</p><h3>幸福度とストレス度</h3><p class="small muted">5つの要素の結果。幸福度はWHO-5（最近2週間の気分）、ストレス度はPSS-J（最近1か月）で測ります。</p></article></div></div></section>
    <section class="band flow-band" id="sec-flow">${wave("var(--l-ink)")}<div class="in"><div class="sechead inv"><p class="eyebrow">HOW IT WORKS</p><h2 class="jp-xl">参加の流れ：最初の質問と、約${fDay()}日間の振り返り</h2></div>
 
      <div class="road"><p class="eyebrow">${fDay()} DAYS</p><div class="track4">${(()=>{const m=[0,...Array.from({length:nCk()},(_,i)=>(i+1)*GAP),fDay()],L=m.length-1;return m.map((d,i)=>`<div class="mile ${i===0?"s":i===L?"f":""}"><span class="dot"></span><b>${i===0?"開始":i===L?"最後の調査":`${i}回目`}</b><span>${i===0?"0日目":i===L?`${d}日目〜`:`${d}日目ごろ`}</span></div>`).join("")})()}</div>
